@@ -1,11 +1,13 @@
 package app;
 
+import java.awt.event.HierarchyEvent;
 import java.nio.file.Path;
 import java.util.List;
 
 import data_access.llm.LlmOpponentDataAccessObject;
 import data_access.llm.LlmOpponentProviders;
 import entity.strategy.BotStrategyFactory;
+import interface_adapter.ViewManagerModel;
 import interface_adapter.configure_bot.ProviderSettingsController;
 import interface_adapter.configure_bot.ProviderSettingsPresenter;
 import interface_adapter.configure_bot.ProviderSettingsViewModel;
@@ -13,10 +15,15 @@ import use_case.configure_bot.ProviderSettingsDataAccessInterface;
 import use_case.configure_bot.ProviderSettingsInteractor;
 import use_case.opponent_action.OpponentActionDecisionDataAccessInterface;
 import view.BotSettingsView;
+import view.EquityView;
 import view.GameTableView;
+import view.HistoryView;
+import view.MainMenuView;
+import view.ProviderSettingsScreen;
+import view.UseCaseQueue;
 import view.ViewManager;
 
-/** Connects each team screen to the same running game. */
+/** Connects the animated screens to one team poker session. */
 public class AppBuilder {
     private static final Path DATA_DIRECTORY = Path.of("data");
     private static final String HISTORY_FILE = "hand_history.json";
@@ -29,15 +36,33 @@ public class AppBuilder {
     public static ViewManager createApplication(Path dataDirectory, OpponentActionDecisionDataAccessInterface decisions) {
         PokerSession session = new PokerSession(dataDirectory.resolve(HISTORY_FILE),
                 dataDirectory.resolve(PROFILE_FILE), decisions);
-        ViewManager screens = new ViewManager();
-        screens.addScreen("Play", createTable(session));
-        screens.addScreen("Opponent Settings", createSettingsView(session, decisions), session.configureBot::load);
+        ViewManagerModel navigation = new ViewManagerModel();
+        ViewManager screens = new ViewManager(navigation);
+        UseCaseQueue otherScreens = UseCaseQueue.background();
+        ProviderSettingsViewModel provider = addProviderSettings(screens, navigation, decisions);
+        BotSettingsView settings = new BotSettingsView(navigation, session.settingsModel, session.configureBot,
+                otherScreens, BotStrategyFactory.styleNames(), provider);
+
+        screens.addScreen("Play", createTable(session, navigation),
+                () -> MainMenuView.playNote(session.tableModel.getState()));
+        screens.addScreen("Opponent", settings,
+                () -> MainMenuView.opponentNote(session.settingsModel.getState().getStyleName(),
+                        (int) Math.round(session.settingsModel.getState().getAggression() * 100)));
+        screens.addScreen("History", new HistoryView(navigation, session.historyModel, session.viewHistory, otherScreens),
+                () -> MainMenuView.historyNote(session.historyModel.getState().getHandCount()));
+        screens.addScreen("Odds", new EquityView(navigation, session.equityModel, session.calculateEquity, otherScreens),
+                () -> "What is this hand worth?");
+        session.tableModel.addPropertyChangeListener(event -> screens.refreshMenuNotes());
+        screens.setOnMenuOpen(() -> otherScreens.submit(() -> {
+            session.configureBot.load();
+            session.viewHistory.execute();
+            screens.refreshMenuNotes();
+        }));
         return screens;
     }
 
-    private static BotSettingsView createSettingsView(PokerSession session,
+    private static ProviderSettingsViewModel addProviderSettings(ViewManager screens, ViewManagerModel navigation,
             OpponentActionDecisionDataAccessInterface decisions) {
-        List<String> styles = BotStrategyFactory.styleNames();
         ProviderSettingsDataAccessInterface settings;
         if (decisions instanceof ProviderSettingsDataAccessInterface) {
             settings = (ProviderSettingsDataAccessInterface) decisions;
@@ -46,25 +71,38 @@ public class AppBuilder {
             settings = new LlmOpponentProviders(null, List.of((LlmOpponentDataAccessObject) decisions));
         }
         else {
-            return new BotSettingsView(session.configureBot, session.settingsModel, styles);
+            return null;
         }
-        ProviderSettingsViewModel providerModel = new ProviderSettingsViewModel();
-        ProviderSettingsInteractor configureProvider = new ProviderSettingsInteractor(settings,
-                new ProviderSettingsPresenter(providerModel));
-        return new BotSettingsView(session.configureBot, session.settingsModel, styles,
-                new ProviderSettingsController(configureProvider), providerModel);
+        ProviderSettingsViewModel model = new ProviderSettingsViewModel();
+        ProviderSettingsController controller = new ProviderSettingsController(new ProviderSettingsInteractor(settings,
+                new ProviderSettingsPresenter(model)));
+        screens.addView(new ProviderSettingsScreen(navigation, controller, model));
+        return model;
     }
 
     public static GameTableView createTable() {
         return createTable(DATA_DIRECTORY.resolve(HISTORY_FILE), new LlmOpponentProviders(DATA_DIRECTORY));
     }
 
-    /** Creates a standalone table using the supplied history file and opponent. */
+    /** A standalone animated table starts when its host shows it and resumes when shown again. */
     public static GameTableView createTable(Path historyFile, OpponentActionDecisionDataAccessInterface decisions) {
-        return createTable(new PokerSession(historyFile, historyFile.resolveSibling(PROFILE_FILE), decisions));
+        PokerSession session = new PokerSession(historyFile, historyFile.resolveSibling(PROFILE_FILE), decisions);
+        GameTableView table = createTable(session, new ViewManagerModel());
+        table.addHierarchyListener(event -> {
+            if ((event.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0) {
+                if (table.isShowing()) {
+                    table.onShow();
+                }
+                else {
+                    table.onHide();
+                }
+            }
+        });
+        return table;
     }
 
-    private static GameTableView createTable(PokerSession session) {
-        return new GameTableView(session.tableModel, session.startHand, session.playerAction, session.opponentAction);
+    private static GameTableView createTable(PokerSession session, ViewManagerModel navigation) {
+        return new GameTableView(session.tableModel, navigation, session.startHand, session.playerAction,
+                session.opponentAction, UseCaseQueue.background());
     }
 }

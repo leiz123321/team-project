@@ -2,6 +2,7 @@ package data_access.llm;
 
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.event.KeyEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -25,12 +26,16 @@ import org.junit.jupiter.api.io.TempDir;
 
 import app.AppBuilder;
 import data_access.llm.LlmOpponentDataAccessObjectTest.ScriptedTransport;
+import view.BotSettingsView;
 import view.ViewManager;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static support.AnimatedPokerUi.click;
+import static support.AnimatedPokerUi.enabled;
+import static support.AnimatedPokerUi.key;
 
 class SessionKeyIntegrationTest {
     private static final String TEST_KEY = "offline-session-fixture";
@@ -47,24 +52,38 @@ class SessionKeyIntegrationTest {
         ViewManager app = onEdt(() -> {
             ViewManager application = AppBuilder.createApplication(data, opponent);
             click(application, "Play");
-            click(application, "New Hand");
             return application;
         });
         awaitEnabled(app, "Call 5");
         onEdt(() -> {
             click(app, "Back to Menu");
-            click(app, "Opponent Settings");
+            openKeySettings(app);
             JPasswordField field = passwordField(app);
             assertTrue(field.echoCharIsSet());
             assertFalse(opponent.isConfigured());
             assertFalse(rememberBox(app).isSelected());
             field.setText(TEST_KEY);
-            click(app, "Use for this session");
+            clickButton(app, "Use for this session");
             assertEquals(0, field.getPassword().length);
             assertTrue(opponent.isConfigured());
+            click(app, "Back to Opponent Settings");
+            return null;
+        });
+        awaitOnEdt(() -> !profile(app).getChosenStyle().isEmpty(), "loaded opponent profile");
+        onEdt(() -> {
+            key(app, KeyEvent.VK_RIGHT);
+            assertTrue(profile(app).hasUnsavedChanges());
             click(app, "Save");
+            return null;
+        });
+        awaitOnEdt(() -> profile(app).isShowingSaved(), "saved opponent profile");
+        onEdt(() -> {
             click(app, "Back to Menu");
             click(app, "Play");
+            return null;
+        });
+        awaitEnabled(app, "Call 5");
+        onEdt(() -> {
             click(app, "Call 5");
             return null;
         });
@@ -86,15 +105,15 @@ class SessionKeyIntegrationTest {
             // Start again before clearing the first session, using the same files and an empty environment.
             LlmOpponentDataAccessObject freshOpponent = newOpponent(transport);
             ViewManager restarted = AppBuilder.createApplication(data, freshOpponent);
-            click(restarted, "Opponent Settings");
+            openKeySettings(restarted);
             assertEquals(0, passwordField(restarted).getPassword().length);
             assertFalse(freshOpponent.isConfigured());
             assertTrue(opponent.isConfigured());
 
             click(app, "Back to Menu");
-            click(app, "Opponent Settings");
+            openKeySettings(app);
             assertEquals(0, passwordField(app).getPassword().length);
-            click(app, "Clear session key");
+            clickButton(app, "Clear session key");
             assertFalse(opponent.isConfigured());
             return null;
         });
@@ -115,9 +134,9 @@ class SessionKeyIntegrationTest {
 
         onEdt(() -> {
             click(restarted, "Back to Menu");
-            click(restarted, "Opponent Settings");
+            openKeySettings(restarted);
             assertEquals(0, passwordField(restarted).getPassword().length);
-            click(restarted, "Forget saved key");
+            clickButton(restarted, "Forget saved key");
             return null;
         });
         awaitStatus(restarted, "Saved key removed. Any key entered for this session stays active.");
@@ -142,6 +161,7 @@ class SessionKeyIntegrationTest {
         awaitStatus(app, "Session key set. Could not save it on this device.");
         onEdt(() -> {
             assertEquals(0, passwordField(app).getPassword().length);
+            click(app, "Back to Opponent Settings");
             click(app, "Back to Menu");
             return null;
         });
@@ -154,12 +174,12 @@ class SessionKeyIntegrationTest {
     private ViewManager submitRememberedKey(LlmTransport transport) throws Exception {
         return onEdt(() -> {
             ViewManager app = AppBuilder.createApplication(data, newOpponent(transport));
-            click(app, "Opponent Settings");
+            openKeySettings(app);
             JCheckBox remember = rememberBox(app);
             assertFalse(remember.isSelected());
             remember.doClick(0);
             passwordField(app).setText(TEST_KEY);
-            click(app, "Save and use key");
+            clickButton(app, "Save and use key");
             return app;
         });
     }
@@ -167,7 +187,6 @@ class SessionKeyIntegrationTest {
     private static void playFirstHand(ViewManager app) throws Exception {
         onEdt(() -> {
             click(app, "Play");
-            click(app, "New Hand");
             return null;
         });
         awaitEnabled(app, "Call 5");
@@ -183,6 +202,15 @@ class SessionKeyIntegrationTest {
         return new LlmOpponentDataAccessObject(settings, transport, System::nanoTime, keys);
     }
 
+    private static void openKeySettings(ViewManager app) {
+        click(app, "Opponent Settings");
+        click(app, "Provider & API Key");
+    }
+
+    private static BotSettingsView profile(ViewManager app) {
+        return (BotSettingsView) app.getActiveView();
+    }
+
     private static JPasswordField passwordField(ViewManager app) {
         return visible(app).filter(JPasswordField.class::isInstance).map(JPasswordField.class::cast)
                 .findFirst().orElseThrow();
@@ -193,7 +221,7 @@ class SessionKeyIntegrationTest {
                 .filter(box -> "Remember on this device".equals(box.getText())).findFirst().orElseThrow();
     }
 
-    private static void click(ViewManager app, String caption) {
+    private static void clickButton(ViewManager app, String caption) {
         JButton button = buttons(app, caption).findFirst()
                 .orElseThrow(() -> new AssertionError("Missing visible button: " + caption));
         assertTrue(button.isEnabled(), caption);
@@ -201,7 +229,7 @@ class SessionKeyIntegrationTest {
     }
 
     private static void awaitEnabled(ViewManager app, String caption) throws Exception {
-        awaitOnEdt(() -> buttons(app, caption).anyMatch(JButton::isEnabled), caption);
+        awaitOnEdt(() -> enabled(app, caption), caption);
     }
 
     private static void awaitStatus(ViewManager app, String message) throws Exception {

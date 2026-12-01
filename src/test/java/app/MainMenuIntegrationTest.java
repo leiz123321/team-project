@@ -14,10 +14,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 
-import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JSlider;
 import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.Test;
@@ -31,8 +29,12 @@ import data_access.llm.LlmProviders;
 import entity.Action;
 import entity.BotProfile;
 import entity.DecisionContext;
+import entity.strategy.BotStrategyFactory;
+import view.BotSettingsView;
 import view.ViewManager;
 
+import static support.AnimatedPokerUi.click;
+import static support.AnimatedPokerUi.enabled;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -52,18 +54,19 @@ class MainMenuIntegrationTest {
         ViewManager app = onEdt(() -> {
             ViewManager application = AppBuilder.createApplication(data, opponents);
             click(application, "Play");
-            click(application, "New Hand");
             return application;
         });
         await(() -> enabled(app, "Call 5"), "human turn after the deal");
         onEdt(() -> {
             click(app, "Back to Menu");
             click(app, "Opponent Settings");
+            click(app, "Provider & API Key");
             providerSelector(app).setSelectedItem(LlmProviders.gemini().displayName());
             return null;
         });
         await(() -> providerSelector(app).isEnabled() && shows(app, "Provider selected."), "stored provider choice");
         onEdt(() -> {
+            click(app, "Back to Opponent Settings");
             click(app, "Back to Menu");
             click(app, "Play");
             click(app, "Call 5");
@@ -92,6 +95,7 @@ class MainMenuIntegrationTest {
         ViewManager app = onEdt(() -> {
             ViewManager application = AppBuilder.createApplication(data, opponents);
             click(application, "Opponent Settings");
+            click(application, "Provider & API Key");
             providerSelector(application).setSelectedItem(LlmProviders.gemini().displayName());
             return application;
         });
@@ -124,39 +128,35 @@ class MainMenuIntegrationTest {
 
     @Test
     void savedSettingsAreShownAfterReturningToTheMenuAndAfterRestart() throws Exception {
+        ViewManager app = openSettings();
+        awaitSettings(app, "Balanced", 50);
+        saveSettings(app, "Tight", 73);
         onEdt(() -> {
-            ViewManager app = AppBuilder.createApplication(data, (context, profile) -> Action.fold());
-            click(app, "Opponent Settings");
-            assertSettings(app, "Balanced", 50);
-            saveSettings(app, "Tight", 73);
-            // Leave an unsaved edit on the form so a stale display cannot pass as a reload.
-            visibleSlider(app).setValue(20);
+            choosePercent(settings(app), 20);
+            assertTrue(settings(app).hasUnsavedChanges());
             click(app, "Back to Menu");
             click(app, "Opponent Settings");
-            assertSettings(app, "Tight", 73);
-
-            ViewManager restarted = AppBuilder.createApplication(data, (context, profile) -> Action.fold());
-            click(restarted, "Opponent Settings");
-            assertSettings(restarted, "Tight", 73);
             return null;
         });
+        awaitSettings(app, "Tight", 73);
+        awaitSettings(openSettings(), "Tight", 73);
     }
 
     @Test
     void changingOnlyTheStylePreservesFractionalPercentInAnExistingProfile() throws Exception {
         FileBotProfileDataAccessObject profiles = new FileBotProfileDataAccessObject(data.resolve("bot_profile.json"));
         profiles.save(new BotProfile("Balanced", 0.375));
+        ViewManager app = openSettings();
+        awaitSettings(app, "Balanced", 38);
         onEdt(() -> {
-            ViewManager app = AppBuilder.createApplication(data, (context, profile) -> Action.fold());
-            click(app, "Opponent Settings");
-            visibleStyle(app).setSelectedItem("Tight");
+            chooseStyle(settings(app), "Tight");
             click(app, "Save");
-            assertProfile(profiles.load(), "Tight", 0.375);
-            visibleSlider(app).setValue(73);
-            click(app, "Save");
-            assertProfile(profiles.load(), "Tight", 0.73);
             return null;
         });
+        await(() -> settings(app).isShowingSaved(), "style saved");
+        assertProfile(profiles.load(), "Tight", 0.375);
+        saveSettings(app, "Tight", 73);
+        assertProfile(profiles.load(), "Tight", 0.73);
     }
 
     @Test
@@ -168,14 +168,17 @@ class MainMenuIntegrationTest {
                 return Action.fold();
             });
             click(application, "Play");
-            click(application, "New Hand");
             return application;
         });
         await(() -> enabled(app, "Call 5"), "human turn after the first deal");
         onEdt(() -> {
             click(app, "Back to Menu");
             click(app, "Opponent Settings");
-            saveSettings(app, "Aggressive", 61);
+            return null;
+        });
+        awaitSettings(app, "Balanced", 50);
+        saveSettings(app, "Aggressive", 61);
+        onEdt(() -> {
             click(app, "Back to Menu");
             click(app, "Play");
             click(app, "Call 5");
@@ -199,21 +202,48 @@ class MainMenuIntegrationTest {
         assertEquals(aggression, profile.getAggression(), 1e-9);
     }
 
-    private static void saveSettings(ViewManager app, String style, int percent) {
-        visibleStyle(app).setSelectedItem(style);
-        visibleSlider(app).setValue(percent);
-        click(app, "Save");
-        assertTrue(visible(app, JLabel.class).anyMatch(
-                label -> "Settings saved for the next hand.".equals(label.getText())));
+    private ViewManager openSettings() throws Exception {
+        return onEdt(() -> {
+            ViewManager app = AppBuilder.createApplication(data, (context, profile) -> Action.fold());
+            click(app, "Opponent Settings");
+            return app;
+        });
     }
 
-    private static void assertSettings(ViewManager app, String style, int percent) {
-        assertEquals(style, visibleStyle(app).getSelectedItem());
-        assertEquals(percent, visibleSlider(app).getValue());
+    private static BotSettingsView settings(ViewManager app) {
+        return (BotSettingsView) app.getActiveView();
     }
 
-    private static JComboBox<?> visibleStyle(ViewManager app) {
-        return visible(app, JComboBox.class).findFirst().orElseThrow();
+    private static void saveSettings(ViewManager app, String style, int percent) throws Exception {
+        onEdt(() -> {
+            BotSettingsView screen = settings(app);
+            chooseStyle(screen, style);
+            choosePercent(screen, percent);
+            assertTrue(screen.hasUnsavedChanges());
+            click(app, "Save");
+            return null;
+        });
+        await(() -> settings(app).isShowingSaved(), "saved opponent profile");
+    }
+
+    private static void chooseStyle(BotSettingsView screen, String style) {
+        int index = BotStrategyFactory.styleNames().indexOf(style);
+        assertTrue(index >= 0);
+        clickPoint(screen, screen.stylePoint(index));
+    }
+
+    private static void choosePercent(BotSettingsView screen, int percent) {
+        clickPoint(screen, screen.railPoint(percent));
+        assertEquals(percent, screen.getChosenAggression());
+    }
+
+    private static void clickPoint(BotSettingsView screen, double[] point) {
+        screen.clickAt(point[0], point[1]);
+    }
+
+    private static void awaitSettings(ViewManager app, String style, int percent) throws Exception {
+        await(() -> style.equals(settings(app).getChosenStyle()) && settings(app).getChosenAggression() == percent,
+                "loaded opponent settings");
     }
 
     private static JComboBox<?> providerSelector(ViewManager app) {
@@ -223,25 +253,6 @@ class MainMenuIntegrationTest {
 
     private static boolean shows(ViewManager app, String message) {
         return visible(app, JLabel.class).anyMatch(label -> message.equals(label.getText()));
-    }
-
-    private static JSlider visibleSlider(ViewManager app) {
-        return visible(app, JSlider.class).findFirst().orElseThrow();
-    }
-
-    private static void click(ViewManager app, String title) {
-        JButton button = buttons(app, title).findFirst()
-                .orElseThrow(() -> new AssertionError("No visible button: " + title));
-        assertTrue(button.isEnabled(), title);
-        button.doClick(0);
-    }
-
-    private static boolean enabled(ViewManager app, String title) {
-        return buttons(app, title).anyMatch(JButton::isEnabled);
-    }
-
-    private static Stream<JButton> buttons(ViewManager app, String title) {
-        return visible(app, JButton.class).filter(button -> title.equals(button.getText()));
     }
 
     private static <T extends Component> Stream<T> visible(Component root, Class<T> type) {

@@ -1,31 +1,49 @@
 package view;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.Insets;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.HierarchyEvent;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
+import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
+import javax.swing.border.Border;
+import javax.swing.plaf.basic.BasicArrowButton;
+import javax.swing.plaf.basic.BasicButtonUI;
+import javax.swing.plaf.basic.BasicComboBoxUI;
 
 import interface_adapter.configure_bot.ProviderSettingsController;
 import interface_adapter.configure_bot.ProviderSettingsViewModel;
+import view.ui.Palette;
+import view.ui.Type;
 
 /** Lets the player choose an opponent service and use or remember its credentials. */
 final class OpponentKeyPanel extends JPanel {
+    private static final Color INK = Palette.mix(Palette.GROUND, Palette.GOLD, 0.09);
+    private static final Color OUTLINE = Palette.mix(Palette.GROUND, Palette.GOLD, 0.59);
     private final ProviderSettingsController controller;
     private final ProviderSettingsViewModel model;
     private final JComboBox<String> provider = new JComboBox<>();
-    private final JPanel providerRow = new JPanel(new BorderLayout(8, 0));
+    private final JPanel providerRow = new JPanel(new BorderLayout(0, 6));
+    private final JLabel providerLabel = new JLabel("LLM provider");
     private final JLabel keyLabel = new JLabel("API key");
     private final JPasswordField input = new JPasswordField(24);
     private final JCheckBox remember = new JCheckBox("Remember on this device");
@@ -37,30 +55,69 @@ final class OpponentKeyPanel extends JPanel {
     private String selected = "";
     private boolean rendering;
     private boolean busy;
+    private float fontSize;
 
     OpponentKeyPanel(ProviderSettingsController controller, ProviderSettingsViewModel model) {
-        super(new BorderLayout(0, 4));
+        super(new BorderLayout(0, 14));
         this.controller = controller;
         this.model = model;
+        setOpaque(false);
 
-        JLabel providerLabel = new JLabel("LLM provider");
         providerLabel.setLabelFor(provider);
-        providerRow.add(providerLabel, BorderLayout.LINE_START);
+        providerRow.setOpaque(false);
+        providerRow.add(providerLabel, BorderLayout.NORTH);
         providerRow.add(provider, BorderLayout.CENTER);
+        provider.setUI(new BasicComboBoxUI() {
+            @Override
+            protected JButton createArrowButton() {
+                return new BasicArrowButton(BasicArrowButton.SOUTH, INK, INK, Palette.GOLD, INK);
+            }
+        });
+        provider.setForeground(Palette.IVORY);
+        provider.setBackground(INK);
+        outline(provider);
         keyLabel.setLabelFor(input);
-        JPanel entry = new JPanel(new BorderLayout(0, 4));
-        entry.add(providerRow, BorderLayout.NORTH);
-        entry.add(keyLabel, BorderLayout.CENTER);
-        entry.add(input, BorderLayout.SOUTH);
-        add(entry, BorderLayout.NORTH);
+        input.setBackground(INK);
+        input.setForeground(Palette.IVORY);
+        input.setCaretColor(Palette.GOLD);
+        outline(input);
+        JPanel keyField = new JPanel(new BorderLayout(0, 6));
+        keyField.setOpaque(false);
+        keyField.add(keyLabel, BorderLayout.NORTH);
+        keyField.add(input, BorderLayout.CENTER);
+        JPanel fields = new JPanel(new GridBagLayout());
+        fields.setOpaque(false);
+        GridBagConstraints cell = new GridBagConstraints();
+        cell.fill = GridBagConstraints.BOTH;
+        cell.weightx = 1;
+        cell.insets = new Insets(0, 0, 0, 14);
+        fields.add(providerRow, cell);
+        cell.weightx = 2;
+        cell.insets = new Insets(0, 0, 0, 0);
+        fields.add(keyField, cell);
+        add(fields, BorderLayout.NORTH);
 
-        JPanel actions = new JPanel(new GridLayout(0, 2, 8, 4));
-        actions.add(remember);
-        actions.add(use);
-        actions.add(clear);
-        actions.add(forget);
-        add(actions, BorderLayout.CENTER);
+        JPanel actions = new JPanel(new GridLayout(1, 3, 8, 0));
+        actions.setOpaque(false);
+        for (JButton button : List.of(use, clear, forget)) {
+            button.setUI(new BasicButtonUI());
+            button.setBackground(button == use ? Palette.mix(INK, Palette.GOLD, 0.16) : INK);
+            button.setForeground(button == use ? Palette.WARM_WHITE : Palette.IVORY);
+            outline(button);
+            actions.add(button);
+        }
+        remember.setOpaque(false);
+        remember.setForeground(Palette.IVORY);
+        JPanel submission = new JPanel(new BorderLayout(0, 14));
+        submission.setOpaque(false);
+        submission.add(remember, BorderLayout.NORTH);
+        submission.add(actions, BorderLayout.CENTER);
+        add(submission, BorderLayout.CENTER);
+        providerLabel.setForeground(Palette.GOLD);
+        keyLabel.setForeground(Palette.GOLD);
+        status.setForeground(Palette.IVORY);
         add(status, BorderLayout.SOUTH);
+        fitToScale(0.67);
 
         provider.addActionListener(event -> {
             String requested = (String) provider.getSelectedItem();
@@ -100,6 +157,42 @@ final class OpponentKeyPanel extends JPanel {
         controller.load();
     }
 
+    /** Uses the same typefaces and design scale as the screen behind the native controls. */
+    void fitToScale(double scale) {
+        float size = (float) Math.max(14, Math.round(28 * scale));
+        if (size != fontSize) {
+            fontSize = size;
+            Font labelFont = Type.resized(Type.LABEL, size * 0.82);
+            Font textFont = Type.resized(Type.FIGURE_SMALL, size);
+            providerLabel.setFont(labelFont);
+            keyLabel.setFont(labelFont);
+            provider.setFont(textFont);
+            for (JComponent component : List.of(remember, use, clear, forget)) {
+                component.setFont(textFont);
+            }
+            input.setFont(input.getFont().deriveFont(size));
+            status.setFont(Type.resized(Type.REMARK, size));
+        }
+    }
+
+    private static void outline(JComponent component) {
+        Border inset = BorderFactory.createEmptyBorder(6, 9, 6, 9);
+        Border atRest = BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(OUTLINE), inset);
+        Border focused = BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Palette.GOLD), inset);
+        component.setBorder(atRest);
+        component.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent event) {
+                component.setBorder(focused);
+            }
+
+            @Override
+            public void focusLost(FocusEvent event) {
+                component.setBorder(atRest);
+            }
+        });
+    }
+
     private void render() {
         ProviderSettingsViewModel.State state = model.getState();
         rendering = true;
@@ -123,7 +216,7 @@ final class OpponentKeyPanel extends JPanel {
         }
     }
 
-    private void clearDraft() {
+    void clearDraft() {
         input.setText("");
         remember.setSelected(false);
     }

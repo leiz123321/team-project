@@ -79,7 +79,7 @@ so that I can learn which hands are worth playing.
 
 ### Use Case 5: Calculate the chance of winning
 
-1. The user enters their own hole cards and between zero and five community cards.
+1. The user enters two hole cards and the community cards for one betting round (0, 3, 4, or 5 cards).
 2. If the input is not valid, for example the same card entered twice, the system tells the user.
 3. Otherwise the system shows the chances of winning, tying, and losing, based only on the cards the user entered.
 
@@ -155,8 +155,9 @@ The computer opponent's chosen playing style and its settings.
 
 ## API Usage
 
-Open **Opponent Settings**, choose **Anthropic** or **Gemini**, and enter that provider's API key
-in the masked field. Choose **Use for this session** to keep the key in memory. To reuse it after
+From the main menu, open **OPPONENT** and select **PROVIDER & API KEY** (or press `P` on the opponent
+screen). Choose **Anthropic** or **Gemini** and enter that provider's API key in the masked field.
+Choose **Use for this session** to keep the key in memory. To reuse it after
 restarting, select **Remember on this device** and choose **Save and use key**. The app saves the
 key in your operating system's credential store. If saving fails, the key still works for this session.
 **Clear session key** and **Forget saved key** apply only to the selected provider.
@@ -194,17 +195,28 @@ See the sequence diagram in
 
 ## How to Run
 
-Open the project in IntelliJ IDEA as a Maven project with JDK 11 or later.
-Run `app.Main` to open the main menu. Choose **Play** for the table, or **Opponent Settings**
-to choose a style and aggression level. **Save** writes the playing style and aggression to `data/bot_profile.json`
-for the next hand.
-**Back to Menu** lets you switch pages during a hand and resume it with **Play**.
-Run `mvn test` from the project root to check the build and tests.
+Use JDK 11 or later. In IntelliJ IDEA, open `pom.xml` as a Maven project and run `app.Main`
+with the project root as the working directory. On macOS or Linux, you can also launch from
+the project root with Maven and Java on your path.
 
-Choose **New Hand** to deal. Select a betting action and enter an amount for
-a bet or raise. The computer takes its turn automatically. At the end of a
-hand the table shows the result and the game appends the hand to
-`data/hand_history.json`. Choose **New Hand** to keep the same stacks or **New Match** after the match ends.
+```sh
+mvn -q compile dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/runtime-classpath.txt && java -cp "target/classes:$(cat target/runtime-classpath.txt)" app.Main
+```
+
+Choose a main menu item with the mouse or with the arrow keys and `Enter`.
+
+- **PLAY** deals the first hand automatically. Click an action, or use `F` to fold, `C` to check or call,
+  and `B` or `R` to open the wager control. Choose an amount and press `Enter` to confirm.
+  **NEXT HAND** keeps the current stacks. **NEW MATCH** starts over when the match ends.
+  **MENU** returns to the main menu, and **PLAY** resumes an unfinished hand.
+- **OPPONENT** lets you set the playing style and aggression. **SAVE** writes the profile to
+  `data/bot_profile.json` for the next hand.
+- **HISTORY** opens the completed hands saved in `data/hand_history.json`. Select a hand to see its cards,
+  actions and outcome.
+- **ODDS** lets you enter two hole cards and 0, 3, 4 or 5 community cards to calculate your chances
+  of winning, tying and losing.
+
+Run `mvn test` from the project root to run the test suite.
 
 To add a Swing page, register its panel with `screens.addScreen("Page name", panel)`
 in `AppBuilder.createApplication`. This adds its menu button and return navigation.
