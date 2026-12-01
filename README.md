@@ -218,19 +218,14 @@ Run `mvn test` from the project root to run the test suite.
 
 ### Connecting the History and Odds screens
 
-The History (UC4) and Odds (UC5) screens each appear in the menu once their team's use case is supplied.
-In `AppBuilder.createApplication()`, register either or both on the existing `OptionalScreens` object.
-Each registration takes a factory that receives the screen's presenter and returns its input boundary.
+The UC4 owner builds the history page and its view model. When the page is ready,
+pass its Swing component to `withHistory(historyPage)` on `OptionalScreens` in
+`AppBuilder.createApplication()`. The menu then shows **History** and provides return navigation.
 
-| Screen | Registration | Backend handles requests through | Backend sends results through |
-|---|---|---|---|
-| History | `withHistory` | `ViewHistoryInputBoundary` | `ViewHistoryOutputBoundary` |
-| Odds | `withEquity` | `CalculateEquityInputBoundary` | `CalculateEquityOutputBoundary` |
-
-For example, once the UC5 implementation is available, its constructor can be registered with
-`return createApplication(new OptionalScreens().withEquity(CalculateEquityInteractor::new));`.
-If a use case needs a data store, capture that store in the factory when constructing the use case.
-The existing controllers, presenters, and animated screens handle the rest.
+For **Odds** (UC5), `withEquity` accepts a factory that receives a
+`CalculateEquityOutputBoundary` and returns a `CalculateEquityInputBoundary`.
+Once the UC5 implementation is available, its constructor can be registered with
+`new OptionalScreens().withEquity(CalculateEquityInteractor::new)`.
 
 To add a Swing page, register its panel with `screens.addScreen("Page name", panel)`
 in `AppBuilder.createApplication`. This adds its menu button and return navigation.

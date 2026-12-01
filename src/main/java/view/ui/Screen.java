@@ -17,7 +17,6 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 
 import interface_adapter.ViewManagerModel;
-import interface_adapter.ViewModel;
 
 /**
  * The base of every screen of the game. A screen is one Swing component that
@@ -234,19 +233,6 @@ public abstract class Screen extends JComponent {
         getInputMap(WHEN_FOCUSED).put(stroke, name);
         getInputMap(WHEN_IN_FOCUSED_WINDOW).put(stroke, name);
         getActionMap().put(name, new KeyAction(action));
-    }
-
-    /**
-     * Applies every change of a view model on the Swing event thread.
-     *
-     * @param viewModel the view model to listen to
-     * @param apply what to do with its new state; it reads the state itself
-     */
-    protected final void whenChanged(ViewModel<?> viewModel, Runnable apply) {
-        viewModel.addPropertyChangeListener(event -> runOnEventThread(() -> {
-            apply.run();
-            repaint();
-        }));
     }
 
     /**

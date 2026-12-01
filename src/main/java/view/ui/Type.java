@@ -60,9 +60,6 @@ public final class Type {
     /** An amount in a line of a list. */
     public static final Font FIGURE_SMALL = font(Face.LINING_MEDIUM, 26, 0.02);
 
-    /** A date or another long row of figures in a list. */
-    public static final Font FIGURE_TEXT = font(Face.LINING_MEDIUM, 23, 0.03);
-
     /** The amounts at the two ends of a rail. */
     public static final Font FIGURE_TINY = font(Face.LINING_MEDIUM, 20, 0.04);
 
@@ -71,9 +68,6 @@ public final class Type {
 
     /** A sentence of smaller weight: a description, a status, a message. */
     public static final Font REMARK = font(Face.MEDIUM_ITALIC, 25, 0.01);
-
-    /** Running prose, such as the story of a hand. */
-    public static final Font PROSE = font(Face.MEDIUM_ITALIC, 22, 0.01);
 
     /** The word on a plaque. */
     public static final Font PLAQUE = font(Face.LINING_SEMIBOLD, 25, 0.2);

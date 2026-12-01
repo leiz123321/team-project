@@ -33,12 +33,8 @@ import entity.BotProfile;
 import entity.DecisionContext;
 import entity.strategy.BotStrategyFactory;
 import use_case.calculate_equity.CalculateEquityOutputData;
-import use_case.view_history.HandDetailData;
-import use_case.view_history.HandSummaryData;
-import use_case.view_history.ViewHistoryOutputData;
 import view.BotSettingsView;
 import view.EquityView;
-import view.HistoryView;
 import view.MainMenuView;
 import view.ViewManager;
 
@@ -59,6 +55,7 @@ class MainMenuIntegrationTest {
         onEdt(() -> {
             ViewManager app = AppBuilder.createApplication(data, (context, profile) -> Action.fold());
             MainMenuView menu = (MainMenuView) app.getActiveView();
+            assertNull(app.getView("History"));
             assertEquals(0, menu.getChosenItem());
             key(app, KeyEvent.VK_UP);
             assertEquals(2, menu.getChosenItem(), "Quit follows Play and Opponent");
@@ -79,23 +76,16 @@ class MainMenuIntegrationTest {
     }
 
     @Test
-    void aTeamHistoryImplementationReceivesTheHandSelectedByItsScreen() throws Exception {
-        String id = "hand-17";
-        String playedAt = "2026-11-13T02:15:30Z";
-        List<String> playerCards = List.of("A♠", "K♥");
-        HandSummaryData summary = new HandSummaryData(id, playedAt, 5, HandSummaryData.RESULT_WON,
-                playerCards, List.of());
-        HandDetailData detail = new HandDetailData(id, playedAt, List.of("You", "Opponent"),
-                List.of(playerCards, List.of("2♣", "3♦")), List.of(), List.of("PREFLOP: Opponent FOLD"),
-                "You", List.of(5, -5));
-        OptionalScreens optional = new OptionalScreens().withHistory(output -> input ->
-                output.prepareSuccessView(new ViewHistoryOutputData(List.of(summary),
-                        id.equals(input.getSelectedId()) ? detail : null)));
-        ViewManager app = openOnlyOptionalScreen(optional);
-        HistoryView history = onEdt(() -> (HistoryView) app.getActiveView());
-        await(() -> id.equals(history.getShownHandId()), "selected hand from the supplied history use case");
-        assertEquals(1, onEdt(history::getHandCount));
-        assertNull(onEdt(() -> app.getView("equity")));
+    void theMenuOpensTheSuppliedHistoryPanelAndReturnsToTheMenu() throws Exception {
+        JPanel historyPage = onEdt(JPanel::new);
+        ViewManager app = openOnlyOptionalScreen(new OptionalScreens().withHistory(historyPage));
+        onEdt(() -> {
+            assertTrue(SwingUtilities.isDescendingFrom(historyPage, app.getActiveView()));
+            assertNull(app.getView("equity"));
+            key(app, KeyEvent.VK_ESCAPE);
+            assertEquals(app.getView(MainMenuView.VIEW_NAME), app.getActiveView());
+            return null;
+        });
     }
 
     @Test
@@ -123,7 +113,7 @@ class MainMenuIntegrationTest {
         });
         await(odds::isShowingResult, "result returned by the supplied odds use case");
         assertEquals(holeCards, received.get());
-        assertNull(onEdt(() -> app.getView("history")));
+        assertNull(onEdt(() -> app.getView("History")));
     }
 
     private ViewManager openOnlyOptionalScreen(OptionalScreens optional) throws Exception {
