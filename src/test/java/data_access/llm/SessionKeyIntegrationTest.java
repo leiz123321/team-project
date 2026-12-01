@@ -203,7 +203,7 @@ class SessionKeyIntegrationTest {
     }
 
     private static void openKeySettings(ViewManager app) {
-        click(app, "Opponent Settings");
+        click(app, "Opponent");
         click(app, "Provider & API Key");
     }
 

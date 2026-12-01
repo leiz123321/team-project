@@ -167,16 +167,11 @@ final class TableDirector {
     private void show(TableState state) {
         List<TableEventView> events = state.getEvents();
         String opening = openingLine(state, events);
-        boolean decided = state.isHandOver() && !events.isEmpty();
-        boolean boardToCome = false;
-        for (TableEventView event : events) {
-            boardToCome = boardToCome || isBoard(event.getType());
-        }
-        boolean runOut = boardToCome;
+        boolean runOut = state.isHandOver() && events.stream().anyMatch(event -> isBoard(event.getType()));
         this.stage.then(() -> {
             this.hud.caption(opening);
-            if (decided) {
-                this.hud.handDecided(runOut);
+            if (runOut) {
+                this.hud.hideHand();
             }
         });
         int index = 0;

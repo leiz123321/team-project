@@ -79,7 +79,7 @@ so that I can learn which hands are worth playing.
 
 ### Use Case 5: Calculate the chance of winning
 
-1. The user enters two hole cards and the community cards for one betting round (0, 3, 4, or 5 cards).
+1. The user enters their own hole cards and between zero and five community cards.
 2. If the input is not valid, for example the same card entered twice, the system tells the user.
 3. Otherwise the system shows the chances of winning, tying, and losing, based only on the cards the user entered.
 
@@ -209,14 +209,28 @@ Choose a main menu item with the mouse or with the arrow keys and `Enter`.
   and `B` or `R` to open the wager control. Choose an amount and press `Enter` to confirm.
   **NEXT HAND** keeps the current stacks. **NEW MATCH** starts over when the match ends.
   **MENU** returns to the main menu, and **PLAY** resumes an unfinished hand.
+  Completed hands are saved to `data/hand_history.json`.
 - **OPPONENT** lets you set the playing style and aggression. **SAVE** writes the profile to
   `data/bot_profile.json` for the next hand.
-- **HISTORY** opens the completed hands saved in `data/hand_history.json`. Select a hand to see its cards,
-  actions and outcome.
-- **ODDS** lets you enter two hole cards and 0, 3, 4 or 5 community cards to calculate your chances
-  of winning, tying and losing.
+- **QUIT** closes the window.
 
 Run `mvn test` from the project root to run the test suite.
+
+### Connecting the History and Odds screens
+
+The History (UC4) and Odds (UC5) screens each appear in the menu once their team's use case is supplied.
+In `AppBuilder.createApplication()`, register either or both on the existing `OptionalScreens` object.
+Each registration takes a factory that receives the screen's presenter and returns its input boundary.
+
+| Screen | Registration | Backend handles requests through | Backend sends results through |
+|---|---|---|---|
+| History | `withHistory` | `ViewHistoryInputBoundary` | `ViewHistoryOutputBoundary` |
+| Odds | `withEquity` | `CalculateEquityInputBoundary` | `CalculateEquityOutputBoundary` |
+
+For example, once the UC5 implementation is available, its constructor can be registered with
+`return createApplication(new OptionalScreens().withEquity(CalculateEquityInteractor::new));`.
+If a use case needs a data store, capture that store in the factory when constructing the use case.
+The existing controllers, presenters, and animated screens handle the rest.
 
 To add a Swing page, register its panel with `screens.addScreen("Page name", panel)`
 in `AppBuilder.createApplication`. This adds its menu button and return navigation.

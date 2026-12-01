@@ -96,12 +96,6 @@ public final class Type {
     /** The name of a poker hand, in capitals. */
     public static final Font HAND_NAME = font(Face.SEMIBOLD, 19, 0.22);
 
-    /** A chance, as a percentage. */
-    public static final Font PERCENT = font(Face.LINING_MEDIUM, 30, 0.02);
-
-    /** A few quiet words beside a figure. */
-    public static final Font ASIDE = font(Face.MEDIUM_ITALIC, 18, 0.02);
-
     /** How a hand or a match came out. */
     public static final Font RESULT = font(Face.MEDIUM_ITALIC, 40, 0.01);
 

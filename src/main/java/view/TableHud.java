@@ -20,7 +20,7 @@ import view.ui.Viewport;
 /**
  * What is written over the table: the line at the top, a label and a figure
  * beside each stack and the pot, a bare figure beside each bet, the name of
- * the human's hand with its chance of winning, the caption that says what
+ * the human's hand, the caption that says what
  * just happened, the mark that the opponent is thinking, the rules under the
  * winning cards, and how the hand came out.
  *
@@ -64,18 +64,8 @@ final class TableHud {
     private static final double BET_ALPHA = 0.9;
 
     private static final double PANEL_LEFT_GAP = 30.0;
-    private static final double PANEL_RIGHT_GAP = 28.0;
     private static final double PANEL_DROP = 8.0;
     private static final double PANEL_LABEL_ALPHA = 0.9;
-    private static final double PANEL_BAR_DROP = 14.0;
-    private static final double PANEL_BAR_HEIGHT = 3.0;
-    private static final double PANEL_BAR_ALPHA = 0.95;
-    private static final double PANEL_BAR_REST_ALPHA = 0.22;
-    private static final double PANEL_WORDS_GAP = 10.0;
-    private static final double PANEL_WORDS_ALPHA = 0.6;
-    private static final double PANEL_TIE_DROP = 38.0;
-    private static final double PANEL_TIE_ALPHA = 0.45;
-    private static final double TIE_WORTH_SHOWING = 0.01;
 
     private static final double CENTRE_X = 960.0;
     private static final double CAPTION_BASELINE = 962.0;
@@ -132,13 +122,7 @@ final class TableHud {
     private final Glide captionRoom = new Glide(1.0);
 
     private String handName = "";
-    private boolean handOver;
-    private double tie;
-    private boolean handShown;
-    private boolean oddsOn = true;
-    private final Glide win = new Glide(0.0);
     private final Glide handAlpha = new Glide(0.0);
-    private final Glide barAlpha = new Glide(0.0);
 
     private boolean thinking;
     private double thinkingSince;
@@ -155,7 +139,6 @@ final class TableHud {
     private final Glide depth = new Glide(0.0);
 
     private double panelLeft;
-    private double panelRight;
     private double panelBaseline;
     private double thinkingX;
     private double thinkingY;
@@ -226,8 +209,7 @@ final class TableHud {
     /**
      * Brings what is on show into line with a state when the stage has
      * played everything the state caused: each figure counts to its amount
-     * if it is not there already, and the hand and its chance are the
-     * state's.
+     * if it is not there already, and the rank of the player's hand is updated.
      *
      * @param state the state the stage has caught up with
      */
@@ -318,30 +300,9 @@ final class TableHud {
         this.captionRoom.moveTo(1.0, now, FADE_SECONDS);
     }
 
-    /**
-     * Lets the human's hand and its chance fade: the cards have left the
-     * table.
-     */
+    /** Fades the hand name while the cards are collected or the board is being run out. */
     void hideHand() {
-        this.handShown = false;
         this.handAlpha.moveTo(0.0, now(), FADE_SECONDS);
-    }
-
-    /**
-     * The hand is decided: nothing the human does can change how it comes
-     * out, so the chance of winning fades. If community cards are still to
-     * be turned, the name of the hand fades with it, because it may not be
-     * the name the hand ends with; it comes back when the stage has shown
-     * the rest.
-     *
-     * @param boardToCome whether community cards are still to be turned
-     */
-    void handDecided(boolean boardToCome) {
-        double now = now();
-        this.barAlpha.moveTo(0.0, now, FADE_SECONDS);
-        if (boardToCome) {
-            this.handAlpha.moveTo(0.0, now, FADE_SECONDS);
-        }
     }
 
     /**
@@ -426,19 +387,6 @@ final class TableHud {
         if (this.resultAlpha.target() == 0.0) {
             this.captionRoom.moveTo(1.0 - target, now, FADE_SECONDS);
         }
-    }
-
-    /**
-     * Shows the human's hand and its chance if they are hidden, and hides
-     * them if they are shown.
-     */
-    void toggleOdds() {
-        this.oddsOn = !this.oddsOn;
-        double target = 0.0;
-        if (this.oddsOn && this.handShown) {
-            target = 1.0;
-        }
-        this.handAlpha.moveTo(target, now(), FADE_SECONDS);
     }
 
     // -- What a test or a tool can ask ------------------------------------------------------------------------
@@ -530,25 +478,10 @@ final class TableHud {
     }
 
     /**
-     * Returns whether the human's hand and its chance are on show.
+     * Returns whether the human's hand name is on show.
      */
     boolean showsHand() {
         return this.handAlpha.target() > 0.0;
-    }
-
-    /**
-     * Returns whether the chance of winning is on show beside the hand.
-     */
-    boolean showsChance() {
-        return showsHand() && this.barAlpha.target() > 0.0;
-    }
-
-    /**
-     * Returns the chance of winning the panel shows or is counting to, as a
-     * whole number of percent.
-     */
-    int getWinPercent() {
-        return TableWording.percentNumber(this.win.target());
     }
 
     String getTopLine() {
@@ -638,39 +571,12 @@ final class TableHud {
         }
     }
 
-    /**
-     * Beside the human's cards, on one line: the name of the hand at the
-     * near end and the chance of winning at the far end, over a hairline bar
-     * that is gold as far as the chance goes.
-     */
+    /** The rank of the player's hand beside their cards. */
     private void paintHand(Canvas canvas, double now) {
         double alpha = this.handAlpha.at(now);
         if (alpha > 0.0) {
             canvas.haloText(this.handName, Type.HAND_NAME, Palette.alpha(Palette.IVORY, PANEL_LABEL_ALPHA * alpha),
                     this.panelLeft, this.panelBaseline, Canvas.LEFT);
-            double odds = alpha * this.barAlpha.at(now);
-            if (odds > 0.0) {
-                paintChance(canvas, odds, now);
-            }
-        }
-    }
-
-    private void paintChance(Canvas canvas, double alpha, double now) {
-        double chance = Math.max(0.0, Math.min(1.0, this.win.at(now)));
-        double width = this.panelRight - this.panelLeft;
-        double filled = width * chance;
-        double bar = this.panelBaseline + PANEL_BAR_DROP;
-        canvas.fill(new Rectangle2D.Double(this.panelLeft, bar, filled, PANEL_BAR_HEIGHT),
-                Palette.alpha(Palette.GOLD, PANEL_BAR_ALPHA * alpha));
-        canvas.fill(new Rectangle2D.Double(this.panelLeft + filled, bar, width - filled, PANEL_BAR_HEIGHT),
-                Palette.alpha(Palette.IVORY, PANEL_BAR_REST_ALPHA * alpha));
-        double words = canvas.haloText(TableWording.TO_WIN, Type.HINT, Palette.alpha(Palette.IVORY,
-                PANEL_WORDS_ALPHA * alpha), this.panelRight, this.panelBaseline, Canvas.RIGHT);
-        canvas.haloText(TableWording.percent(chance), Type.PERCENT, Palette.alpha(Palette.IVORY,
-                FIGURE_ALPHA * alpha), this.panelRight - words - PANEL_WORDS_GAP, this.panelBaseline, Canvas.RIGHT);
-        if (this.tie >= TIE_WORTH_SHOWING) {
-            canvas.haloText(TableWording.tie(this.tie), Type.ASIDE, Palette.alpha(Palette.IVORY,
-                    PANEL_TIE_ALPHA * alpha), this.panelRight, this.panelBaseline + PANEL_TIE_DROP, Canvas.RIGHT);
         }
     }
 
@@ -752,9 +658,8 @@ final class TableHud {
      * the stack, and the label of a stack whose chips set out across the
      * place beside it stands over the stack instead. The other labels stand
      * to the right of the tallest columns their spot is likely to hold. The
-     * hand's line starts beside the human's cards, level with their middle,
-     * and runs under the human's bet as far as the bet can reach; the
-     * thinking mark stands over the opponent's cards.
+     * hand's name sits beside the human's cards, level with their middle,
+     * and the thinking mark stands over the opponent's cards.
      */
     private void measure(int tallestColumn) {
         this.measuredColumn = Math.min(tallestColumn, this.pack.maxColumn());
@@ -767,7 +672,6 @@ final class TableHud {
         placeBet(Spot.OPPONENT_BET, Spot.OPPONENT_STACK, Slot.OPPONENT_1, Slot.OPPONENT_2);
         Rectangle2D nearCard = this.stage.slotBounds(Slot.PLAYER_2);
         this.panelLeft = nearCard.getMaxX() + PANEL_LEFT_GAP;
-        this.panelRight = boundsOf(Spot.PLAYER_BET, full).getMaxX() + PANEL_RIGHT_GAP;
         this.panelBaseline = nearCard.getCenterY() + PANEL_DROP;
         Rectangle2D farLeft = this.stage.slotBounds(Slot.OPPONENT_1);
         Rectangle2D farRight = this.stage.slotBounds(Slot.OPPONENT_2);
@@ -899,41 +803,18 @@ final class TableHud {
         }
     }
 
-    /**
-     * Takes the hand and its chance from a state. They are shown while the
-     * human's cards lie on the table and the human has a chance to speak of;
-     * once the hand is over only its name is left.
-     */
+    /** Updates the hand name when the team table reports a rank for the visible cards. */
     private void showHand(TableState state, boolean cardsOnTable, double seconds) {
-        double now = now();
-        boolean known = state.getWinChance() >= 0.0;
-        this.handShown = cardsOnTable && known;
-        if (this.handShown) {
-            this.handName = TableWording.capitals(state.getHumanHandName());
-            this.handOver = state.isHandOver();
-            this.tie = state.getTieChance();
-            if (this.handAlpha.target() == 0.0 || seconds == 0.0) {
-                this.win.jump(state.getWinChance());
-            }
-            else {
-                this.win.moveTo(state.getWinChance(), now, COUNT_SECONDS);
-            }
-        }
         double alpha = 0.0;
-        if (this.handShown && this.oddsOn) {
+        if (cardsOnTable && !state.getHumanHandName().isEmpty()) {
+            this.handName = TableWording.capitals(state.getHumanHandName());
             alpha = 1.0;
-        }
-        double bar = 1.0;
-        if (this.handOver) {
-            bar = 0.0;
         }
         if (seconds == 0.0) {
             this.handAlpha.jump(alpha);
-            this.barAlpha.jump(bar);
         }
         else {
-            this.handAlpha.moveTo(alpha, now, seconds);
-            this.barAlpha.moveTo(bar, now, seconds);
+            this.handAlpha.moveTo(alpha, now(), seconds);
         }
     }
 

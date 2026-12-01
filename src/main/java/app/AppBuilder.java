@@ -15,9 +15,7 @@ import use_case.configure_bot.ProviderSettingsDataAccessInterface;
 import use_case.configure_bot.ProviderSettingsInteractor;
 import use_case.opponent_action.OpponentActionDecisionDataAccessInterface;
 import view.BotSettingsView;
-import view.EquityView;
 import view.GameTableView;
-import view.HistoryView;
 import view.MainMenuView;
 import view.ProviderSettingsScreen;
 import view.UseCaseQueue;
@@ -30,10 +28,20 @@ public class AppBuilder {
     private static final String PROFILE_FILE = "bot_profile.json";
 
     public static ViewManager createApplication() {
-        return createApplication(DATA_DIRECTORY, new LlmOpponentProviders(DATA_DIRECTORY));
+        return createApplication(new OptionalScreens());
+    }
+
+    /** Starts the normal game with the additional team use cases supplied by the caller. */
+    public static ViewManager createApplication(OptionalScreens optional) {
+        return createApplication(DATA_DIRECTORY, new LlmOpponentProviders(DATA_DIRECTORY), optional);
     }
 
     public static ViewManager createApplication(Path dataDirectory, OpponentActionDecisionDataAccessInterface decisions) {
+        return createApplication(dataDirectory, decisions, new OptionalScreens());
+    }
+
+    public static ViewManager createApplication(Path dataDirectory, OpponentActionDecisionDataAccessInterface decisions,
+                                               OptionalScreens optional) {
         PokerSession session = new PokerSession(dataDirectory.resolve(HISTORY_FILE),
                 dataDirectory.resolve(PROFILE_FILE), decisions);
         ViewManagerModel navigation = new ViewManagerModel();
@@ -48,14 +56,10 @@ public class AppBuilder {
         screens.addScreen("Opponent", settings,
                 () -> MainMenuView.opponentNote(session.settingsModel.getState().getStyleName(),
                         (int) Math.round(session.settingsModel.getState().getAggression() * 100)));
-        screens.addScreen("History", new HistoryView(navigation, session.historyModel, session.viewHistory, otherScreens),
-                () -> MainMenuView.historyNote(session.historyModel.getState().getHandCount()));
-        screens.addScreen("Odds", new EquityView(navigation, session.equityModel, session.calculateEquity, otherScreens),
-                () -> "What is this hand worth?");
+        optional.register(screens, navigation, otherScreens);
         session.tableModel.addPropertyChangeListener(event -> screens.refreshMenuNotes());
         screens.setOnMenuOpen(() -> otherScreens.submit(() -> {
             session.configureBot.load();
-            session.viewHistory.execute();
             screens.refreshMenuNotes();
         }));
         return screens;

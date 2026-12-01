@@ -7,16 +7,15 @@ import java.util.concurrent.ThreadFactory;
 /**
  * Where the screens send their calls to the controllers. The calls sent to
  * one queue run one after another, in the order they were sent, on that
- * queue's own worker thread: a use case that reads a file, counts a million
- * showdowns, or waits for the language model never holds up the painting.
+ * queue's own worker thread. Reading a file or waiting for the language
+ * model leaves the event thread free to paint.
  *
  * <p>The game runs with two queues. The game screen has one to itself, so
  * two use cases of the game never run at the same moment, which the game's
  * core relies on. The other screens share the second, so they are answered
  * while the opponent's use case waits for the language model. A use case of
  * one queue may therefore run at the same moment as a use case of the other;
- * what the two share, the stores of the history and of the opponent's
- * settings, may be called from any thread.
+ * the game and settings screens share the opponent profile store.
  *
  * <p>The answers arrive through the view models on a worker thread; a
  * screen moves them to the Swing event thread before it touches anything it

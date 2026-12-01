@@ -21,10 +21,8 @@ import view.ui.Screen;
 import view.ui.Type;
 
 /**
- * The main menu: the name of the game alone over a cinematic still, and five
- * items. Beside each item stands a quiet remark that says what is behind it:
- * whether a match is under way, how the opponent is set to play, and how many
- * hands the history keeps.
+ * The main menu shows the registered screens over a cinematic still.
+ * The remarks beside Play and Opponent show the match progress and playing style.
  *
  * <p>Up and Down choose an item and Enter opens it; the mouse does the same
  * by pointing and clicking. F puts the window on the whole screen and takes
@@ -43,9 +41,6 @@ public class MainMenuView extends Screen {
 
     private static final String NEW_MATCH = "New match";
     private static final String CONTINUE_MATCH = "Continue the match · hand ";
-    private static final String NO_HANDS = "No hands yet";
-    private static final String ONE_HAND = "1 hand kept";
-    private static final String HANDS_KEPT = " hands kept";
 
     private static final double TITLE_LEFT = 146.0;
     private static final double TITLE_BASELINE = 338.0;
@@ -159,18 +154,6 @@ public class MainMenuView extends Screen {
                 hand++;
             }
             note = CONTINUE_MATCH + hand;
-        }
-        return note;
-    }
-
-    /** The number of hands currently available to review. */
-    public static String historyNote(int hands) {
-        String note = hands + HANDS_KEPT;
-        if (hands == 0) {
-            note = NO_HANDS;
-        }
-        else if (hands == 1) {
-            note = ONE_HAND;
         }
         return note;
     }

@@ -59,7 +59,6 @@ import view.ui.Viewport;
  *   <li>Coming on show, the screen puts the table down as the state has it,
  *       at once, and deals a hand if none is being played. Going back to
  *       the menu (Esc) leaves the hand as it is.</li>
- *   <li>O shows and hides the human's chance of winning.</li>
  * </ul>
  *
  * <p>In a window the stage keeps its own time. A tool or a test that has no
@@ -833,10 +832,6 @@ public class GameTableView extends Screen {
         bindKey(KeyEvent.VK_C, 0, this.checkOrCall::activate);
         bindKey(KeyEvent.VK_B, 0, () -> wagerPlaque().activate());
         bindKey(KeyEvent.VK_R, 0, () -> wagerPlaque().activate());
-        bindKey(KeyEvent.VK_O, 0, () -> {
-            this.hud.toggleOdds();
-            repaint();
-        });
         bindKey(KeyEvent.VK_ENTER, 0, this::enter);
         bindKey(KeyEvent.VK_SPACE, 0, this::next);
         bindKey(KeyEvent.VK_RIGHT, 0, () -> nudge(1));

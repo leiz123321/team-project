@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Drives the same keyboard bindings as a player, with an explicit clock for the windowless stage. */
 public final class AnimatedPokerUi {
-    private static final List<String> MENU_ENTRIES = List.of("Play", "Opponent Settings", "History", "Odds");
+    private static final List<String> MENU_ENTRIES = List.of("Play", "Opponent", "Quit");
 
     private AnimatedPokerUi() {
     }

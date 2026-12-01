@@ -19,17 +19,12 @@ final class TableWording {
     /** The label beside the pot. */
     static final String POT = "POT";
 
-    /** What follows the chance of winning. */
-    static final String TO_WIN = "to win";
-
     /** What follows the sentence about a move of the opponent that the language model chose. */
     static final String BY_LANGUAGE_MODEL = "by the language model";
 
     private static final String HAND = "HAND ";
     private static final String BLINDS = "BLINDS ";
     private static final String BLIND_SEPARATOR = " / ";
-    private static final String PERCENT_SIGN = "%";
-    private static final String TIE = " tie";
     private static final String YOU_WIN = "You win";
     private static final String WINS = " wins";
     private static final String SPLIT_POT = "Split pot";
@@ -40,8 +35,6 @@ final class TableWording {
     private static final String MATCH_LOST = "The house takes the match.";
     private static final String FULL_STOP = ".";
     private static final String JOIN = "  ·  ";
-    private static final double WHOLE = 100.0;
-    private static final int CERTAIN = 100;
 
     private TableWording() {
     }
@@ -75,45 +68,6 @@ final class TableWording {
             text = BLINDS + small + BLIND_SEPARATOR + big;
         }
         return text;
-    }
-
-    /**
-     * Returns a chance as a whole percentage. A chance that is not certain
-     * is never shown as 100%, and one that is not lost never as 0%.
-     *
-     * @param chance the chance, from 0 to 1
-     * @return for example "71%"
-     */
-    static String percent(double chance) {
-        return percentNumber(chance) + PERCENT_SIGN;
-    }
-
-    /**
-     * Returns a chance as a whole number of percent, rounded the way
-     * {@link #percent} shows it.
-     *
-     * @param chance the chance, from 0 to 1
-     * @return the number, from 0 to 100
-     */
-    static int percentNumber(double chance) {
-        int percent = (int) Math.round(chance * WHOLE);
-        if (percent == CERTAIN && chance < 1.0) {
-            percent = CERTAIN - 1;
-        }
-        else if (percent == 0 && chance > 0.0) {
-            percent = 1;
-        }
-        return percent;
-    }
-
-    /**
-     * Returns the chance of a tie in a few words.
-     *
-     * @param chance the chance, from 0 to 1
-     * @return for example "3% tie"
-     */
-    static String tie(double chance) {
-        return percent(chance) + TIE;
     }
 
     /**

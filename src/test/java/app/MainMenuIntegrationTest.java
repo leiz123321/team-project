@@ -2,6 +2,7 @@ package app;
 
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.event.KeyEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -16,6 +17,7 @@ import java.util.stream.Stream;
 
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.Test;
@@ -30,18 +32,111 @@ import entity.Action;
 import entity.BotProfile;
 import entity.DecisionContext;
 import entity.strategy.BotStrategyFactory;
+import use_case.calculate_equity.CalculateEquityOutputData;
+import use_case.view_history.HandDetailData;
+import use_case.view_history.HandSummaryData;
+import use_case.view_history.ViewHistoryOutputData;
 import view.BotSettingsView;
+import view.EquityView;
+import view.HistoryView;
+import view.MainMenuView;
 import view.ViewManager;
 
 import static support.AnimatedPokerUi.click;
 import static support.AnimatedPokerUi.enabled;
+import static support.AnimatedPokerUi.key;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MainMenuIntegrationTest {
     @TempDir
     Path data;
+
+    @Test
+    void theMenuHasPlayOpponentAndQuitAndAcceptsAnotherTeamScreen() throws Exception {
+        onEdt(() -> {
+            ViewManager app = AppBuilder.createApplication(data, (context, profile) -> Action.fold());
+            MainMenuView menu = (MainMenuView) app.getActiveView();
+            assertEquals(0, menu.getChosenItem());
+            key(app, KeyEvent.VK_UP);
+            assertEquals(2, menu.getChosenItem(), "Quit follows Play and Opponent");
+            key(app, KeyEvent.VK_DOWN);
+            assertEquals(0, menu.getChosenItem());
+
+            JPanel teamScreen = new JPanel();
+            app.addScreen("Team page", teamScreen);
+            key(app, KeyEvent.VK_UP);
+            assertEquals(3, menu.getChosenItem(), "Quit stays last after adding a screen");
+            key(app, KeyEvent.VK_UP);
+            key(app, KeyEvent.VK_ENTER);
+            assertTrue(SwingUtilities.isDescendingFrom(teamScreen, app.getActiveView()));
+            key(app, KeyEvent.VK_ESCAPE);
+            assertEquals(menu, app.getActiveView());
+            return null;
+        });
+    }
+
+    @Test
+    void aTeamHistoryImplementationReceivesTheHandSelectedByItsScreen() throws Exception {
+        String id = "hand-17";
+        String playedAt = "2026-11-13T02:15:30Z";
+        List<String> playerCards = List.of("A♠", "K♥");
+        HandSummaryData summary = new HandSummaryData(id, playedAt, 5, HandSummaryData.RESULT_WON,
+                playerCards, List.of());
+        HandDetailData detail = new HandDetailData(id, playedAt, List.of("You", "Opponent"),
+                List.of(playerCards, List.of("2♣", "3♦")), List.of(), List.of("PREFLOP: Opponent FOLD"),
+                "You", List.of(5, -5));
+        OptionalScreens optional = new OptionalScreens().withHistory(output -> input ->
+                output.prepareSuccessView(new ViewHistoryOutputData(List.of(summary),
+                        id.equals(input.getSelectedId()) ? detail : null)));
+        ViewManager app = openOnlyOptionalScreen(optional);
+        HistoryView history = onEdt(() -> (HistoryView) app.getActiveView());
+        await(() -> id.equals(history.getShownHandId()), "selected hand from the supplied history use case");
+        assertEquals(1, onEdt(history::getHandCount));
+        assertNull(onEdt(() -> app.getView("equity")));
+    }
+
+    @Test
+    void aTeamOddsImplementationReceivesTheCardsEnteredOnItsScreen() throws Exception {
+        List<String> holeCards = List.of("AS", "AH");
+        AtomicReference<List<String>> received = new AtomicReference<>();
+        OptionalScreens optional = new OptionalScreens().withEquity(output -> input -> {
+            received.set(input.getHoleCards());
+            if (input.getHoleCards().equals(holeCards) && input.getBoardCards().isEmpty()) {
+                output.prepareSuccessView(new CalculateEquityOutputData(List.of("A♠", "A♥"), List.of(), "PREFLOP",
+                        0.82, 0.01, 0.17, false));
+            }
+            else {
+                output.prepareFailView("Enter two hole cards.");
+            }
+        });
+        ViewManager app = openOnlyOptionalScreen(optional);
+        EquityView odds = onEdt(() -> {
+            EquityView screen = (EquityView) app.getActiveView();
+            key(app, KeyEvent.VK_A);
+            key(app, KeyEvent.VK_S);
+            key(app, KeyEvent.VK_A);
+            key(app, KeyEvent.VK_H);
+            return screen;
+        });
+        await(odds::isShowingResult, "result returned by the supplied odds use case");
+        assertEquals(holeCards, received.get());
+        assertNull(onEdt(() -> app.getView("history")));
+    }
+
+    private ViewManager openOnlyOptionalScreen(OptionalScreens optional) throws Exception {
+        return onEdt(() -> {
+            ViewManager app = AppBuilder.createApplication(data, (context, profile) -> Action.fold(), optional);
+            MainMenuView menu = (MainMenuView) app.getActiveView();
+            key(app, KeyEvent.VK_UP);
+            assertEquals(3, menu.getChosenItem(), "Only the supplied screen has been added before Quit");
+            key(app, KeyEvent.VK_UP);
+            key(app, KeyEvent.VK_ENTER);
+            return app;
+        });
+    }
 
     @Test
     void providerSelectedDuringAHandPlaysTheNextTurnAndIsLoadedOnRestart() throws Exception {
@@ -59,7 +154,7 @@ class MainMenuIntegrationTest {
         await(() -> enabled(app, "Call 5"), "human turn after the deal");
         onEdt(() -> {
             click(app, "Back to Menu");
-            click(app, "Opponent Settings");
+            click(app, "Opponent");
             click(app, "Provider & API Key");
             providerSelector(app).setSelectedItem(LlmProviders.gemini().displayName());
             return null;
@@ -94,7 +189,7 @@ class MainMenuIntegrationTest {
         Files.createFile(preference.resolve("occupied"));
         ViewManager app = onEdt(() -> {
             ViewManager application = AppBuilder.createApplication(data, opponents);
-            click(application, "Opponent Settings");
+            click(application, "Opponent");
             click(application, "Provider & API Key");
             providerSelector(application).setSelectedItem(LlmProviders.gemini().displayName());
             return application;
@@ -135,7 +230,7 @@ class MainMenuIntegrationTest {
             choosePercent(settings(app), 20);
             assertTrue(settings(app).hasUnsavedChanges());
             click(app, "Back to Menu");
-            click(app, "Opponent Settings");
+            click(app, "Opponent");
             return null;
         });
         awaitSettings(app, "Tight", 73);
@@ -173,7 +268,7 @@ class MainMenuIntegrationTest {
         await(() -> enabled(app, "Call 5"), "human turn after the first deal");
         onEdt(() -> {
             click(app, "Back to Menu");
-            click(app, "Opponent Settings");
+            click(app, "Opponent");
             return null;
         });
         awaitSettings(app, "Balanced", 50);
@@ -205,7 +300,7 @@ class MainMenuIntegrationTest {
     private ViewManager openSettings() throws Exception {
         return onEdt(() -> {
             ViewManager app = AppBuilder.createApplication(data, (context, profile) -> Action.fold());
-            click(app, "Opponent Settings");
+            click(app, "Opponent");
             return app;
         });
     }
