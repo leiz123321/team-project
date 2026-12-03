@@ -189,8 +189,8 @@ public class GameTableView extends JPanel {
         if (table.getHandNumber() == 0) {
             return name + ":   —";
         }
-        return name + ":   " + cards(holeCards) + "     Stack: " +
-                stack + "     In this round: " + committed;
+        return name + ":   " + cards(holeCards) + "     Stack: " + stack +
+                "     In this round: " + committed;
     }
 
     private static String cards(List<String> ids) {
