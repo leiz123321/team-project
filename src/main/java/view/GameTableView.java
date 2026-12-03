@@ -38,6 +38,7 @@ public class GameTableView extends JPanel {
     private final JButton call = new JButton("Call");
     private final JButton bet = new JButton("Bet");
     private final JButton raise = new JButton("Raise");
+    private final JButton allin = new JButton("All In");
     private final JTextField amount = new JTextField(5);
     private final JLabel wagerLabel = new JLabel("Round total");
     private final JLabel heading = new JLabel();
@@ -86,7 +87,7 @@ public class GameTableView extends JPanel {
         controls.add(turn);
         controls.add(message);
         controls.add(feedback);
-        controls.add(row(fold, check, call, retry));
+        controls.add(row(fold, check, call, allin, retry));
         controls.add(row(wagerLabel, amount, bet, raise));
         wagerLabel.setLabelFor(amount);
         add(controls, BorderLayout.SOUTH);

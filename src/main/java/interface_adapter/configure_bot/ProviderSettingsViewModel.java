@@ -4,7 +4,9 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.List;
 
-/** Publishes immutable display state to the settings screen, including results from background operations. */
+/**
+ * Publishes immutable display state to the settings screen, including results from background operations.
+ */
 public final class ProviderSettingsViewModel {
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
     private volatile State state = new State(List.of(), "", "");
@@ -33,7 +35,9 @@ public final class ProviderSettingsViewModel {
         changes.firePropertyChange("state", previous, updated);
     }
 
-    /** Only information that can be displayed; credentials never enter the view model. */
+    /**
+     * Only information that can be displayed; credentials never enter the view model.
+     */
     public static final class State {
         private final List<String> names;
         private final String selected;

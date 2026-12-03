@@ -6,7 +6,9 @@ import java.util.Map;
 import use_case.configure_bot.ProviderSettingsOutcome;
 import use_case.configure_bot.ProviderSettingsOutputBoundary;
 
-/** Converts settings outcomes into display text without revealing credential values. */
+/**
+ * Converts settings outcomes into display text without revealing credential values.
+ */
 public final class ProviderSettingsPresenter implements ProviderSettingsOutputBoundary {
     private static final Map<ProviderSettingsOutcome, String> MESSAGES = Map.ofEntries(
             Map.entry(ProviderSettingsOutcome.SETTINGS_LOAD_FAILED, "Could not load LLM providers."),
