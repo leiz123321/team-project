@@ -33,9 +33,12 @@ public class CalculateEquityController {
      *
      * @param holeCards the texts of the user's hole-card slots
      * @param boardCards the texts of the community-card slots
+     * @param opponentCards the texts of the opponent's hole-card slots; left
+     *        empty, the opponent may hold any two unseen cards
      */
-    public void execute(List<String> holeCards, List<String> boardCards) {
-        this.interactor.execute(new CalculateEquityInputData(filled(holeCards), filled(boardCards)));
+    public void execute(List<String> holeCards, List<String> boardCards, List<String> opponentCards) {
+        this.interactor.execute(new CalculateEquityInputData(filled(holeCards), filled(boardCards),
+                filled(opponentCards)));
     }
 
     private static List<String> filled(List<String> slots) {

@@ -10,8 +10,21 @@ package entity;
  * during a game, so the numbers were worked out ahead of time by
  * {@code PreflopEquityTableGenerator} in the test sources: 20 million random
  * deals per kind of hand, which makes each number accurate to about 0.0003.
+ *
+ * <p>The same numbers rank the kinds of starting hand against each other,
+ * from a pair of aces down to a three and a two of different suits.
  */
 public class PreflopEquityTable {
+
+    /** The number of kinds of starting hand. */
+    public static final int KINDS = 169;
+
+    private static final int RANKS = 13;
+    private static final int ALL_HOLE_CARDS = 1326;
+    private static final int PAIR_WAYS = 6;
+    private static final int SUITED_WAYS = 4;
+    private static final int OFFSUIT_WAYS = 12;
+
     // Indexed by rank ordinal, TWO first. A pair is on the diagonal. A suited
     // hand is at [higher rank][lower rank]; an offsuit hand is at
     // [lower rank][higher rank].
@@ -55,19 +68,89 @@ public class PreflopEquityTable {
      * @throws IllegalArgumentException if a card is null or both are the same card
      */
     public EquityResult lookup(Card first, Card second) {
+        int[] cell = cellOf(first, second);
+        double win = WIN[cell[0]][cell[1]];
+        double tie = TIE[cell[0]][cell[1]];
+        return new EquityResult(win, tie, 1.0 - win - tie);
+    }
+
+    /**
+     * Ranks two hole cards among the 169 kinds of starting hand. Kinds are
+     * ordered by the share of the pot they can expect before the flop against
+     * one opponent holding two random cards: the chance of winning plus half
+     * the chance of tying.
+     *
+     * @param first one hole card
+     * @param second the other hole card
+     * @return 1 for the strongest kind, a pair of aces, up to 169 for the
+     *         weakest; kinds with the same share have the same rank
+     * @throws IllegalArgumentException if a card is null or both are the same card
+     */
+    public int rank(Card first, Card second) {
+        int[] cell = cellOf(first, second);
+        double share = potShareAt(cell[0], cell[1]);
+        int stronger = 0;
+        for (int row = 0; row < RANKS; row++) {
+            for (int column = 0; column < RANKS; column++) {
+                if (potShareAt(row, column) > share) {
+                    stronger++;
+                }
+            }
+        }
+        return stronger + 1;
+    }
+
+    /**
+     * Returns the fraction of all 1326 possible pairs of hole cards that are
+     * weaker than these two, ordered the same way as {@link #rank(Card, Card)}.
+     * Each kind of starting hand counts as often as it can be dealt: a pair 6
+     * ways, a suited hand 4 ways, and an offsuit hand 12 ways.
+     *
+     * @param first one hole card
+     * @param second the other hole card
+     * @return a number from 0, for the weakest kind, to just under 1
+     * @throws IllegalArgumentException if a card is null or both are the same card
+     */
+    public double shareOfWeakerHands(Card first, Card second) {
+        int[] cell = cellOf(first, second);
+        double share = potShareAt(cell[0], cell[1]);
+        int weaker = 0;
+        for (int row = 0; row < RANKS; row++) {
+            for (int column = 0; column < RANKS; column++) {
+                if (potShareAt(row, column) < share) {
+                    weaker += waysToDeal(row, column);
+                }
+            }
+        }
+        return weaker / (double) ALL_HOLE_CARDS;
+    }
+
+    private static double potShareAt(int row, int column) {
+        return WIN[row][column] + TIE[row][column] / 2;
+    }
+
+    private static int waysToDeal(int row, int column) {
+        if (row == column) {
+            return PAIR_WAYS;
+        }
+        if (row > column) {
+            return SUITED_WAYS;
+        }
+        return OFFSUIT_WAYS;
+    }
+
+    /**
+     * Returns the row and column of two hole cards in the tables.
+     */
+    private static int[] cellOf(Card first, Card second) {
         if (first == null || second == null || first.equals(second)) {
             throw new IllegalArgumentException("need two different cards");
         }
         int high = Math.max(first.getRank().ordinal(), second.getRank().ordinal());
         int low = Math.min(first.getRank().ordinal(), second.getRank().ordinal());
-        int row = low;
-        int column = high;
         if (first.getSuit() == second.getSuit()) {
-            row = high;
-            column = low;
+            return new int[] {high, low};
         }
-        double win = WIN[row][column];
-        double tie = TIE[row][column];
-        return new EquityResult(win, tie, 1.0 - win - tie);
+        return new int[] {low, high};
     }
 }

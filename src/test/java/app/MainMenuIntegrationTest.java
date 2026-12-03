@@ -32,7 +32,6 @@ import entity.Action;
 import entity.BotProfile;
 import entity.DecisionContext;
 import entity.strategy.BotStrategyFactory;
-import use_case.calculate_equity.CalculateEquityOutputData;
 import view.BotSettingsView;
 import view.EquityView;
 import view.MainMenuView;
@@ -51,21 +50,21 @@ class MainMenuIntegrationTest {
     Path data;
 
     @Test
-    void theMenuHasPlayOpponentAndQuitAndAcceptsAnotherTeamScreen() throws Exception {
+    void theMenuHasPlayOpponentOddsAndQuitAndAcceptsAnotherTeamScreen() throws Exception {
         onEdt(() -> {
             ViewManager app = AppBuilder.createApplication(data, (context, profile) -> Action.fold());
             MainMenuView menu = (MainMenuView) app.getActiveView();
             assertNull(app.getView("History"));
             assertEquals(0, menu.getChosenItem());
             key(app, KeyEvent.VK_UP);
-            assertEquals(2, menu.getChosenItem(), "Quit follows Play and Opponent");
+            assertEquals(3, menu.getChosenItem(), "Quit follows Play, Opponent, and Chance of Winning");
             key(app, KeyEvent.VK_DOWN);
             assertEquals(0, menu.getChosenItem());
 
             JPanel teamScreen = new JPanel();
             app.addScreen("Team page", teamScreen);
             key(app, KeyEvent.VK_UP);
-            assertEquals(3, menu.getChosenItem(), "Quit stays last after adding a screen");
+            assertEquals(4, menu.getChosenItem(), "Quit stays last after adding a screen");
             key(app, KeyEvent.VK_UP);
             key(app, KeyEvent.VK_ENTER);
             assertTrue(SwingUtilities.isDescendingFrom(teamScreen, app.getActiveView()));
@@ -81,7 +80,6 @@ class MainMenuIntegrationTest {
         ViewManager app = openOnlyOptionalScreen(new OptionalScreens().withHistory(historyPage));
         onEdt(() -> {
             assertTrue(SwingUtilities.isDescendingFrom(historyPage, app.getActiveView()));
-            assertNull(app.getView("equity"));
             key(app, KeyEvent.VK_ESCAPE);
             assertEquals(app.getView(MainMenuView.VIEW_NAME), app.getActiveView());
             return null;
@@ -89,31 +87,19 @@ class MainMenuIntegrationTest {
     }
 
     @Test
-    void aTeamOddsImplementationReceivesTheCardsEnteredOnItsScreen() throws Exception {
-        List<String> holeCards = List.of("AS", "AH");
-        AtomicReference<List<String>> received = new AtomicReference<>();
-        OptionalScreens optional = new OptionalScreens().withEquity(output -> input -> {
-            received.set(input.getHoleCards());
-            if (input.getHoleCards().equals(holeCards) && input.getBoardCards().isEmpty()) {
-                output.prepareSuccessView(new CalculateEquityOutputData(List.of("A♠", "A♥"), List.of(), "PREFLOP",
-                        0.82, 0.01, 0.17, false));
-            }
-            else {
-                output.prepareFailView("Enter two hole cards.");
-            }
+    void theMenuOpensTheChanceOfWinningScreenAndReturnsToTheMenu() throws Exception {
+        onEdt(() -> {
+            ViewManager app = AppBuilder.createApplication(data, (context, profile) -> Action.fold());
+            MainMenuView menu = (MainMenuView) app.getActiveView();
+            key(app, KeyEvent.VK_DOWN);
+            key(app, KeyEvent.VK_DOWN);
+            assertEquals(2, menu.getChosenItem());
+            key(app, KeyEvent.VK_ENTER);
+            assertEquals(1, visible(app.getActiveView(), EquityView.class).count());
+            key(app, KeyEvent.VK_ESCAPE);
+            assertEquals(menu, app.getActiveView());
+            return null;
         });
-        ViewManager app = openOnlyOptionalScreen(optional);
-        EquityView odds = onEdt(() -> {
-            EquityView screen = (EquityView) app.getActiveView();
-            key(app, KeyEvent.VK_A);
-            key(app, KeyEvent.VK_S);
-            key(app, KeyEvent.VK_A);
-            key(app, KeyEvent.VK_H);
-            return screen;
-        });
-        await(odds::isShowingResult, "result returned by the supplied odds use case");
-        assertEquals(holeCards, received.get());
-        assertNull(onEdt(() -> app.getView("History")));
     }
 
     private ViewManager openOnlyOptionalScreen(OptionalScreens optional) throws Exception {
@@ -121,7 +107,7 @@ class MainMenuIntegrationTest {
             ViewManager app = AppBuilder.createApplication(data, (context, profile) -> Action.fold(), optional);
             MainMenuView menu = (MainMenuView) app.getActiveView();
             key(app, KeyEvent.VK_UP);
-            assertEquals(3, menu.getChosenItem(), "Only the supplied screen has been added before Quit");
+            assertEquals(4, menu.getChosenItem(), "The supplied screen follows Chance of Winning, before Quit");
             key(app, KeyEvent.VK_UP);
             key(app, KeyEvent.VK_ENTER);
             return app;

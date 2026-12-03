@@ -20,6 +20,17 @@ class CalculateEquityInputDataTest {
     }
 
     @Test
+    void hasNoOpponentCardsUnlessGivenSome() {
+        assertEquals(List.of(), new CalculateEquityInputData(List.of("A♠", "K♠"), List.of()).getOpponentCards());
+        assertEquals(List.of(), new CalculateEquityInputData(List.of(), List.of(), null).getOpponentCards());
+
+        CalculateEquityInputData input = new CalculateEquityInputData(List.of("A♠", "K♠"), List.of(),
+                Arrays.asList("Q♥", null));
+        assertEquals(List.of("Q♥", ""), input.getOpponentCards());
+        assertThrows(UnsupportedOperationException.class, () -> input.getOpponentCards().clear());
+    }
+
+    @Test
     void treatsMissingListsAsNoCardsAndMissingCardsAsEmptyTexts() {
         CalculateEquityInputData input = new CalculateEquityInputData(null, Arrays.asList("Q♠", null));
 

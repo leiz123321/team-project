@@ -24,11 +24,12 @@ class CalculateEquityControllerTest {
         List<CalculateEquityInputData> requests = new ArrayList<>();
         CalculateEquityController controller = new CalculateEquityController(requests::add);
 
-        controller.execute(List.of("A♠", "K♠"), List.of("Q♠", "J♠", "10♠"));
+        controller.execute(List.of("A♠", "K♠"), List.of("Q♠", "J♠", "10♠"), List.of("2♥", "2♦"));
 
         assertEquals(1, requests.size());
         assertEquals(List.of("A♠", "K♠"), requests.get(0).getHoleCards());
         assertEquals(List.of("Q♠", "J♠", "10♠"), requests.get(0).getBoardCards());
+        assertEquals(List.of("2♥", "2♦"), requests.get(0).getOpponentCards());
     }
 
     @Test
@@ -37,12 +38,15 @@ class CalculateEquityControllerTest {
         CalculateEquityInputBoundary interactor = requests::add;
         CalculateEquityController controller = new CalculateEquityController(interactor);
 
-        controller.execute(Arrays.asList(" A♠ ", ""), Arrays.asList("", null, "Q♠", "   ", "J♥"));
-        controller.execute(null, null);
+        controller.execute(Arrays.asList(" A♠ ", ""), Arrays.asList("", null, "Q♠", "   ", "J♥"),
+                Arrays.asList("", null));
+        controller.execute(null, null, null);
 
         assertEquals(List.of("A♠"), requests.get(0).getHoleCards());
         assertEquals(List.of("Q♠", "J♥"), requests.get(0).getBoardCards());
+        assertEquals(List.of(), requests.get(0).getOpponentCards());
         assertEquals(List.of(), requests.get(1).getHoleCards());
         assertEquals(List.of(), requests.get(1).getBoardCards());
+        assertEquals(List.of(), requests.get(1).getOpponentCards());
     }
 }

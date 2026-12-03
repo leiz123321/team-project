@@ -12,6 +12,8 @@ public final class CalculateEquityState {
     private final boolean hasResult;
     private final String cards;
     private final String situation;
+    private final String startingHand;
+    private final String handName;
     private final double win;
     private final double tie;
     private final double lose;
@@ -26,6 +28,8 @@ public final class CalculateEquityState {
         this.hasResult = builder.hasResult;
         this.cards = builder.cards;
         this.situation = builder.situation;
+        this.startingHand = builder.startingHand;
+        this.handName = builder.handName;
         this.win = builder.win;
         this.tie = builder.tie;
         this.lose = builder.lose;
@@ -57,6 +61,22 @@ public final class CalculateEquityState {
     /** Returns the betting round the cards describe, for example "On the flop". */
     public String getSituation() {
         return this.situation;
+    }
+
+    /**
+     * Returns how strong the hole cards are as a starting hand, as a sentence,
+     * or an empty text once there are community cards.
+     */
+    public String getStartingHand() {
+        return this.startingHand;
+    }
+
+    /**
+     * Returns the hand the cards make, for example "Your hand: Two Pair", or an
+     * empty text before the flop.
+     */
+    public String getHandName() {
+        return this.handName;
     }
 
     /** Returns the chance of winning, between 0 and 1. */
@@ -112,6 +132,8 @@ public final class CalculateEquityState {
         private boolean hasResult;
         private String cards = "";
         private String situation = "";
+        private String startingHand = "";
+        private String handName = "";
         private double win;
         private double tie;
         private double lose;
@@ -147,6 +169,16 @@ public final class CalculateEquityState {
 
         public Builder setSituation(String value) {
             this.situation = value;
+            return this;
+        }
+
+        public Builder setStartingHand(String value) {
+            this.startingHand = value;
+            return this;
+        }
+
+        public Builder setHandName(String value) {
+            this.handName = value;
             return this;
         }
 

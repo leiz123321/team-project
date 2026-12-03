@@ -17,6 +17,10 @@ import java.util.Random;
  * opponent hands on the river. Before the flop there are about two billion
  * outcomes, too many to count each time, so the result is looked up in
  * {@link PreflopEquityTable}.
+ *
+ * <p>When the opponent's two cards are known as well,
+ * {@link #calculateAgainst(List, List, List)} counts every way the community
+ * cards can be completed, which is few enough to be exact in every round.
  */
 public class EquityCalculator {
     private static final int DECK_SIZE = 52;
@@ -48,6 +52,79 @@ public class EquityCalculator {
             return this.preflopTable.lookup(holeCards.get(0), holeCards.get(1));
         }
         return countAll(holeCards, boardCards);
+    }
+
+    /**
+     * Works out the chances of winning, tying, and losing against an opponent
+     * whose two hole cards are known. Every way the remaining community cards
+     * can fall is counted, so the result is exact even before the flop: there
+     * are 1,712,304 ways then, 990 on the flop, 44 on the turn, and 1 on the
+     * river.
+     *
+     * @param holeCards the player's two hole cards
+     * @param opponentCards the opponent's two hole cards
+     * @param boardCards the revealed community cards: none, three, four, or five
+     * @return the player's chances
+     * @throws IllegalArgumentException if the number of cards is wrong, a card
+     *         is null, or a card appears twice
+     */
+    public EquityResult calculateAgainst(List<Card> holeCards, List<Card> opponentCards, List<Card> boardCards) {
+        validate(holeCards, boardCards);
+        if (opponentCards == null || opponentCards.size() != HOLE_SIZE) {
+            throw new IllegalArgumentException("need exactly two opponent cards");
+        }
+        List<Card> all = new ArrayList<>(holeCards);
+        all.addAll(boardCards);
+        all.addAll(opponentCards);
+        if (all.contains(null) || new HashSet<>(all).size() != all.size()) {
+            throw new IllegalArgumentException("cards must be different and not null");
+        }
+
+        int[] mine = new int[SEVEN];
+        int[] theirs = new int[SEVEN];
+        boolean[] known = new boolean[DECK_SIZE];
+        for (int i = 0; i < HOLE_SIZE; i++) {
+            mine[i] = HandEvaluator.codeOf(holeCards.get(i));
+            theirs[i] = HandEvaluator.codeOf(opponentCards.get(i));
+            known[mine[i]] = true;
+            known[theirs[i]] = true;
+        }
+        for (int i = 0; i < boardCards.size(); i++) {
+            int code = HandEvaluator.codeOf(boardCards.get(i));
+            mine[HOLE_SIZE + i] = code;
+            theirs[HOLE_SIZE + i] = code;
+            known[code] = true;
+        }
+        int[] unknown = new int[DECK_SIZE - all.size()];
+        int next = 0;
+        for (int code = 0; code < DECK_SIZE; code++) {
+            if (!known[code]) {
+                unknown[next] = code;
+                next++;
+            }
+        }
+
+        long[] tally = new long[OUTCOMES];
+        dealRestOfBoard(mine, theirs, unknown, HOLE_SIZE + boardCards.size(), 0, tally);
+        return toResult(tally);
+    }
+
+    /**
+     * Fills the community cards from the given place on with every
+     * combination of the unknown cards from the given index on, and records
+     * the outcome of each complete board.
+     */
+    private void dealRestOfBoard(int[] mine, int[] theirs, int[] unknown, int place, int from, long[] tally) {
+        if (place == SEVEN) {
+            record(this.evaluator.score(mine, SEVEN), this.evaluator.score(theirs, SEVEN), tally);
+            return;
+        }
+        int lastUsable = unknown.length - (SEVEN - place);
+        for (int i = from; i <= lastUsable; i++) {
+            mine[place] = unknown[i];
+            theirs[place] = unknown[i];
+            dealRestOfBoard(mine, theirs, unknown, place + 1, i + 1, tally);
+        }
     }
 
     /**

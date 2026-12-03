@@ -3,18 +3,25 @@ package app;
 import java.awt.event.HierarchyEvent;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Random;
 
 import data_access.llm.LlmOpponentDataAccessObject;
 import data_access.llm.LlmOpponentProviders;
 import entity.strategy.BotStrategyFactory;
 import interface_adapter.ViewManagerModel;
+import interface_adapter.calculate_equity.CalculateEquityController;
+import interface_adapter.calculate_equity.CalculateEquityPresenter;
+import interface_adapter.calculate_equity.CalculateEquityViewModel;
+import interface_adapter.calculate_equity.RandomCards;
 import interface_adapter.configure_bot.ProviderSettingsController;
 import interface_adapter.configure_bot.ProviderSettingsPresenter;
 import interface_adapter.configure_bot.ProviderSettingsViewModel;
+import use_case.calculate_equity.CalculateEquityInteractor;
 import use_case.configure_bot.ProviderSettingsDataAccessInterface;
 import use_case.configure_bot.ProviderSettingsInteractor;
 import use_case.opponent_action.OpponentActionDecisionDataAccessInterface;
 import view.BotSettingsView;
+import view.EquityView;
 import view.GameTableView;
 import view.MainMenuView;
 import view.ProviderSettingsScreen;
@@ -56,7 +63,8 @@ public class AppBuilder {
         screens.addScreen("Opponent", settings,
                 () -> MainMenuView.opponentNote(session.settingsModel.getState().getStyleName(),
                         (int) Math.round(session.settingsModel.getState().getAggression() * 100)));
-        optional.register(screens, navigation, otherScreens);
+        screens.addScreen("Chance of Winning", createEquityView());
+        optional.register(screens);
         session.tableModel.addPropertyChangeListener(event -> screens.refreshMenuNotes());
         screens.setOnMenuOpen(() -> otherScreens.submit(() -> {
             session.configureBot.load();
@@ -108,5 +116,15 @@ public class AppBuilder {
     private static GameTableView createTable(PokerSession session, ViewManagerModel navigation) {
         return new GameTableView(session.tableModel, navigation, session.startHand, session.playerAction,
                 session.opponentAction, UseCaseQueue.background());
+    }
+
+    /**
+     * Creates the chance-of-winning screen and connects it to its use case. It
+     * needs nothing from the game being played, so it does not use the session.
+     */
+    public static EquityView createEquityView() {
+        CalculateEquityViewModel model = new CalculateEquityViewModel();
+        CalculateEquityInteractor interactor = new CalculateEquityInteractor(new CalculateEquityPresenter(model));
+        return new EquityView(model, new CalculateEquityController(interactor), new RandomCards(new Random()));
     }
 }

@@ -13,6 +13,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import use_case.calculate_equity.CalculateEquityInteractor;
+
 class CalculateEquityViewModelTest {
 
     @Test
@@ -52,5 +54,23 @@ class CalculateEquityViewModelTest {
         assertEquals("2♣", choices.get(51));
         assertTrue(choices.contains("10♥"));
         assertThrows(UnsupportedOperationException.class, () -> choices.add("A♠"));
+    }
+
+    @Test
+    void theUseCaseAcceptsEveryCardOnOffer() {
+        CalculateEquityViewModel viewModel = new CalculateEquityViewModel();
+        CalculateEquityController controller = new CalculateEquityController(
+                new CalculateEquityInteractor(new CalculateEquityPresenter(viewModel)));
+        List<String> choices = CalculateEquityViewModel.CARD_CHOICES;
+
+        for (int i = 0; i < choices.size(); i++) {
+            String card = choices.get(i);
+            String other = choices.get((i + 1) % choices.size());
+            controller.execute(List.of(card, other), List.of(), List.of());
+
+            CalculateEquityState state = viewModel.getState();
+            assertEquals("", state.getErrorMessage(), card);
+            assertEquals(card + " " + other + "  |  no community cards", state.getCards());
+        }
     }
 }

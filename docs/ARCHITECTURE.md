@@ -83,9 +83,9 @@ member must lead at least one.
 
 ### UC5 — Calculate equity for a scenario
 
-1. The user enters their hole cards and zero to five community cards.
+1. The user enters their hole cards and 0, 3, 4, or 5 community cards (none before the flop, then 3, 4, and 5 after the flop, turn, and river). They may also enter the opponent's two cards.
 2. If the input is invalid (duplicate card, wrong number of cards), the system tells the user.
-3. Otherwise the system shows the win, tie, and loss probabilities, based only on the cards the user entered.
+3. Otherwise the system shows the win, tie, and loss probabilities, based only on the cards the user entered: against the opponent's cards if they were entered, and otherwise against any two unseen cards.
 
 ## 4. Layers
 
@@ -226,7 +226,7 @@ what it may depend on.
 | `Action` | type, amount | Amount present only for bet and raise |
 | `Game` | two players, `Board`, pot, street, bets in the current round, whose turn, log of events | One hand of heads-up No-Limit Texas Hold'em. Both players need at least the big blind to start. Decides which actions are legal, the minimum raise, when a betting round ends, and who wins the pot; returns the unmatched part of a bet when a player is all-in for less; runs out the board when a player is all-in; gives an odd chip of a split pot to the big blind |
 | `HandRecord` | id, timestamp, player names, hole cards, board, ordered events, winner, chip changes | Immutable once created. Cards are stored as text, so a record does not change when the same cards are dealt again |
-| `EquityCalculator` | none | Win, tie, and loss chances given hole cards and revealed community cards; every other card is treated as unknown. Exact from the flop on; before the flop it reads `PreflopEquityTable` |
+| `EquityCalculator` | none | Win, tie, and loss chances given hole cards and revealed community cards; every other card is treated as unknown. Exact from the flop on; before the flop it reads `PreflopEquityTable`. Against a known opponent hand (`calculateAgainst`) it counts every way to complete the board, so it is exact in every round |
 | `PreflopEquityTable` | win and tie chances for the 169 kinds of starting hand | Worked out ahead of time by simulation; each number is accurate to about 0.0003 |
 | `EquityResult` | win, tie, lose | Each chance is between 0 and 1 |
 | `BotProfile` | playing style name, aggression | Aggression stays between 0 and 1 |
@@ -242,10 +242,11 @@ outlive a hand, such as `HandRecord`, stores card text and not the cards.
 The chance of winning is always computed from one player's point of view, as
 a method of `Player`. It takes the revealed community cards as its argument
 and treats every other card as unknown, so it cannot use the opponent's hole
-cards or cards that have not been dealt. UC5 uses the same method: the
-interactor builds a `Player` holding the hole cards the user entered, together
-with the community cards the user entered, and asks that player for its chance
-of winning. The computation is local and needs no network access.
+cards or cards that have not been dealt. UC5 uses the same calculation: the
+interactor turns the cards the user entered into `Card`s and passes them
+straight to `EquityCalculator.calculate`. It does not go through `Player`,
+because `HoleCards` and `Board` only accept cards that were dealt during a hand.
+The computation is local and needs no network access.
 
 The opponent is assumed to hold any two of the unknown cards with equal
 likelihood. How the chances are worked out depends on the betting round:

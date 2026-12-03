@@ -13,6 +13,20 @@ import java.util.List;
 public final class CalculateEquityInputData {
     private final List<String> holeCards;
     private final List<String> boardCards;
+    private final List<String> opponentCards;
+
+    /**
+     * Creates the input with no opponent cards, so the chances are against an
+     * opponent holding any two of the unseen cards.
+     *
+     * @param holeCards the user's hole cards; null is treated as no cards,
+     *        and a null card as an empty text
+     * @param boardCards the community cards; null is treated as no cards, and
+     *        a null card as an empty text
+     */
+    public CalculateEquityInputData(List<String> holeCards, List<String> boardCards) {
+        this(holeCards, boardCards, List.of());
+    }
 
     /**
      * Creates the input.
@@ -21,10 +35,14 @@ public final class CalculateEquityInputData {
      *        and a null card as an empty text
      * @param boardCards the community cards; null is treated as no cards, and
      *        a null card as an empty text
+     * @param opponentCards the opponent's hole cards to test against, or none
+     *        for an opponent holding any two unseen cards; null is treated as
+     *        no cards, and a null card as an empty text
      */
-    public CalculateEquityInputData(List<String> holeCards, List<String> boardCards) {
+    public CalculateEquityInputData(List<String> holeCards, List<String> boardCards, List<String> opponentCards) {
         this.holeCards = copyOf(holeCards);
         this.boardCards = copyOf(boardCards);
+        this.opponentCards = copyOf(opponentCards);
     }
 
     private static List<String> copyOf(List<String> texts) {
@@ -54,5 +72,13 @@ public final class CalculateEquityInputData {
      */
     public List<String> getBoardCards() {
         return this.boardCards;
+    }
+
+    /**
+     * Returns the opponent's cards as entered, in a list that cannot be
+     * changed; it is empty when the opponent may hold any two cards.
+     */
+    public List<String> getOpponentCards() {
+        return this.opponentCards;
     }
 }
