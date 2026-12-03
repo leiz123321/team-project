@@ -21,7 +21,8 @@ public class ConfigureBotInteractor implements ConfigureBotInputBoundary {
             presenter.prepareLoadFailView("The opponent settings could not be loaded.");
             return;
         }
-        presenter.prepareLoadedView(new ConfigureBotOutputData(profile.getStyleName(), profile.getAggression()));
+        presenter.prepareLoadedView(new ConfigureBotOutputData(profile.getStyleName(),
+                profile.getAggression()));
     }
 
     @Override
