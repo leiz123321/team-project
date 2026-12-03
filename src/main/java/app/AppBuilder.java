@@ -21,6 +21,7 @@ import use_case.opponent_action.OpponentActionDecisionDataAccessInterface;
 import view.BotSettingsView;
 import view.EquityView;
 import view.GameTableView;
+import view.HistoryView;
 import view.ViewManager;
 
 /** Connects each team screen to the same running game. */
@@ -40,6 +41,8 @@ public class AppBuilder {
         screens.addScreen("Play", createTable(session));
         screens.addScreen("Opponent Settings", createSettingsView(session, decisions), session.configureBot::load);
         screens.addScreen("Chance of Winning", createEquityView());
+        HistoryView history = new HistoryView(session.historyModel, session.viewHistory);
+        screens.addScreen("Hand History", history, history::refresh);
         return screens;
     }
 
