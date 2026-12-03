@@ -38,7 +38,6 @@ public class GameTableView extends JPanel {
     private final JButton call = new JButton("Call");
     private final JButton bet = new JButton("Bet");
     private final JButton raise = new JButton("Raise");
-    private final JButton allin = new JButton("All In");
     private final JTextField amount = new JTextField(5);
     private final JLabel wagerLabel = new JLabel("Round total");
     private final JLabel heading = new JLabel();
@@ -87,7 +86,7 @@ public class GameTableView extends JPanel {
         controls.add(turn);
         controls.add(message);
         controls.add(feedback);
-        controls.add(row(fold, check, call, allin, retry));
+        controls.add(row(fold, check, call, retry));
         controls.add(row(wagerLabel, amount, bet, raise));
         wagerLabel.setLabelFor(amount);
         add(controls, BorderLayout.SOUTH);
@@ -143,9 +142,12 @@ public class GameTableView extends JPanel {
 
     private void refresh() {
         boolean dealt = table.getHandNumber() > 0;
-        heading.setText(dealt ? "Hand " + table.getHandNumber() + "  ·  " + table.getStreet() : "Heads-up poker");
-        otherSeat.setText(seat("Computer", table.getOpponentCards(), table.getOpponentChips(), table.getOpponentBet()));
-        yourSeat.setText(seat("You", table.getHumanCards(), table.getHumanChips(), table.getHumanBet()));
+        heading.setText(dealt ? "Hand " + table.getHandNumber() + "  ·  " +
+                table.getStreet() : "Heads-up poker");
+        otherSeat.setText(seat("Computer", table.getOpponentCards(),
+                table.getOpponentChips(), table.getOpponentBet()));
+        yourSeat.setText(seat("You", table.getHumanCards(),
+                table.getHumanChips(), table.getHumanBet()));
         board.setText("Community cards:   " + cards(table.getBoardCards()));
         int totalPot = table.getPot() + table.getHumanBet() + table.getOpponentBet();
         pot.setText(dealt ? "Pot:   " + totalPot : "Pot:   —");
@@ -168,7 +170,8 @@ public class GameTableView extends JPanel {
 
     private String turnDescription() {
         if (table.isMatchOver()) {
-            return table.getHumanChips() > table.getOpponentChips() ? "Match over — you win." : "Match over — computer wins.";
+            return table.getHumanChips() > table.getOpponentChips() ?
+                    "Match over — you win." : "Match over — computer wins.";
         }
         if (table.isHandOver()) {
             return "Hand complete";
@@ -186,11 +189,13 @@ public class GameTableView extends JPanel {
         if (table.getHandNumber() == 0) {
             return name + ":   —";
         }
-        return name + ":   " + cards(holeCards) + "     Stack: " + stack + "     In this round: " + committed;
+        return name + ":   " + cards(holeCards) + "     Stack: " + stack +
+                "     In this round: " + committed;
     }
 
     private static String cards(List<String> ids) {
-        return ids.isEmpty() ? "—" : ids.stream().map(GameTableView::card).collect(Collectors.joining("   "));
+        return ids.isEmpty() ? "—" : ids.stream().map(GameTableView::card)
+                .collect(Collectors.joining("   "));
     }
 
     private static String card(String id) {
@@ -237,7 +242,8 @@ public class GameTableView extends JPanel {
                     feedback.setText("The action was interrupted.");
                 }
                 catch (ExecutionException exception) {
-                    feedback.setText("Could not complete the action: " + exception.getCause().getMessage());
+                    feedback.setText("Could not complete the action: " +
+                            exception.getCause().getMessage());
                 }
                 busy = false;
                 refresh();
