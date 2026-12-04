@@ -23,6 +23,7 @@ import data_access.FileHandHistoryDataAccessObject;
 import entity.Action;
 import entity.ActionType;
 import entity.HandRecord;
+import view.CardGraphic;
 import view.GameTableView;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -46,7 +47,11 @@ class GameTableIntegrationTest {
         await(() -> button(table, "Raise").isEnabled(), "human to act after the blinds");
         onEdt(() -> {
             assertTrue(hasLabel(table, "Pot:   15"));
-            assertTrue(hasLabel(table, "Computer:   ■   ■"));
+            // The computer's cards are drawn face down, yours face up, and no community card is dealt yet.
+            assertTrue(cardGraphic(table, "computer-card-1").isFaceDown());
+            assertTrue(cardGraphic(table, "computer-card-2").isFaceDown());
+            assertEquals(2, faceUpCards(table, "your-card", 2));
+            assertEquals(0, faceUpCards(table, "board-card", 5));
             assertFalse(button(table, "Check").isEnabled());
             assertFalse(button(table, "New Hand").isEnabled());
             field(table).setText("0");
@@ -61,6 +66,7 @@ class GameTableIntegrationTest {
         // The computer checks twice: once to close preflop, then first to act on the flop.
         await(() -> hasLabel(table, "FLOP") && button(table, "Check").isEnabled(), "human turn on the flop");
         assertEquals(2, computerActions.get());
+        assertEquals(3, (int) onEdt(() -> faceUpCards(table, "board-card", 5)), "the flop is drawn");
         assertTrue(onEdt(() -> hasLabel(table, "Pot:   20")));
         click(table, "Fold");
         await(() -> button(table, "New Hand").isEnabled() && hasLabel(table, "Hand complete"), "hand settlement");
@@ -91,6 +97,22 @@ class GameTableIntegrationTest {
     private static JTextField field(GameTableView table) {
         return contents(table).filter(JTextField.class::isInstance).map(JTextField.class::cast)
                 .findFirst().orElseThrow();
+    }
+
+    private static CardGraphic cardGraphic(GameTableView table, String name) {
+        return contents(table).filter(CardGraphic.class::isInstance).map(CardGraphic.class::cast)
+                .filter(graphic -> name.equals(graphic.getName())).findFirst().orElseThrow();
+    }
+
+    /** Counts the graphics named name-1 to name-count that show a card face up. */
+    private static int faceUpCards(GameTableView table, String name, int count) {
+        int faceUp = 0;
+        for (int i = 1; i <= count; i++) {
+            if (!cardGraphic(table, name + "-" + i).getCard().isEmpty()) {
+                faceUp++;
+            }
+        }
+        return faceUp;
     }
 
     private static boolean hasLabel(GameTableView table, String text) {
