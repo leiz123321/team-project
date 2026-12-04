@@ -11,7 +11,7 @@ public interface StartHandOutputBoundary {
      * Shows the table at the start of the new hand.
      *
      * @param outputData the table; its events are all the events of the new
-     *        hand so far, which are the two blinds
+     *                   hand so far, which are the two blinds
      */
     void prepareSuccessView(TableOutputData outputData);
 
@@ -29,7 +29,7 @@ public interface StartHandOutputBoundary {
      * of the match.
      *
      * @param outputData the table as the last hand left it, with
-     *        {@code isMatchOver()} true
+     *                   {@code isMatchOver()} true
      */
     void prepareMatchOverView(TableOutputData outputData);
 }

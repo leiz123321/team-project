@@ -20,8 +20,8 @@ public class Board {
      * Creates a board from five cards that have been dealt face down.
      *
      * @param cards the five community cards, in the order they will be revealed
-     * @throws IllegalArgumentException if there are not exactly five different
-     *         cards, or a card is not in the {@link CardState#COMMUNITY_HIDDEN} state
+     * @throws IllegalArgumentException if there are not exactly five different cards, or a card
+     *                                  is not in the {@link CardState#COMMUNITY_HIDDEN} state
      */
     public Board(List<Card> cards) {
         if (cards == null || cards.size() != SIZE) {
@@ -54,7 +54,7 @@ public class Board {
      * Turns the fourth card face up.
      *
      * @throws IllegalStateException if the flop has not been revealed, or the
-     *         turn already has
+     *                               turn already has
      */
     public void revealTurn() {
         requireRevealed(FLOP_SIZE);
@@ -65,7 +65,7 @@ public class Board {
      * Turns the fifth card face up.
      *
      * @throws IllegalStateException if the turn has not been revealed, or the
-     *         river already has
+     *                               river already has
      */
     public void revealRiver() {
         requireRevealed(TURN_SIZE);

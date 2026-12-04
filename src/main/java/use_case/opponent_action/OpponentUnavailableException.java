@@ -20,7 +20,7 @@ public class OpponentUnavailableException extends Exception {
      * Creates the exception.
      *
      * @param message why no decision could be obtained
-     * @param cause the failure underneath, such as a network error
+     * @param cause   the failure underneath, such as a network error
      */
     public OpponentUnavailableException(String message, Throwable cause) {
         super(message, cause);

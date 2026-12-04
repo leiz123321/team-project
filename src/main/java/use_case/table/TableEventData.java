@@ -18,18 +18,18 @@ public final class TableEventData {
     /**
      * Creates the description of an event.
      *
-     * @param type the kind of event: the name of an {@code entity.HandEventType}
-     * @param actor who the event is about: {@link TableOutputData#HUMAN},
-     *        {@link TableOutputData#OPPONENT}, or {@link TableOutputData#NONE}
-     *        if no player is involved
+     * @param type   the kind of event: the name of an {@code entity.HandEventType}
+     * @param actor  who the event is about: {@link TableOutputData#HUMAN},
+     *               {@link TableOutputData#OPPONENT}, or {@link TableOutputData#NONE}
+     *               if no player is involved
      * @param amount the chips that moved with this event
-     * @param total the actor's whole bet on the current betting round after
-     *        the event
-     * @param cards the cards shown by this event, as text such as "A♠"
+     * @param total  the actor's whole bet on the current betting round after
+     *               the event
+     * @param cards  the cards shown by this event, as text such as "A♠"
      * @param detail extra text about the event, such as the name of a shown
-     *        hand; empty if there is none
+     *               hand; empty if there is none
      * @throws IllegalArgumentException if type, actor, cards, or detail is null
-     * @throws NullPointerException if cards contains null
+     * @throws NullPointerException     if cards contains null
      */
     public TableEventData(String type, String actor, int amount, int total, List<String> cards,
                           String detail) {

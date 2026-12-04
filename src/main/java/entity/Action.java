@@ -19,11 +19,11 @@ public final class Action {
     /**
      * Creates an action of the given type.
      *
-     * @param type the kind of action
+     * @param type   the kind of action
      * @param amount the total for a bet or a raise; ignored for the other kinds
      * @return the action
      * @throws IllegalArgumentException if type is null, or the amount of a bet
-     *         or a raise is not positive
+     *                                  or a raise is not positive
      */
     public static Action of(ActionType type, int amount) {
         if (type == null) {

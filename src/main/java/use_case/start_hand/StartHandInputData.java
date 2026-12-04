@@ -10,8 +10,8 @@ public final class StartHandInputData {
      * Creates the input.
      *
      * @param newMatch true to start a new match, with both players back at
-     *        their starting chips, before dealing the hand; false to deal the
-     *        next hand of the current match
+     *                 their starting chips, before dealing the hand; false to deal the
+     *                 next hand of the current match
      */
     public StartHandInputData(boolean newMatch) {
         this.newMatch = newMatch;

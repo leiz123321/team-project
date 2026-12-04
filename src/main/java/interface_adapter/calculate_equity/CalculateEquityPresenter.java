@@ -12,9 +12,11 @@ import use_case.calculate_equity.CalculateEquityOutputData;
  */
 public class CalculateEquityPresenter implements CalculateEquityOutputBoundary {
     private static final String EXACT =
-            "Exact: every way the remaining cards can fall was counted, against every hand the opponent could hold.";
+            "Exact: every way the remaining cards can fall was counted, " +
+                    "against every hand the opponent could hold.";
     private static final String EXACT_AGAINST_HAND =
-            "Exact: every way the remaining community cards can fall was counted, against the opponent's two cards.";
+            "Exact: every way the remaining community cards can fall was counted, " +
+                    "against the opponent's two cards.";
     private static final String AGAINST = "  vs  ";
     private static final String FROM_TABLE =
             "Before the flop the chances are read from a table worked out in advance, "
@@ -52,8 +54,7 @@ public class CalculateEquityPresenter implements CalculateEquityOutputBoundary {
         if (!outputData.getOpponentCards().isEmpty()) {
             hands += AGAINST + String.join(" ", outputData.getOpponentCards());
             method = EXACT_AGAINST_HAND;
-        }
-        else if (outputData.isExact()) {
+        } else if (outputData.isExact()) {
             method = EXACT;
         }
         CalculateEquityState state = new CalculateEquityState.Builder()
@@ -80,7 +81,8 @@ public class CalculateEquityPresenter implements CalculateEquityOutputBoundary {
         }
         // The top share counts every hand at least as strong, this one included.
         return String.format(STARTING_HAND, ordinal(outputData.getStartingHandRank()),
-                outputData.getStartingHandKinds(), percent(1 - outputData.getShareOfWeakerHands()));
+                outputData.getStartingHandKinds(),
+                percent(1 - outputData.getShareOfWeakerHands()));
     }
 
     private static String handNameOf(CalculateEquityOutputData outputData) {
@@ -101,11 +103,9 @@ public class CalculateEquityPresenter implements CalculateEquityOutputBoundary {
         boolean teen = lastTwoDigits >= 11 && lastTwoDigits <= 13;
         if (!teen && lastDigit == 1) {
             suffix = "st";
-        }
-        else if (!teen && lastDigit == 2) {
+        } else if (!teen && lastDigit == 2) {
             suffix = "nd";
-        }
-        else if (!teen && lastDigit == 3) {
+        } else if (!teen && lastDigit == 3) {
             suffix = "rd";
         }
         return number + suffix;
@@ -128,7 +128,8 @@ public class CalculateEquityPresenter implements CalculateEquityOutputBoundary {
 
     private static String situationOf(String street) {
         List<String> streets = List.of(PREFLOP, "FLOP", "TURN", "RIVER");
-        List<String> words = List.of("Before the flop", "On the flop", "On the turn", "On the river");
+        List<String> words = List.of("Before the flop", "On the flop",
+                "On the turn", "On the river");
         int index = streets.indexOf(street);
         if (index < 0) {
             return "";

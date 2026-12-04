@@ -11,10 +11,14 @@ package entity.strategy;
  */
 final class Aggression {
 
-    /** The setting at which a strategy plays by its own numbers. */
+    /**
+     * The setting at which a strategy plays by its own numbers.
+     */
     static final double NEUTRAL = 0.5;
 
-    /** Where the setting is on the scale: -1 at 0, 0 at the neutral setting, 1 at 1. */
+    /**
+     * Where the setting is on the scale: -1 at 0, 0 at the neutral setting, 1 at 1.
+     */
     private final double lean;
 
     /**
@@ -35,7 +39,7 @@ final class Aggression {
      * Returns a number a bolder opponent has less of, moved by this setting.
      *
      * @param neutral the number at the neutral setting
-     * @param swing how far it moves at either end of the scale
+     * @param swing   how far it moves at either end of the scale
      * @return the number to use
      */
     double lowered(double neutral, double swing) {
@@ -46,7 +50,7 @@ final class Aggression {
      * Returns a number a bolder opponent has more of, moved by this setting.
      *
      * @param neutral the number at the neutral setting
-     * @param swing how far it moves at either end of the scale
+     * @param swing   how far it moves at either end of the scale
      * @return the number to use
      */
     double raised(double neutral, double swing) {
@@ -59,7 +63,7 @@ final class Aggression {
      * the given share of itself, at the careful end smaller by as much.
      *
      * @param neutral the number at the neutral setting
-     * @param swing the share of the number it gains or loses at either end
+     * @param swing   the share of the number it gains or loses at either end
      * @return the number to use
      */
     double scaled(double neutral, double swing) {

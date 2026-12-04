@@ -15,10 +15,14 @@ import java.util.List;
  */
 public final class CalculateEquityViewModel {
 
-    /** The view name of the chance-of-winning screen. */
+    /**
+     * The view name of the chance-of-winning screen.
+     */
     public static final String VIEW_NAME = "equity";
 
-    /** The name of the property that changes when a new state is published. */
+    /**
+     * The name of the property that changes when a new state is published.
+     */
     public static final String STATE_PROPERTY = "state";
 
     /**

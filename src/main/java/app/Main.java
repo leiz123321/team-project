@@ -4,14 +4,18 @@ import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 
-/** Opens the heads-up poker main menu. */
+/**
+ * Opens the heads-up poker main menu.
+ */
 public class Main {
 
-    /** The main method of the application.
+    /**
+     * The main method of the application.
      * Creates a JFrame that allows you to interact with and play against
      * a computer poker opponent. More details can be found in README.md and ARCHITECTURE.md
      *
-     * @param args the command-line arguments passed to the application */
+     * @param args the command-line arguments passed to the application
+     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("Heads-up poker");

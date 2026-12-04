@@ -76,8 +76,8 @@ public class EquityView extends JPanel {
     /**
      * Creates the screen.
      *
-     * @param model the view model the presenter publishes to
-     * @param controller passes the chosen cards to the use case
+     * @param model       the view model the presenter publishes to
+     * @param controller  passes the chosen cards to the use case
      * @param randomCards picks the cards for the "Random" buttons
      */
     public EquityView(CalculateEquityViewModel model, CalculateEquityController controller,
@@ -92,9 +92,10 @@ public class EquityView extends JPanel {
         JLabel heading = new JLabel("Chance of winning");
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 20f));
         top.add(heading);
-        top.add(new JLabel(wrapped("Choose your two hole cards and, if you like, the community cards: "
-                + "three for the flop, then the turn and the river. Leave the opponent's cards empty to play "
-                + "against any two cards you cannot see, or choose them to play against that hand.")));
+        top.add(new JLabel(wrapped("Choose your two hole cards and, if you like, " +
+                "the community cards: three for the flop, then the turn and the river. " +
+                "Leave the opponent's cards empty to play against any two cards you cannot " +
+                "see, or choose them to play against that hand.")));
         add(top, BorderLayout.NORTH);
 
         for (int i = 1; i <= HOLE_SLOTS; i++) {
@@ -107,10 +108,14 @@ public class EquityView extends JPanel {
         JPanel entry = new JPanel(new GridBagLayout());
         entry.setAlignmentX(LEFT_ALIGNMENT);
         addEntryRow(entry, "Your cards:", "hole", this.holeSlots);
-        addEntryRow(entry, "Opponent's cards:", "opponent", this.opponentSlots, new JLabel("optional"));
-        addEntryRow(entry, "Flop:", "flop", this.boardSlots.subList(0, FLOP_END));
-        addEntryRow(entry, "Turn:", "turn", this.boardSlots.subList(FLOP_END, TURN_END));
-        addEntryRow(entry, "River:", "river", this.boardSlots.subList(TURN_END, BOARD_SLOTS));
+        addEntryRow(entry, "Opponent's cards:", "opponent",
+                this.opponentSlots, new JLabel("optional"));
+        addEntryRow(entry, "Flop:", "flop",
+                this.boardSlots.subList(0, FLOP_END));
+        addEntryRow(entry, "Turn:", "turn",
+                this.boardSlots.subList(FLOP_END, TURN_END));
+        addEntryRow(entry, "River:", "river",
+                this.boardSlots.subList(TURN_END, BOARD_SLOTS));
 
         JPanel center = new JPanel();
         center.setLayout(new BoxLayout(center, BoxLayout.Y_AXIS));
@@ -127,8 +132,7 @@ public class EquityView extends JPanel {
             CalculateEquityState next = model.getState();
             if (SwingUtilities.isEventDispatchThread()) {
                 show(next);
-            }
-            else {
+            } else {
                 SwingUtilities.invokeLater(() -> show(next));
             }
         });
@@ -139,8 +143,8 @@ public class EquityView extends JPanel {
      * Adds one row of card slots: a label, the slots, a "Random" button that
      * fills them, and anything else given.
      */
-    private void addEntryRow(JPanel entry, String label, String group, List<JComboBox<String>> slots,
-                             Component... extras) {
+    private void addEntryRow(JPanel entry, String label, String group,
+                             List<JComboBox<String>> slots, Component... extras) {
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.gridy = entry.getComponentCount() / 2;
         constraints.anchor = GridBagConstraints.WEST;
@@ -154,7 +158,7 @@ public class EquityView extends JPanel {
         List<Component> parts = new ArrayList<>(slots);
         parts.add(random);
         parts.addAll(List.of(extras));
-        // The slots take up the spare width, so the rows line up on the left with the buttons below.
+        // Slots take up the spare width, so the rows line up on the left with the buttons below.
         constraints.gridx = 1;
         constraints.weightx = 1;
         constraints.insets = new Insets(0, 0, 0, 0);
@@ -167,7 +171,8 @@ public class EquityView extends JPanel {
      */
     private void fillAtRandom(List<JComboBox<String>> slots) {
         List<String> taken = new ArrayList<>();
-        for (List<JComboBox<String>> group : List.of(this.holeSlots, this.opponentSlots, this.boardSlots)) {
+        for (List<JComboBox<String>> group : List.of(this.holeSlots,
+                this.opponentSlots, this.boardSlots)) {
             for (JComboBox<String> slot : group) {
                 if (!slots.contains(slot)) {
                     taken.add((String) slot.getSelectedItem());
@@ -188,19 +193,21 @@ public class EquityView extends JPanel {
 
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createTitledBorder("Your chances"),
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createTitledBorder("Your chances"),
                 BorderFactory.createEmptyBorder(4, 8, 6, 8)));
         panel.setAlignmentX(LEFT_ALIGNMENT);
         this.cards.setFont(this.cards.getFont().deriveFont(Font.BOLD, 15f));
-        for (JComponent component : List.<JComponent>of(this.cards, this.situation, this.handInfo, chances,
-                this.equity, this.method)) {
+        for (JComponent component : List.<JComponent>of(this.cards, this.situation, this.handInfo,
+                chances, this.equity, this.method)) {
             component.setAlignmentX(LEFT_ALIGNMENT);
             panel.add(component);
         }
         return panel;
     }
 
-    private static void addChanceRow(JPanel panel, int row, String name, JProgressBar bar, JLabel value) {
+    private static void addChanceRow(JPanel panel, int row, String name,
+                                     JProgressBar bar, JLabel value) {
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.gridy = row;
         constraints.insets = new Insets(3, 0, 3, 10);
@@ -279,13 +286,12 @@ public class EquityView extends JPanel {
             protected void done() {
                 try {
                     get();
-                }
-                catch (InterruptedException exception) {
+                } catch (InterruptedException exception) {
                     Thread.currentThread().interrupt();
                     showProblem("The calculation was interrupted.");
-                }
-                catch (ExecutionException exception) {
-                    showProblem("Could not work out the chances: " + exception.getCause().getMessage());
+                } catch (ExecutionException exception) {
+                    showProblem("Could not work out the chances: " +
+                            exception.getCause().getMessage());
                 }
                 busy = false;
                 calculate.setEnabled(true);
@@ -294,7 +300,8 @@ public class EquityView extends JPanel {
     }
 
     private void clear() {
-        for (List<JComboBox<String>> group : List.of(this.holeSlots, this.opponentSlots, this.boardSlots)) {
+        for (List<JComboBox<String>> group : List.of(this.holeSlots,
+                this.opponentSlots, this.boardSlots)) {
             for (JComboBox<String> slot : group) {
                 slot.setSelectedIndex(0);
             }
@@ -311,8 +318,7 @@ public class EquityView extends JPanel {
         if (state.getErrorMessage().isEmpty()) {
             this.feedback.setForeground(this.normalText);
             this.feedback.setText(" ");
-        }
-        else {
+        } else {
             showProblem(state.getErrorMessage());
         }
         boolean result = state.hasResult();
@@ -328,7 +334,8 @@ public class EquityView extends JPanel {
         this.tieText.setText(result ? state.getTieText() : NOTHING);
         this.loseText.setText(result ? state.getLoseText() : NOTHING);
         this.equity.setText(result ? "Expected share of the pot:  " + state.getEquityText() : " ");
-        // Two blank lines keep room for the explanation, so the window is sized for a result from the start.
+        // Two blank lines keep room for the explanation,
+        // so the window is sized for a result from the start.
         this.method.setText(wrapped(result ? state.getMethod() : "&nbsp;<br>&nbsp;"));
     }
 

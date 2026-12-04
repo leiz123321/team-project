@@ -27,7 +27,9 @@ import interface_adapter.table.TableEventView;
 import interface_adapter.table.TableState;
 import interface_adapter.table.TableViewModel;
 
-/** A two-seat table. Presenters supply the cards, betting limits and turn order. */
+/**
+ * A two-seat table. Presenters supply the cards, betting limits and turn order.
+ */
 public class GameTableView extends JPanel {
     private final PlayerActionController player;
     private final OpponentActionController opponent;
@@ -106,8 +108,7 @@ public class GameTableView extends JPanel {
             TableState next = model.getState();
             if (SwingUtilities.isEventDispatchThread()) {
                 receive(next);
-            }
-            else {
+            } else {
                 SwingUtilities.invokeLater(() -> receive(next));
             }
         });
@@ -210,8 +211,7 @@ public class GameTableView extends JPanel {
         try {
             int total = Integer.parseInt(amount.getText().trim());
             runAction(() -> player.execute(action, total));
-        }
-        catch (NumberFormatException exception) {
+        } catch (NumberFormatException exception) {
             feedback.setText("Enter a whole number of chips.");
             amount.requestFocusInWindow();
         }
@@ -236,12 +236,10 @@ public class GameTableView extends JPanel {
             protected void done() {
                 try {
                     get();
-                }
-                catch (InterruptedException exception) {
+                } catch (InterruptedException exception) {
                     Thread.currentThread().interrupt();
                     feedback.setText("The action was interrupted.");
-                }
-                catch (ExecutionException exception) {
+                } catch (ExecutionException exception) {
                     feedback.setText("Could not complete the action: " +
                             exception.getCause().getMessage());
                 }
