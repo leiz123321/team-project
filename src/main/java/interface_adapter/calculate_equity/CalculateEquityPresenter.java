@@ -62,6 +62,7 @@ public class CalculateEquityPresenter implements CalculateEquityOutputBoundary {
                         outputData.getTie(), percent(outputData.getTie()),
                         outputData.getLose(), percent(outputData.getLose()))
                 .setCards(hands + SEPARATOR + board)
+                .setCardLists(outputData.getHoleCards(), outputData.getOpponentCards(), outputData.getBoardCards())
                 .setSituation(situationOf(outputData.getStreet()))
                 .setStartingHand(startingHandOf(outputData))
                 .setHandName(handNameOf(outputData))
