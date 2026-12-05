@@ -5,6 +5,8 @@ import org.json.JSONObject;
 
 import use_case.opponent_action.OpponentUnavailableException;
 
+import java.util.Objects;
+
 /**
  * What came back from one HTTP request: the status code and the body.
  */
@@ -28,11 +30,7 @@ public final class LlmHttpReply {
      */
     LlmHttpReply(int statusCode, String body) {
         this.statusCode = statusCode;
-        if (body == null) {
-            this.body = "";
-        } else {
-            this.body = body;
-        }
+        this.body = Objects.requireNonNullElse(body, "");
     }
 
     public int getStatusCode() {
