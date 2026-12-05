@@ -45,6 +45,9 @@ class CalculateEquityPresenterTest {
         CalculateEquityState state = this.viewModel.getState();
         assertTrue(state.hasResult());
         assertEquals("A♠ K♠  |  Q♠ J♠ 2♥", state.getCards());
+        assertEquals(List.of("A♠", "K♠"), state.getHoleCards());
+        assertEquals(List.of(), state.getOpponentCards());
+        assertEquals(List.of("Q♠", "J♠", "2♥"), state.getBoardCards());
         assertEquals("On the flop", state.getSituation());
         assertEquals("62.3%", state.getWinText());
         assertEquals("1.2%", state.getTieText());
@@ -98,6 +101,9 @@ class CalculateEquityPresenterTest {
 
         CalculateEquityState state = this.viewModel.getState();
         assertEquals("A♠ A♥  vs  K♠ K♥  |  no community cards", state.getCards());
+        assertEquals(List.of("A♠", "A♥"), state.getHoleCards());
+        assertEquals(List.of("K♠", "K♥"), state.getOpponentCards());
+        assertEquals(List.of(), state.getBoardCards());
         assertEquals("Exact: every way the remaining community cards can fall was counted, "
                 + "against the opponent's two cards.", state.getMethod());
     }
@@ -149,6 +155,8 @@ class CalculateEquityPresenterTest {
         assertFalse(state.hasResult());
         assertEquals("A♠ was entered more than once. Each card can be used only once.", state.getErrorMessage());
         assertEquals("", state.getCards());
+        assertEquals(List.of(), state.getHoleCards());
+        assertEquals(List.of(), state.getBoardCards());
         assertEquals("", state.getWinText());
         assertEquals(0.0, state.getWin(), EXACT);
         assertEquals(2, this.published.size());

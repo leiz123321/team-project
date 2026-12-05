@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import entity.Action;
+import view.CardGraphic;
 import view.EquityView;
 import view.ViewManager;
 
@@ -33,15 +34,19 @@ class EquityViewIntegrationTest {
     @Test
     void choosingCardsShowsTheirChancesAndMistakesAreExplained() throws Exception {
         EquityView view = onEdt(AppBuilder::createEquityView);
-        // Nothing has been worked out yet: the cards and the three chances show a dash.
-        assertEquals(4L, (long) onEdt(() -> labelCount(view, "—")));
+        // Nothing has been worked out yet: the three chances show a dash and every card slot is empty.
+        assertEquals(3L, (long) onEdt(() -> labelCount(view, "—")));
+        assertEquals(List.of("", ""), onEdt(() -> shownCards(view, "shown-hole", 2)));
+        assertEquals(List.of("", "", "", "", ""), onEdt(() -> shownCards(view, "shown-board", 5)));
+        assertFalse(onEdt(() -> opponentShown(view)));
 
         // Before the flop: a pair of aces, read from the table.
         choose(view, "hole-1", "A♠");
         choose(view, "hole-2", "A♥");
         click(view, "Calculate");
         await(() -> hasLabel(view, "84.9%") && hasLabel(view, "Before the flop"), "the chances before the flop");
-        assertTrue(onEdt(() -> hasLabel(view, "A♠ A♥  |  no community cards")));
+        assertEquals(List.of("A♠", "A♥"), onEdt(() -> shownCards(view, "shown-hole", 2)));
+        assertEquals(List.of("", "", "", "", ""), onEdt(() -> shownCards(view, "shown-board", 5)));
         // Only the 6 ways to be dealt two aces, of 1326, are at least as strong: the top 0.5%.
         assertTrue(onEdt(() -> hasLabel(view, "Starting hand: ranked 1st of 169, in the top 0.5% of all starting hands.")));
 
@@ -61,7 +66,8 @@ class EquityViewIntegrationTest {
         choose(view, "board-3", "2♥");
         click(view, "Calculate");
         await(() -> hasLabel(view, "On the flop") && hasLabel(view, "Exact"), "the chances on the flop");
-        assertTrue(onEdt(() -> hasLabel(view, "A♠ A♥  |  K♦ 7♣ 2♥")));
+        // The turn and river have not been dealt, so their slots are empty.
+        assertEquals(List.of("K♦", "7♣", "2♥", "", ""), onEdt(() -> shownCards(view, "shown-board", 5)));
         assertTrue(onEdt(() -> hasLabel(view, "Your hand: Pair")));
         assertFalse(onEdt(() -> hasLabel(view, "Starting hand")));
         assertFalse(onEdt(() -> hasLabel(view, "more than once")));
@@ -73,6 +79,8 @@ class EquityViewIntegrationTest {
             }
             return !hasLabel(view, "On the flop") && !hasLabel(view, "%");
         }));
+        assertEquals(List.of("", ""), onEdt(() -> shownCards(view, "shown-hole", 2)));
+        assertEquals(List.of("", "", "", "", ""), onEdt(() -> shownCards(view, "shown-board", 5)));
     }
 
     @Test
@@ -90,14 +98,17 @@ class EquityViewIntegrationTest {
         assertFalse(chosen.subList(0, 7).contains(""));
         click(view, "Calculate");
         await(() -> hasLabel(view, "On the river") && hasLabel(view, "%"), "the chances on the river");
+        assertEquals(chosen.subList(0, 2), onEdt(() -> shownCards(view, "shown-hole", 2)));
+        assertEquals(chosen.subList(2, 7), onEdt(() -> shownCards(view, "shown-board", 5)));
 
         clickNamed(view, "random-opponent");
         List<String> withOpponent = onEdt(() -> selectedIn(view, slots));
         assertEquals(9, new HashSet<>(withOpponent).size(), "nine different cards: " + withOpponent);
         assertEquals(chosen.subList(0, 7), withOpponent.subList(0, 7), "the other rows are left alone");
         click(view, "Calculate");
-        await(() -> hasLabel(view, "  vs  " + withOpponent.get(7) + " " + withOpponent.get(8))
-                && hasLabel(view, "against the opponent's two cards"), "the chances against the opponent");
+        await(() -> hasLabel(view, "against the opponent's two cards"), "the chances against the opponent");
+        assertTrue(onEdt(() -> opponentShown(view)));
+        assertEquals(withOpponent.subList(7, 9), onEdt(() -> shownCards(view, "shown-opponent", 2)));
 
         choose(view, "opponent-2", "");
         click(view, "Calculate");
@@ -135,6 +146,24 @@ class EquityViewIntegrationTest {
             }
         }
         return true;
+    }
+
+    /** Returns the cards drawn by the graphics named name-1 to name-count; an empty slot is "". */
+    private static List<String> shownCards(EquityView view, String name, int count) {
+        List<String> cards = new ArrayList<>();
+        for (int i = 1; i <= count; i++) {
+            cards.add(cardGraphic(view, name + "-" + i).getCard());
+        }
+        return cards;
+    }
+
+    private static boolean opponentShown(EquityView view) {
+        return cardGraphic(view, "shown-opponent-1").getParent().isVisible();
+    }
+
+    private static CardGraphic cardGraphic(EquityView view, String name) {
+        return contents(view).filter(CardGraphic.class::isInstance).map(CardGraphic.class::cast)
+                .filter(graphic -> name.equals(graphic.getName())).findFirst().orElseThrow();
     }
 
     private static List<String> selectedIn(EquityView view, String... slots) {

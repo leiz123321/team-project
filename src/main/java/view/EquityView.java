@@ -59,7 +59,11 @@ public class EquityView extends JPanel {
     private final JButton calculate = new JButton("Calculate");
     private final JButton clear = new JButton("Clear");
     private final JLabel feedback = new JLabel(" ");
-    private final JLabel cards = new JLabel(NOTHING);
+    private final List<CardGraphic> shownHole = cardGraphics("shown-hole", HOLE_SLOTS);
+    private final List<CardGraphic> shownOpponent = cardGraphics("shown-opponent", HOLE_SLOTS);
+    private final List<CardGraphic> shownBoard = cardGraphics("shown-board", BOARD_SLOTS);
+    private final JPanel opponentGroup = cardGroup("vs", this.shownOpponent);
+    private final JPanel cardRow = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 0));
     private final JLabel situation = new JLabel(" ");
     private final JLabel handInfo = new JLabel(" ");
     private final JProgressBar winBar = bar(WIN);
@@ -197,16 +201,56 @@ public class EquityView extends JPanel {
                 BorderFactory.createTitledBorder("Your chances"),
                 BorderFactory.createEmptyBorder(4, 8, 6, 8)));
         panel.setAlignmentX(LEFT_ALIGNMENT);
-        this.cards.setFont(this.cards.getFont().deriveFont(Font.BOLD, 15f));
-        for (JComponent component : List.<JComponent>of(this.cards, this.situation, this.handInfo,
-                chances, this.equity, this.method)) {
+        this.cardRow.add(cardGroup("You", this.shownHole));
+        this.cardRow.add(this.opponentGroup);
+        this.cardRow.add(cardGroup("Board", this.shownBoard));
+        for (JComponent component : List.<JComponent>of(this.cardRow, this.situation, 
+                this.handInfo, chances, this.equity, this.method)) {
             component.setAlignmentX(LEFT_ALIGNMENT);
             panel.add(component);
         }
         return panel;
     }
 
-    private static void addChanceRow(JPanel panel, int row, String name,
+    private static List<CardGraphic> cardGraphics(String name, int count) {
+        List<CardGraphic> graphics = new ArrayList<>();
+        for (int i = 1; i <= count; i++) {
+            CardGraphic graphic = new CardGraphic();
+            graphic.setName(name + "-" + i);
+            graphics.add(graphic);
+        }
+        return graphics;
+    }
+
+    /** 
+     * Lays out a caption followed by a group of cards, 
+     * with room after it for the next group. 
+     */
+    private static JPanel cardGroup(String caption, List<CardGraphic> graphics) {
+        JPanel group = new JPanel(new FlowLayout(FlowLayout.LEADING, 4, 2));
+        group.add(new JLabel(caption));
+        for (CardGraphic graphic : graphics) {
+            group.add(graphic);
+        }
+        group.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 10));
+        return group;
+    }
+
+    /** 
+     * Shows the given cards in the graphics, in order, and empty slots in the rest.
+     */
+    private static void showCards(List<CardGraphic> graphics, List<String> cardTexts) {
+        for (int i = 0; i < graphics.size(); i++) {
+            if (i < cardTexts.size()) {
+                graphics.get(i).showCard(cardTexts.get(i));
+            }
+            else {
+                graphics.get(i).showEmpty();
+            }
+        }
+    }
+
+    private static void addChanceRow(JPanel panel, int row, String name, 
                                      JProgressBar bar, JLabel value) {
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.gridy = row;
@@ -322,7 +366,11 @@ public class EquityView extends JPanel {
             showProblem(state.getErrorMessage());
         }
         boolean result = state.hasResult();
-        this.cards.setText(result ? state.getCards() : NOTHING);
+        showCards(this.shownHole, state.getHoleCards());
+        showCards(this.shownOpponent, state.getOpponentCards());
+        showCards(this.shownBoard, state.getBoardCards());
+        this.opponentGroup.setVisible(!state.getOpponentCards().isEmpty());
+        this.cardRow.setToolTipText(result ? state.getCards() : null);
         this.situation.setText(result ? state.getSituation() : " ");
         // Before the flop the state describes the starting hand; after it, the hand the cards make.
         String info = state.getHandName().isEmpty() ? state.getStartingHand() : state.getHandName();
