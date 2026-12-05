@@ -30,27 +30,40 @@ final class Standing {
     private static final int FLOP_CARDS = 3;
     private static final int TURN_CARDS = 4;
 
-    /** The shares of all hands the tables have an entry for. */
+    /**
+     * The shares of all hands the tables have an entry for.
+     */
     private static final double[] SHARES = {
-        0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.975, 1.0,
+            0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.975, 1.0,
     };
 
-    /** Before the flop: the chance of winning of the hand that is ahead of each of those shares. */
+    /**
+     * Before the flop: the chance of winning of the hand that is ahead of each of those shares.
+     */
     private static final double[] BEFORE_THE_FLOP = {
-        0.3228, 0.3750, 0.4051, 0.4367, 0.4719, 0.4972, 0.5233, 0.5525, 0.5779, 0.6195, 0.6535, 0.7204, 0.8520,
+            0.3228, 0.3750, 0.4051, 0.4367, 0.4719, 0.4972, 0.5233,
+            0.5525, 0.5779, 0.6195, 0.6535, 0.7204, 0.8520,
     };
 
-    /** The same on the flop. */
+    /**
+     * The same on the flop.
+     */
     private static final double[] ON_THE_FLOP = {
-        0.1278, 0.2484, 0.3107, 0.3684, 0.4244, 0.4785, 0.5410, 0.6039, 0.6913, 0.7963, 0.8537, 0.9096, 1.0,
+            0.1278, 0.2484, 0.3107, 0.3684, 0.4244, 0.4785, 0.5410,
+            0.6039, 0.6913, 0.7963, 0.8537, 0.9096, 1.0,
     };
 
-    /** The same on the turn. */
+    /**
+     * The same on the turn.
+     */
     private static final double[] ON_THE_TURN = {
-        0.0452, 0.1921, 0.2658, 0.3372, 0.4101, 0.4834, 0.5517, 0.6401, 0.7423, 0.8448, 0.9084, 0.9476, 1.0,
+            0.0452, 0.1921, 0.2658, 0.3372, 0.4101, 0.4834, 0.5517,
+            0.6401, 0.7423, 0.8448, 0.9084, 0.9476, 1.0,
     };
 
-    /** On the river the chance is the standing: the worst hand never wins. */
+    /**
+     * On the river the chance is the standing: the worst hand never wins.
+     */
     private static final double[] ON_THE_RIVER = {};
 
     private Standing() {
@@ -60,7 +73,7 @@ final class Standing {
      * Returns where the hand of a decision stands.
      *
      * @param context the decision; its chance of winning is that of the hand
-     *        against a hand dealt at random
+     *                against a hand dealt at random
      * @return the share of all hands the hand is ahead of, from 0 to 1
      */
     static double of(DecisionContext context) {
@@ -87,8 +100,8 @@ final class Standing {
      * Returns the share of all hands that a hand with the given chance of
      * winning is ahead of, by a table of chances.
      *
-     * @param table the chances of the hands ahead of the shares of
-     *        {@link #shares()}, or an empty table if the chance is the share
+     * @param table  the chances of the hands ahead of the shares of
+     *               {@link #shares()}, or an empty table if the chance is the share
      * @param chance the chance of winning
      * @return the share, from 0 to 1
      */
@@ -97,14 +110,11 @@ final class Standing {
         double share;
         if (table.length == 0) {
             share = chance;
-        }
-        else if (chance <= table[0]) {
+        } else if (chance <= table[0]) {
             share = SHARES[0];
-        }
-        else if (chance >= table[last]) {
+        } else if (chance >= table[last]) {
             share = SHARES[last];
-        }
-        else {
+        } else {
             int upper = 1;
             while (chance > table[upper]) {
                 upper++;
@@ -130,17 +140,15 @@ final class Standing {
      *
      * @param boardCards how many community cards are revealed: 0, 3, 4, or 5
      * @return a copy of the chances; empty for the river, where the chance
-     *         is the share
+     * is the share
      */
     static double[] chances(int boardCards) {
         double[] table = ON_THE_RIVER;
         if (boardCards == 0) {
             table = BEFORE_THE_FLOP;
-        }
-        else if (boardCards == FLOP_CARDS) {
+        } else if (boardCards == FLOP_CARDS) {
             table = ON_THE_FLOP;
-        }
-        else if (boardCards == TURN_CARDS) {
+        } else if (boardCards == TURN_CARDS) {
             table = ON_THE_TURN;
         }
         return table.clone();

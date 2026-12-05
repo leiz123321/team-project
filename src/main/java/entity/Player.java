@@ -13,7 +13,7 @@ public class Player {
     /**
      * Creates a player with no hole cards.
      *
-     * @param name the player's name
+     * @param name  the player's name
      * @param chips the chips the player starts with
      * @throws IllegalArgumentException if the name is null or blank, or chips is negative
      */
@@ -89,7 +89,7 @@ public class Player {
      *
      * @param amount how many chips to put in
      * @throws IllegalArgumentException if amount is not positive or is more
-     *         than the player has
+     *                                  than the player has
      */
     public void bet(int amount) {
         if (amount <= 0 || amount > this.chips) {
@@ -131,7 +131,7 @@ public class Player {
      * Same as {@link #winChance(Board)}, with the calculator supplied by the
      * caller.
      *
-     * @param board the community cards of the current hand
+     * @param board      the community cards of the current hand
      * @param calculator the calculator to use
      * @return the chances
      * @throws IllegalStateException if the player has no hole cards

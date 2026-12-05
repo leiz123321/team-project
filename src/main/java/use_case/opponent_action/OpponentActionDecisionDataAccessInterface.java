@@ -18,9 +18,9 @@ public interface OpponentActionDecisionDataAccessInterface {
      * @param context what the computer player can see, and nothing else
      * @param profile the playing style the opponent should follow
      * @return the chosen action; it may be null or illegal
-     * @throws OpponentUnavailableException if no decision could be obtained,
-     *         for example because the service is not configured, cannot be
-     *         reached, took too long, or gave an answer that cannot be read
+     * @throws OpponentUnavailableException if no decision could be obtained, for example because
+     *                                      the service is not configured, cannot be reached, took
+     *                                      too long, or gave an answer that cannot be read
      */
     Action decide(DecisionContext context, BotProfile profile) throws OpponentUnavailableException;
 }

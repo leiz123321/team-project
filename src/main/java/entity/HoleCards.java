@@ -12,10 +12,10 @@ public class HoleCards {
     /**
      * Creates a player's hole cards from two cards that have been dealt to a hand.
      *
-     * @param first one of the two cards
+     * @param first  one of the two cards
      * @param second the other card
-     * @throws IllegalArgumentException if a card is null, the two cards are the
-     *         same card, or a card is not in the {@link CardState#IN_HAND} state
+     * @throws IllegalArgumentException if a card is null, the two cards are the same card,
+     *                                  or a card is not in the {@link CardState#IN_HAND} state
      */
     public HoleCards(Card first, Card second) {
         if (first == null || second == null) {

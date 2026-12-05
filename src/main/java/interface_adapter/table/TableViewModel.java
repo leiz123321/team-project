@@ -13,7 +13,9 @@ import java.beans.PropertyChangeSupport;
  */
 public final class TableViewModel {
 
-    /** The view name of the game screen. */
+    /**
+     * The view name of the game screen.
+     */
     public static final String VIEW_NAME = "table";
     public static final String STATE_PROPERTY = "state";
 

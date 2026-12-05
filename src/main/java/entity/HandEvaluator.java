@@ -47,7 +47,7 @@ public class HandEvaluator {
      * @param cards five, six, or seven different cards
      * @return the value of the best hand
      * @throws IllegalArgumentException if the number of cards is wrong, a card
-     *         is null, or a card appears twice
+     *                                  is null, or a card appears twice
      */
     public HandValue evaluate(List<Card> cards) {
         int[] codes = codesOf(cards);
@@ -67,9 +67,9 @@ public class HandEvaluator {
      *
      * @param cards five, six, or seven different cards
      * @return a new list of the five cards, in the order they have in the
-     *         given list
+     * given list
      * @throws IllegalArgumentException if the number of cards is wrong, a card
-     *         is null, or a card appears twice
+     *                                  is null, or a card appears twice
      */
     public List<Card> bestFive(List<Card> cards) {
         int[] codes = codesOf(cards);
@@ -180,20 +180,16 @@ public class HandEvaluator {
             int held = rankCounts[rank];
             if (held == FOUR) {
                 quad = rank;
-            }
-            else if (held == THREE) {
+            } else if (held == THREE) {
                 if (trip < 0) {
                     trip = rank;
-                }
-                else if (secondTrip < 0) {
+                } else if (secondTrip < 0) {
                     secondTrip = rank;
                 }
-            }
-            else if (held == TWO) {
+            } else if (held == TWO) {
                 if (pair < 0) {
                     pair = rank;
-                }
-                else if (secondPair < 0) {
+                } else if (secondPair < 0) {
                     secondPair = rank;
                 }
             }
@@ -203,30 +199,23 @@ public class HandEvaluator {
         if (quad >= 0) {
             result = start(HandCategory.FOUR_OF_A_KIND) | slot(quad, 0)
                     | kickers(rankMask & ~(1 << quad), 1, 1);
-        }
-        else if (trip >= 0 && (secondTrip >= 0 || pair >= 0)) {
+        } else if (trip >= 0 && (secondTrip >= 0 || pair >= 0)) {
             result = start(HandCategory.FULL_HOUSE) | slot(trip, 0)
                     | slot(Math.max(secondTrip, pair), 1);
-        }
-        else if (flushMask != 0) {
+        } else if (flushMask != 0) {
             result = start(HandCategory.FLUSH) | kickers(flushMask, HAND_SIZE, 0);
-        }
-        else if (straightHigh(rankMask) >= 0) {
+        } else if (straightHigh(rankMask) >= 0) {
             result = start(HandCategory.STRAIGHT) | slot(straightHigh(rankMask), 0);
-        }
-        else if (trip >= 0) {
+        } else if (trip >= 0) {
             result = start(HandCategory.THREE_OF_A_KIND) | slot(trip, 0)
                     | kickers(rankMask & ~(1 << trip), 2, 1);
-        }
-        else if (secondPair >= 0) {
+        } else if (secondPair >= 0) {
             result = start(HandCategory.TWO_PAIR) | slot(pair, 0) | slot(secondPair, 1)
                     | kickers(rankMask & ~(1 << pair) & ~(1 << secondPair), 1, 2);
-        }
-        else if (pair >= 0) {
+        } else if (pair >= 0) {
             result = start(HandCategory.PAIR) | slot(pair, 0)
                     | kickers(rankMask & ~(1 << pair), THREE, 1);
-        }
-        else {
+        } else {
             result = start(HandCategory.HIGH_CARD) | kickers(rankMask, HAND_SIZE, 0);
         }
         return result;

@@ -6,15 +6,23 @@ package entity;
  */
 public enum CardState {
 
-    /** Still in the deck; not dealt. */
+    /**
+     * Still in the deck; not dealt.
+     */
     IN_DECK,
 
-    /** Dealt to a player as one of their hole cards. */
+    /**
+     * Dealt to a player as one of their hole cards.
+     */
     IN_HAND,
 
-    /** Dealt as a community card but not turned face up yet. */
+    /**
+     * Dealt as a community card but not turned face up yet.
+     */
     COMMUNITY_HIDDEN,
 
-    /** A community card that has been turned face up. */
+    /**
+     * A community card that has been turned face up.
+     */
     COMMUNITY_REVEALED
 }

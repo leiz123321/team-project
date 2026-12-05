@@ -151,7 +151,7 @@ public final class CalculateEquityOutputData {
         /**
          * Sets the cards the chances are for.
          *
-         * @param hole the user's hole cards as text
+         * @param hole  the user's hole cards as text
          * @param board the community cards as text
          * @return this builder
          */
@@ -197,8 +197,8 @@ public final class CalculateEquityOutputData {
         /**
          * Sets how strong the hole cards are as a starting hand.
          *
-         * @param rank where they rank, 1 for the strongest
-         * @param kinds how many kinds of starting hand there are
+         * @param rank        where they rank, 1 for the strongest
+         * @param kinds       how many kinds of starting hand there are
          * @param weakerShare the fraction of all possible hole cards that are weaker
          * @return this builder
          */
@@ -214,7 +214,9 @@ public final class CalculateEquityOutputData {
             return this;
         }
 
-        /** Makes the output. */
+        /**
+         * Makes the output.
+         */
         public CalculateEquityOutputData build() {
             return new CalculateEquityOutputData(this);
         }

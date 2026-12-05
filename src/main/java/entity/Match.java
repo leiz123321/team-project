@@ -25,19 +25,21 @@ public class Match {
     /**
      * Creates a match in which no hand has been played yet.
      *
-     * @param humanName the human player's name
-     * @param computerName the computer player's name
+     * @param humanName     the human player's name
+     * @param computerName  the computer player's name
      * @param startingChips the chips each player starts the match with
-     * @param smallBlind the size of the small blind
-     * @param bigBlind the size of the big blind
+     * @param smallBlind    the size of the small blind
+     * @param bigBlind      the size of the big blind
      * @throws IllegalArgumentException if a name is null or blank, the names
-     *         are the same, the blinds are not positive with the small blind
-     *         no larger than the big blind, or the starting chips are fewer
-     *         than the big blind
+     *                                  are the same, the blinds are not positive with the
+     *                                  small blind no larger than the big blind, or the starting
+     *                                  chips are fewer than the big blind
      */
-    public Match(String humanName, String computerName, int startingChips, int smallBlind, int bigBlind) {
+    public Match(String humanName, String computerName, int startingChips,
+                 int smallBlind, int bigBlind) {
         if (smallBlind <= 0 || smallBlind > bigBlind) {
-            throw new IllegalArgumentException("blinds must be positive, small blind at most the big blind");
+            throw new IllegalArgumentException("blinds must be positive, " +
+                    "small blind at most the big blind");
         }
         if (startingChips < bigBlind) {
             throw new IllegalArgumentException("each player needs at least the big blind");
@@ -100,7 +102,8 @@ public class Match {
      */
     public boolean isOver() {
         return !isHandInProgress()
-                && (this.human.getChips() < this.bigBlind || this.computer.getChips() < this.bigBlind);
+                && (this.human.getChips() < this.bigBlind
+                || this.computer.getChips() < this.bigBlind);
     }
 
     /**
@@ -110,8 +113,7 @@ public class Match {
         Player leader = null;
         if (this.human.getChips() > this.computer.getChips()) {
             leader = this.human;
-        }
-        else if (this.computer.getChips() > this.human.getChips()) {
+        } else if (this.computer.getChips() > this.human.getChips()) {
             leader = this.computer;
         }
         return leader;
@@ -123,17 +125,19 @@ public class Match {
      * hand takes every card back into the deck and shuffles it.
      *
      * @param random the source of randomness for the shuffle; pass a seeded
-     *        one in tests
+     *               one in tests
      * @return the new hand, which is also the current game from now on
-     * @throws IllegalStateException if the current hand is not finished or the
-     *         match is over
+     * @throws IllegalStateException    if the current hand is not finished or the
+     *                                  match is over
      * @throws IllegalArgumentException if random is null
      */
     public Game startNextHand(Random random) {
         return startNextHand(random, null);
     }
 
-    /** Deals the next hand with the same opponent profile for all of its decisions. */
+    /**
+     * Deals the next hand with the same opponent profile for all of its decisions.
+     */
     public Game startNextHand(Random random, BotProfile opponentProfile) {
         if (isHandInProgress()) {
             throw new IllegalStateException("the current hand is not finished");
@@ -178,8 +182,7 @@ public class Match {
         int missing = this.startingChips - player.getChips();
         if (missing > 0) {
             player.win(missing);
-        }
-        else if (missing < 0) {
+        } else if (missing < 0) {
             player.bet(-missing);
         }
     }

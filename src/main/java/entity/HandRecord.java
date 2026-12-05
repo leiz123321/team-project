@@ -22,16 +22,16 @@ public final class HandRecord {
      * Creates a record. The lists about players are in the same order: the
      * small blind first, then the big blind.
      *
-     * @param id an identifier for the record
-     * @param playedAt when the hand was played
+     * @param id          an identifier for the record
+     * @param playedAt    when the hand was played
      * @param playerNames the players' names
-     * @param holeCards each player's hole cards as text
-     * @param boardCards the community cards that were revealed, as text
-     * @param actions everything that happened in the hand, in order
-     * @param winnerName the winner's name, or null if the pot was split
+     * @param holeCards   each player's hole cards as text
+     * @param boardCards  the community cards that were revealed, as text
+     * @param actions     everything that happened in the hand, in order
+     * @param winnerName  the winner's name, or null if the pot was split
      * @param chipChanges how many chips each player won (positive) or lost (negative)
      * @throws IllegalArgumentException if a required argument is null or blank,
-     *         or the lists about players do not have the same size
+     *                                  or the lists about players do not have the same size
      */
     public HandRecord(String id, Instant playedAt, List<String> playerNames, List<String> holeCards,
                       List<String> boardCards, List<String> actions, String winnerName,

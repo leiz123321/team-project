@@ -41,16 +41,16 @@ public final class HandEvent {
     /**
      * Creates an event.
      *
-     * @param type the kind of event
+     * @param type       the kind of event
      * @param playerName the name of the player the event is about, or null if
-     *        no player is involved
-     * @param amount the chips that moved with this event
-     * @param total the player's whole bet on the current betting round after
-     *        the event
-     * @param cards the cards shown by this event, as text
-     * @param detail extra text about the event; empty if there is none
+     *                   no player is involved
+     * @param amount     the chips that moved with this event
+     * @param total      the player's whole bet on the current betting round after
+     *                   the event
+     * @param cards      the cards shown by this event, as text
+     * @param detail     extra text about the event; empty if there is none
      * @throws IllegalArgumentException if type, cards, or detail is null, or
-     *         amount or total is negative
+     *                                  amount or total is negative
      */
     public HandEvent(HandEventType type, String playerName, int amount, int total,
                      List<String> cards, String detail) {

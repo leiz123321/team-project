@@ -11,8 +11,8 @@ public final class EquityResult {
     /**
      * Creates a result.
      *
-     * @param win the chance of winning
-     * @param tie the chance of tying
+     * @param win  the chance of winning
+     * @param tie  the chance of tying
      * @param lose the chance of losing
      * @throws IllegalArgumentException if a chance is not between 0 and 1
      */

@@ -21,7 +21,9 @@ import interface_adapter.configure_bot.ConfigureState;
 import interface_adapter.configure_bot.ProviderSettingsController;
 import interface_adapter.configure_bot.ProviderSettingsViewModel;
 
-/** Edits the opponent profile provided by the configure-bot use case. */
+/**
+ * Edits the opponent profile provided by the configure-bot use case.
+ */
 public class BotSettingsView extends JPanel implements ConfigureBotViewModelListener {
     private final ConfigureBotViewModel model;
     private final JComboBox<String> style;
@@ -30,17 +32,23 @@ public class BotSettingsView extends JPanel implements ConfigureBotViewModelList
     private final JLabel status = new JLabel(" ");
     private double selectedAggression = 0.5;
 
-    public BotSettingsView(ConfigureBotController controller, ConfigureBotViewModel model, List<String> styles) {
+    public BotSettingsView(ConfigureBotController controller, ConfigureBotViewModel model,
+                           List<String> styles) {
         this(controller, model, styles, null);
     }
 
-    /** Lets the player choose the opponent provider and manage its credentials. */
-    public BotSettingsView(ConfigureBotController controller, ConfigureBotViewModel model, List<String> styles,
-                           ProviderSettingsController providers, ProviderSettingsViewModel providerModel) {
+    /**
+     * Lets the player choose the opponent provider and manage its credentials.
+     */
+    public BotSettingsView(ConfigureBotController controller, ConfigureBotViewModel model,
+                           List<String> styles,
+                           ProviderSettingsController providers, ProviderSettingsViewModel
+                                   providerModel) {
         this(controller, model, styles, new OpponentKeyPanel(providers, providerModel));
     }
 
-    private BotSettingsView(ConfigureBotController controller, ConfigureBotViewModel model, List<String> styles,
+    private BotSettingsView(ConfigureBotController controller, ConfigureBotViewModel model,
+                            List<String> styles,
                             OpponentKeyPanel keyPanel) {
         super(new GridBagLayout());
         this.model = model;
@@ -58,7 +66,8 @@ public class BotSettingsView extends JPanel implements ConfigureBotViewModelList
 
         JButton save = new JButton("Save");
         // Keep the original precision when only the playing style changes.
-        save.addActionListener(event -> controller.execute((String) style.getSelectedItem(), selectedAggression));
+        save.addActionListener(event -> controller.execute((String)
+                style.getSelectedItem(), selectedAggression));
         style.addActionListener(event -> status.setText(" "));
         aggression.addChangeListener(event -> {
             int percent = aggression.getValue();

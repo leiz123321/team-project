@@ -20,7 +20,9 @@ import javax.swing.SwingWorker;
 import interface_adapter.configure_bot.ProviderSettingsController;
 import interface_adapter.configure_bot.ProviderSettingsViewModel;
 
-/** Lets the player choose an opponent service and use or remember its credentials. */
+/**
+ * Lets the player choose an opponent service and use or remember its credentials.
+ */
 final class OpponentKeyPanel extends JPanel {
     private final ProviderSettingsController controller;
     private final ProviderSettingsViewModel model;
@@ -73,7 +75,8 @@ final class OpponentKeyPanel extends JPanel {
                 use.setText(remember.isSelected() ? "Save and use key" : "Use for this session"));
         input.addActionListener(event -> use.doClick(0));
         input.addHierarchyListener(event -> {
-            if ((event.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && !input.isShowing()) {
+            if ((event.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0
+                    && !input.isShowing()) {
                 clearDraft();
             }
         });
@@ -82,18 +85,19 @@ final class OpponentKeyPanel extends JPanel {
             input.setText("");
             controller.clearSessionKey(selected);
         });
-        forget.setToolTipText("Remove the saved copy. Any key entered for this session stays active.");
+        forget.setToolTipText("Remove the saved copy. " +
+                "Any key entered for this session stays active.");
         forget.addActionListener(event -> {
             input.setText("");
             String account = selected;
-            runInBackground(() -> controller.forgetSavedKey(account), "Removing saved key…");
+            runInBackground(() -> controller.forgetSavedKey(account),
+                    "Removing saved key…");
         });
 
         model.addPropertyChangeListener(event -> {
             if (SwingUtilities.isEventDispatchThread()) {
                 render();
-            }
-            else {
+            } else {
                 SwingUtilities.invokeLater(this::render);
             }
         });
@@ -106,7 +110,8 @@ final class OpponentKeyPanel extends JPanel {
         try {
             if (!displayedNames.equals(state.providerNames())) {
                 displayedNames = state.providerNames();
-                provider.setModel(new DefaultComboBoxModel<>(displayedNames.toArray(new String[0])));
+                provider.setModel(new DefaultComboBoxModel<>(
+                        displayedNames.toArray(new String[0])));
             }
             providerRow.setVisible(displayedNames.size() > 1);
             if (!selected.equals(state.selectedProvider())) {
@@ -117,8 +122,7 @@ final class OpponentKeyPanel extends JPanel {
             keyLabel.setText(selected.isEmpty() ? "API key" : selected + " API key");
             status.setText(state.message());
             enableControls(!busy && !selected.isEmpty());
-        }
-        finally {
+        } finally {
             rendering = false;
         }
     }
@@ -136,15 +140,13 @@ final class OpponentKeyPanel extends JPanel {
         Runnable submission = () -> {
             try {
                 controller.useKey(account, key, save);
-            }
-            finally {
+            } finally {
                 Arrays.fill(key, '\0');
             }
         };
         if (save) {
             runInBackground(submission, "Saving key…");
-        }
-        else {
+        } else {
             submission.run();
         }
     }
@@ -166,11 +168,9 @@ final class OpponentKeyPanel extends JPanel {
                 render();
                 try {
                     get();
-                }
-                catch (ExecutionException failure) {
+                } catch (ExecutionException failure) {
                     status.setText("Could not complete this settings change.");
-                }
-                catch (InterruptedException failure) {
+                } catch (InterruptedException failure) {
                     Thread.currentThread().interrupt();
                     status.setText("Settings change interrupted.");
                 }

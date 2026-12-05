@@ -9,19 +9,29 @@ import use_case.player_action.PlayerActionInputData;
  */
 public class PlayerActionController {
 
-    /** The action type of a fold. */
+    /**
+     * The action type of a fold.
+     */
     public static final String FOLD = "FOLD";
 
-    /** The action type of a check. */
+    /**
+     * The action type of a check.
+     */
     public static final String CHECK = "CHECK";
 
-    /** The action type of a call. */
+    /**
+     * The action type of a call.
+     */
     public static final String CALL = "CALL";
 
-    /** The action type of a bet. */
+    /**
+     * The action type of a bet.
+     */
     public static final String BET = "BET";
 
-    /** The action type of a raise. */
+    /**
+     * The action type of a raise.
+     */
     public static final String RAISE = "RAISE";
 
     private static final int NO_AMOUNT = 0;
@@ -45,9 +55,9 @@ public class PlayerActionController {
      * Asks for an action of the human player to be applied.
      *
      * @param actionType the kind of action: {@link #FOLD}, {@link #CHECK},
-     *        {@link #CALL}, {@link #BET}, or {@link #RAISE}
-     * @param amount the total to bet or raise to on the current betting
-     *        round; ignored for a fold, a check, and a call
+     *                   {@link #CALL}, {@link #BET}, or {@link #RAISE}
+     * @param amount     the total to bet or raise to on the current betting
+     *                   round; ignored for a fold, a check, and a call
      */
     public void execute(String actionType, int amount) {
         this.interactor.execute(new PlayerActionInputData(actionType, amount));

@@ -11,7 +11,7 @@ public interface PlayerActionOutputBoundary {
      * Shows the table after the human player's action was applied.
      *
      * @param outputData the table; its events are only those caused by this
-     *        action
+     *                   action
      */
     void prepareSuccessView(TableOutputData outputData);
 

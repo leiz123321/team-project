@@ -123,8 +123,7 @@ public class GameTableView extends JPanel {
             TableState next = model.getState();
             if (SwingUtilities.isEventDispatchThread()) {
                 receive(next);
-            }
-            else {
+            } else {
                 SwingUtilities.invokeLater(() -> receive(next));
             }
         });
@@ -195,7 +194,8 @@ public class GameTableView extends JPanel {
 
     private void refresh() {
         boolean dealt = table.getHandNumber() > 0;
-        heading.setText(dealt ? "Hand " + table.getHandNumber() + "  ·  " + table.getStreet() : "Heads-up poker");
+        heading.setText(dealt ? "Hand " + table.getHandNumber() + "  ·  " 
+                        + table.getStreet() : "Heads-up poker");
         showCards(computerCards, table.getOpponentCards());
         showCards(yourCards, table.getHumanCards());
         showCards(boardCards, table.getBoardCards());
@@ -222,7 +222,8 @@ public class GameTableView extends JPanel {
 
     private String turnDescription() {
         if (table.isMatchOver()) {
-            return table.getHumanChips() > table.getOpponentChips() ? "Match over — you win." : "Match over — computer wins.";
+            return table.getHumanChips() > table.getOpponentChips() ?
+                    "Match over — you win." : "Match over — computer wins.";
         }
         if (table.isHandOver()) {
             return "Hand complete";
@@ -271,8 +272,7 @@ public class GameTableView extends JPanel {
         try {
             int total = Integer.parseInt(amount.getText().trim());
             runAction(() -> player.execute(action, total));
-        }
-        catch (NumberFormatException exception) {
+        } catch (NumberFormatException exception) {
             feedback.setText("Enter a whole number of chips.");
             amount.requestFocusInWindow();
         }
@@ -297,13 +297,12 @@ public class GameTableView extends JPanel {
             protected void done() {
                 try {
                     get();
-                }
-                catch (InterruptedException exception) {
+                } catch (InterruptedException exception) {
                     Thread.currentThread().interrupt();
                     feedback.setText("The action was interrupted.");
-                }
-                catch (ExecutionException exception) {
-                    feedback.setText("Could not complete the action: " + exception.getCause().getMessage());
+                } catch (ExecutionException exception) {
+                    feedback.setText("Could not complete the action: " +
+                            exception.getCause().getMessage());
                 }
                 busy = false;
                 refresh();
