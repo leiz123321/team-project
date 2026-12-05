@@ -19,11 +19,11 @@ public final class Action {
     /**
      * Creates an action of the given type.
      *
-     * @param type the kind of action
+     * @param type   the kind of action
      * @param amount the total for a bet or a raise; ignored for the other kinds
      * @return the action
      * @throws IllegalArgumentException if type is null, or the amount of a bet
-     *         or a raise is not positive
+     *                                  or a raise is not positive
      */
     public static Action of(ActionType type, int amount) {
         if (type == null) {
@@ -38,32 +38,66 @@ public final class Action {
         return new Action(type, 0);
     }
 
+    /**
+     * return fold action.
+     *
+     * @return the action
+     */
     public static Action fold() {
         return of(ActionType.FOLD, 0);
     }
 
+    /**
+     * return check action.
+     *
+     * @return the action
+     */
     public static Action check() {
         return of(ActionType.CHECK, 0);
     }
 
+    /**
+     * return call action.
+     *
+     * @return the action
+     */
     public static Action call() {
         return of(ActionType.CALL, 0);
     }
 
+    /**
+     * return bet action.
+     *
+     * @param amount the amount bet
+     * @return the action
+     */
     public static Action bet(int amount) {
         return of(ActionType.BET, amount);
     }
 
+    /**
+     * return raise action.
+     *
+     * @param amount the amount raised
+     * @return the action
+     */
     public static Action raise(int amount) {
         return of(ActionType.RAISE, amount);
     }
 
+    /**
+     * getter for type.
+     *
+     * @return the action
+     */
     public ActionType getType() {
         return this.type;
     }
 
     /**
      * Returns the total for a bet or a raise, and 0 for the other actions.
+     *
+     * @return the amount
      */
     public int getAmount() {
         return this.amount;

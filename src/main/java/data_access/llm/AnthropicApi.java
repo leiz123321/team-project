@@ -133,7 +133,8 @@ final class AnthropicApi extends LlmProvider {
         }
         JSONArray content = message.optJSONArray("content");
         if (content == null) {
-            throw new OpponentUnavailableException("The LLM service sent a reply without an answer in it.");
+            throw new OpponentUnavailableException("The LLM service sent a " +
+                    "reply without an answer in it.");
         }
         // The answer is found by its type, not its position: thinking blocks may come before it.
         StringBuilder text = new StringBuilder();

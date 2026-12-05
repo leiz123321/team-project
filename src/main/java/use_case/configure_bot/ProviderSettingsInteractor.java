@@ -2,7 +2,9 @@ package use_case.configure_bot;
 
 import java.util.List;
 
-/** Applies provider selection and opt-in credential persistence for the opponent settings screen. */
+/**
+ * Applies provider selection and opt-in credential persistence for the opponent settings screen.
+ */
 public final class ProviderSettingsInteractor implements ProviderSettingsInputBoundary {
     private final ProviderSettingsDataAccessInterface dataAccess;
     private final ProviderSettingsOutputBoundary presenter;
@@ -21,8 +23,7 @@ public final class ProviderSettingsInteractor implements ProviderSettingsInputBo
         try {
             names = List.copyOf(dataAccess.providerNames());
             selected = dataAccess.selectedProvider();
-        }
-        catch (RuntimeException failure) {
+        } catch (RuntimeException failure) {
             presenter.presentResult("", ProviderSettingsOutcome.SETTINGS_LOAD_FAILED);
             return;
         }
@@ -35,16 +36,14 @@ public final class ProviderSettingsInteractor implements ProviderSettingsInputBo
         try {
             names = List.copyOf(dataAccess.providerNames());
             dataAccess.selectProvider(name);
-        }
-        catch (RuntimeException failure) {
+        } catch (RuntimeException failure) {
             presenter.presentResult(name, ProviderSettingsOutcome.PROVIDER_SELECTION_FAILED);
             return;
         }
         ProviderSettingsOutcome outcome = ProviderSettingsOutcome.PROVIDER_SELECTED;
         try {
             dataAccess.saveSelectedProvider(name);
-        }
-        catch (RuntimeException failure) {
+        } catch (RuntimeException failure) {
             outcome = ProviderSettingsOutcome.PROVIDER_SESSION_ONLY;
         }
         presenter.presentProviders(names, name);
@@ -64,8 +63,7 @@ public final class ProviderSettingsInteractor implements ProviderSettingsInputBo
             if (key == null || key.length == 0 || !dataAccess.setSessionApiKey(name, key)) {
                 return ProviderSettingsOutcome.INVALID_KEY;
             }
-        }
-        catch (RuntimeException failure) {
+        } catch (RuntimeException failure) {
             return ProviderSettingsOutcome.SESSION_KEY_SET_FAILED;
         }
         if (!remember) {
@@ -74,8 +72,7 @@ public final class ProviderSettingsInteractor implements ProviderSettingsInputBo
         try {
             dataAccess.rememberApiKey(name, key);
             return ProviderSettingsOutcome.KEY_SAVED;
-        }
-        catch (RuntimeException failure) {
+        } catch (RuntimeException failure) {
             return ProviderSettingsOutcome.SESSION_KEY_SET_SAVE_FAILED;
         }
     }
@@ -83,22 +80,23 @@ public final class ProviderSettingsInteractor implements ProviderSettingsInputBo
     @Override
     public void clearSessionKey(String name) {
         changeCredential(name, () -> dataAccess.clearSessionApiKey(name),
-                ProviderSettingsOutcome.SESSION_KEY_CLEARED, ProviderSettingsOutcome.SESSION_KEY_CLEAR_FAILED);
+                ProviderSettingsOutcome.SESSION_KEY_CLEARED,
+                ProviderSettingsOutcome.SESSION_KEY_CLEAR_FAILED);
     }
 
     @Override
     public void forgetSavedKey(String name) {
         changeCredential(name, () -> dataAccess.forgetApiKey(name),
-                ProviderSettingsOutcome.SAVED_KEY_REMOVED, ProviderSettingsOutcome.SAVED_KEY_REMOVE_FAILED);
+                ProviderSettingsOutcome.SAVED_KEY_REMOVED,
+                ProviderSettingsOutcome.SAVED_KEY_REMOVE_FAILED);
     }
 
-    private void changeCredential(String name, Runnable operation,
-                                  ProviderSettingsOutcome success, ProviderSettingsOutcome failure) {
+    private void changeCredential(String name, Runnable operation, ProviderSettingsOutcome success,
+                                  ProviderSettingsOutcome failure) {
         synchronized (credentialUpdates) {
             try {
                 operation.run();
-            }
-            catch (RuntimeException exception) {
+            } catch (RuntimeException exception) {
                 presenter.presentResult(name, failure);
                 return;
             }

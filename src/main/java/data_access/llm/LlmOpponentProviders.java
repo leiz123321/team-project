@@ -26,7 +26,8 @@ public final class LlmOpponentProviders implements ProviderSettingsDataAccessInt
 
     public LlmOpponentProviders(List<? extends LlmProvider> providers, Path directory) {
         this(directory.resolve("llm-provider"), providers.stream()
-                .map(provider -> new LlmOpponentDataAccessObject(provider, directory.resolve("llm.properties")))
+                .map(provider -> new LlmOpponentDataAccessObject(
+                        provider, directory.resolve("llm.properties")))
                 .collect(Collectors.toList()));
     }
 
@@ -93,7 +94,8 @@ public final class LlmOpponentProviders implements ProviderSettingsDataAccessInt
     }
 
     @Override
-    public Action decide(DecisionContext context, BotProfile profile) throws OpponentUnavailableException {
+    public Action decide(DecisionContext context, BotProfile profile)
+            throws OpponentUnavailableException {
         return selected.decide(context, profile);
     }
 }

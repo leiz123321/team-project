@@ -16,7 +16,8 @@ final class GeminiApi extends LlmProvider {
     private static final int MAX_OUTPUT_TOKENS = 1024;
 
     GeminiApi() {
-        super("gemini", "Gemini", "https://generativelanguage.googleapis.com", "gemini-3.5-flash-lite",
+        super("gemini", "Gemini",
+                "https://generativelanguage.googleapis.com", "gemini-3.5-flash-lite",
                 "GOOGLE_API_KEY", "GEMINI_API_KEY");
     }
 
@@ -38,7 +39,8 @@ final class GeminiApi extends LlmProvider {
     public String requestBody(String model, String systemPrompt, String userMessage,
                               List<ActionType> legalActionTypes) {
         JSONObject system = new JSONObject().put("parts", List.of(Map.of("text", systemPrompt)));
-        JSONObject user = new JSONObject().put("role", "user").put("parts", List.of(Map.of("text", userMessage)));
+        JSONObject user = new JSONObject().put("role", "user")
+                .put("parts", List.of(Map.of("text", userMessage)));
         JSONObject textFormat = new JSONObject()
                 .put("mimeType", "APPLICATION_JSON")
                 .put("schema", LlmDecisionSchema.forTurn(legalActionTypes));
@@ -58,7 +60,8 @@ final class GeminiApi extends LlmProvider {
         try {
             JSONObject candidate = message.getJSONArray("candidates").getJSONObject(0);
             if (!"STOP".equals(candidate.optString("finishReason"))) {
-                throw new OpponentUnavailableException("Gemini did not return a complete decision.");
+                throw new OpponentUnavailableException("Gemini did not return a complete " +
+                        "decision.");
             }
             JSONArray parts = candidate.getJSONObject("content").getJSONArray("parts");
             StringBuilder answer = new StringBuilder();
@@ -71,8 +74,7 @@ final class GeminiApi extends LlmProvider {
             if (!answer.toString().isBlank()) {
                 return answer.toString();
             }
-        }
-        catch (JSONException exception) {
+        } catch (JSONException exception) {
             // The response may contain private input. Only emit our own message.
         }
         throw new OpponentUnavailableException("Gemini returned no readable decision.");

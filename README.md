@@ -223,3 +223,4 @@ the controllers and view models from one `app.PokerSession` to play the same gam
 ## Notes
 
 - Team norms are in [TeamContract.md](TeamContract.md).
+- Link to presentation: [link](https://utoronto-my.sharepoint.com/:p:/r/personal/leiz_zhang_mail_utoronto_ca/Documents/CSC207%20presentation.pptx?d=w4933388d11184393aeaaab0e4cd644fe&csf=1&web=1&e=acu6aC)

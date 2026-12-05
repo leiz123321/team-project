@@ -10,11 +10,11 @@ public final class BotProfile {
     /**
      * Creates a profile.
      *
-     * @param styleName the name of the playing style
+     * @param styleName  the name of the playing style
      * @param aggression how readily the opponent bets and raises, from 0
-     *        (never) to 1 (whenever possible)
+     *                   (never) to 1 (whenever possible)
      * @throws IllegalArgumentException if styleName is null or blank, or
-     *         aggression is not between 0 and 1
+     *                                  aggression is not between 0 and 1
      */
     public BotProfile(String styleName, double aggression) {
         if (styleName == null || styleName.isBlank()) {

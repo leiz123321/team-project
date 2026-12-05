@@ -21,19 +21,29 @@ import use_case.table.TableReporter;
  */
 public class StartHandInteractor implements StartHandInputBoundary {
 
-    /** The human player's name. */
+    /**
+     * The human player's name.
+     */
     public static final String HUMAN_NAME = "You";
 
-    /** The computer opponent's name. */
+    /**
+     * The computer opponent's name.
+     */
     public static final String OPPONENT_NAME = "Opponent";
 
-    /** The chips each player starts a match with. */
+    /**
+     * The chips each player starts a match with.
+     */
     public static final int STARTING_CHIPS = 1000;
 
-    /** The size of the small blind. */
+    /**
+     * The size of the small blind.
+     */
     public static final int SMALL_BLIND = 5;
 
-    /** The size of the big blind. */
+    /**
+     * The size of the big blind.
+     */
     public static final int BIG_BLIND = 10;
 
     private static final String HAND_NOT_FINISHED = "The current hand is not finished.";
@@ -50,8 +60,8 @@ public class StartHandInteractor implements StartHandInputBoundary {
      *
      * @param gameDataAccess where the match being played is kept
      * @param outputBoundary where the result is reported
-     * @param random the source of randomness for the shuffle; pass a seeded
-     *        one in tests
+     * @param random         the source of randomness for the shuffle; pass a seeded
+     *                       one in tests
      * @throws IllegalArgumentException if an argument is null
      */
     public StartHandInteractor(StartHandGameDataAccessInterface gameDataAccess,
@@ -59,8 +69,11 @@ public class StartHandInteractor implements StartHandInputBoundary {
         this(gameDataAccess, outputBoundary, random, new EquityCalculator());
     }
 
-    /** Uses the opponent settings in force when a new hand is dealt. */
-    public StartHandInteractor(StartHandGameDataAccessInterface gameDataAccess, Supplier<BotProfile> opponentProfile,
+    /**
+     * Uses the opponent settings in force when a new hand is dealt.
+     */
+    public StartHandInteractor(StartHandGameDataAccessInterface gameDataAccess,
+                               Supplier<BotProfile> opponentProfile,
                                StartHandOutputBoundary outputBoundary, Random random) {
         this(gameDataAccess, outputBoundary, random, new EquityCalculator(), opponentProfile);
     }
@@ -71,8 +84,8 @@ public class StartHandInteractor implements StartHandInputBoundary {
      *
      * @param gameDataAccess where the match being played is kept
      * @param outputBoundary where the result is reported
-     * @param random the source of randomness for the shuffle
-     * @param calculator works out the human's chances for the reported table
+     * @param random         the source of randomness for the shuffle
+     * @param calculator     works out the human's chances for the reported table
      * @throws IllegalArgumentException if an argument is null
      */
     public StartHandInteractor(StartHandGameDataAccessInterface gameDataAccess,
@@ -84,8 +97,10 @@ public class StartHandInteractor implements StartHandInputBoundary {
     private StartHandInteractor(StartHandGameDataAccessInterface gameDataAccess,
                                 StartHandOutputBoundary outputBoundary, Random random,
                                 EquityCalculator calculator, Supplier<BotProfile> opponentProfile) {
-        if (gameDataAccess == null || outputBoundary == null || random == null || opponentProfile == null) {
-            throw new IllegalArgumentException("game data, output boundary, random, and profile source must not be null");
+        if (gameDataAccess == null || outputBoundary == null ||
+                random == null || opponentProfile == null) {
+            throw new IllegalArgumentException("game data, output boundary, random, " +
+                    "and profile source must not be null");
         }
         this.gameDataAccess = gameDataAccess;
         this.outputBoundary = outputBoundary;
@@ -100,8 +115,7 @@ public class StartHandInteractor implements StartHandInputBoundary {
         if (match == null) {
             match = new Match(HUMAN_NAME, OPPONENT_NAME, STARTING_CHIPS, SMALL_BLIND, BIG_BLIND);
             this.gameDataAccess.saveMatch(match);
-        }
-        else if (inputData.isNewMatch()) {
+        } else if (inputData.isNewMatch()) {
             // A hand that was being played is abandoned and is not kept in the history.
             match.restart();
         }
@@ -116,16 +130,16 @@ public class StartHandInteractor implements StartHandInputBoundary {
 
         if (handInProgress) {
             this.outputBoundary.prepareFailView(HAND_NOT_FINISHED);
-        }
-        else if (match.isOver()) {
+        } else if (match.isOver()) {
             // Every event of the last hand has been reported already, so this table carries none.
             this.outputBoundary.prepareMatchOverView(
                     this.reporter.report(match, eventsOfLastHand, TableOutputData.NONE));
-            this.outputBoundary.prepareFailView(String.format(MATCH_OVER, winnerOf(match).getName()));
-        }
-        else {
+            this.outputBoundary.prepareFailView(String.format(MATCH_OVER,
+                    winnerOf(match).getName()));
+        } else {
             match.startNextHand(this.random, this.opponentProfile.get());
-            this.outputBoundary.prepareSuccessView(this.reporter.report(match, 0, TableOutputData.NONE));
+            this.outputBoundary.prepareSuccessView(this.reporter.report(match, 0,
+                    TableOutputData.NONE));
         }
     }
 

@@ -65,24 +65,42 @@ import entity.DecisionContext;
  * far, and it does not learn how the other player plays.
  */
 final class Playbook {
-    /** How far the aggression moves the tightness at either end of the scale. */
+    /**
+     * How far the aggression moves the tightness at either end of the scale.
+     */
     private static final double TIGHTNESS_SWING = 0.10;
-    /** How far the aggression moves the share of hands raised, and the share bet for value. */
+    /**
+     * How far the aggression moves the share of hands raised, and the share bet for value.
+     */
     private static final double SHARE_SWING = 0.08;
-    /** By how much of itself the aggression moves the number of bluffs. */
+    /**
+     * By how much of itself the aggression moves the number of bluffs.
+     */
     private static final double BLUFF_SWING = 0.5;
-    /** How far the aggression moves the size of the bets, as a share of the pot. */
+    /**
+     * How far the aggression moves the size of the bets, as a share of the pot.
+     */
     private static final double SIZE_SWING = 0.15;
 
-    /** The best standing it ever asks for before a call that costs few of its chips. */
+    /**
+     * The best standing it ever asks for before a call that costs few of its chips.
+     */
     private static final double CAP = 0.62;
-    /** How much higher the cap is for a call that costs all of its chips. */
+    /**
+     * How much higher the cap is for a call that costs all of its chips.
+     */
     private static final double CAP_FOR_EVERYTHING = 0.18;
-    /** The share of the raising hands given up when the raise would put in all of its chips. */
+    /**
+     * The share of the raising hands given up when the raise would put in all of its chips.
+     */
     private static final double FEWER_RAISES_FOR_EVERYTHING = 0.75;
-    /** A raise is this share of a bet above the smallest raise allowed. */
+    /**
+     * A raise is this share of a bet above the smallest raise allowed.
+     */
     private static final double RAISE_SHARE_OF_BET = 0.75;
-    /** A bet or a raise of at least this share of what it could put in becomes all of it. */
+    /**
+     * A bet or a raise of at least this share of what it could put in becomes all of it.
+     */
     private static final double COMMITTED = 0.75;
 
     private final double tightness;
@@ -94,23 +112,25 @@ final class Playbook {
     /**
      * Creates the playbook of a style.
      *
-     * @param tightness how much of the share a bet needs to fold the style
-     *        does fold: 1 is exactly that share, more is more
-     * @param raises the share it raises of the hands it goes on with
-     *        against a bet
-     * @param values the share of all hands it bets for value when nobody
-     *        has bet
-     * @param bluffs how often it bluffs, where 1 is as often as the size of
-     *        its bets allows
-     * @param size its bets as a share of the pot
+     * @param tightness  how much of the share a bet needs to fold the style
+     *                   does fold: 1 is exactly that share, more is more
+     * @param raises     the share it raises of the hands it goes on with
+     *                   against a bet
+     * @param values     the share of all hands it bets for value when nobody
+     *                   has bet
+     * @param bluffs     how often it bluffs, where 1 is as often as the size of
+     *                   its bets allows
+     * @param size       its bets as a share of the pot
      * @param aggression the setting that moves these numbers
      */
-    Playbook(double tightness, double raises, double values, double bluffs, double size, Aggression aggression) {
+    Playbook(double tightness, double raises, double values, double bluffs,
+             double size, Aggression aggression) {
         this.tightness = aggression.lowered(tightness, TIGHTNESS_SWING);
         this.raises = aggression.raised(raises, SHARE_SWING);
         this.values = aggression.raised(values, SHARE_SWING);
         this.size = aggression.raised(size, SIZE_SWING);
-        this.bluffsPerValueBet = aggression.scaled(bluffs, BLUFF_SWING) * this.size / (1 + this.size);
+        this.bluffsPerValueBet = aggression.scaled(bluffs, BLUFF_SWING)
+                * this.size / (1 + this.size);
     }
 
     /**
@@ -124,14 +144,16 @@ final class Playbook {
         Action action;
         if (context.getAmountToCall() == 0) {
             action = unbet(context, standing);
-        }
-        else {
+        } else {
             action = facingBet(context, standing);
         }
         return action;
     }
 
-    /** Nobody has bet: bet the best hands for value and some of the worst as a bluff, check the rest. */
+    /**
+     * Nobody has bet: bet the best hands for value and some of the worst as a bluff,
+     * check the rest.
+     */
     private Action unbet(DecisionContext context, double standing) {
         boolean forValue = standing >= 1 - this.values;
         boolean asBluff = standing < this.values * this.bluffsPerValueBet;
@@ -142,7 +164,10 @@ final class Playbook {
         return action;
     }
 
-    /** Facing a bet: fold the share of the worst hands the bet asks for, raise the best, call with the rest. */
+    /**
+     * Facing a bet: fold the share of the worst hands the bet asks for, raise the best,
+     * call with the rest.
+     */
     private Action facingBet(DecisionContext context, double standing) {
         double needed = Math.min(cap(context), this.tightness * shareTheBetNeedsToFold(context));
         Action action = Action.fold();
@@ -180,7 +205,10 @@ final class Playbook {
         return share;
     }
 
-    /** The best standing it ever asks for before a call: higher the more of its chips the call costs. */
+    /**
+     * The best standing it ever asks for before a call: higher the more of its chips the call
+     * costs.
+     */
     private static double cap(DecisionContext context) {
         double stake = 1.0;
         if (context.getMaxWager() > context.getAmountToCall()) {
@@ -200,10 +228,10 @@ final class Playbook {
         long target;
         if (context.isLegal(ActionType.BET)) {
             target = Math.round(this.size * context.getPot());
-        }
-        else {
+        } else {
             long potAfterCalling = (long) context.getPot() + context.getAmountToCall();
-            target = context.getMinWager() + Math.round(RAISE_SHARE_OF_BET * this.size * potAfterCalling);
+            target = context.getMinWager()
+                    + Math.round(RAISE_SHARE_OF_BET * this.size * potAfterCalling);
         }
         int most = context.getMaxWager();
         int total = context.clampWager(target);

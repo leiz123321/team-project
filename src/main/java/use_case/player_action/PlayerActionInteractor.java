@@ -26,7 +26,8 @@ import use_case.table.TableReporter;
 public class PlayerActionInteractor implements PlayerActionInputBoundary {
     private static final String NO_HAND = "There is no hand in progress.";
     private static final String NOT_YOUR_TURN = "It is not your turn.";
-    private static final String UNKNOWN_ACTION = "Unknown action \"%s\". Choose fold, check, call, bet, or raise.";
+    private static final String UNKNOWN_ACTION = "Unknown action \"%s\". Choose fold, check, " +
+            "call, bet, or raise.";
     private static final String CANNOT_CHECK = "You cannot check: it is %d to call.";
     private static final String NOTHING_TO_CALL = "There is nothing to call. You can check.";
     private static final String BET_INSTEAD = "There is no bet to raise. You can bet instead.";
@@ -34,7 +35,8 @@ public class PlayerActionInteractor implements PlayerActionInputBoundary {
     private static final String CANNOT_WAGER = "You cannot %s now. You can only call or fold.";
     private static final String WAGER_RANGE = "A %s must be between %d and %d.";
     private static final String WAGER_EXACT = "A %s must be exactly %d: all your chips.";
-    private static final String NOT_SAVED = "The hand is over, but it could not be saved to the history.";
+    private static final String NOT_SAVED = "The hand is over, but it could not be " +
+            "saved to the history.";
 
     private final PlayerActionGameDataAccessInterface gameDataAccess;
     private final PlayerActionHistoryDataAccessInterface historyDataAccess;
@@ -46,37 +48,39 @@ public class PlayerActionInteractor implements PlayerActionInputBoundary {
     /**
      * Creates the interactor.
      *
-     * @param gameDataAccess where the match being played is kept
+     * @param gameDataAccess    where the match being played is kept
      * @param historyDataAccess where the record of a finished hand is kept
-     * @param outputBoundary where the result is reported
-     * @param idSupplier gives a new identifier for each hand record, for
-     *        example a random UUID as text
-     * @param clock tells the time a hand finished; pass a fixed one in tests
+     * @param outputBoundary    where the result is reported
+     * @param idSupplier        gives a new identifier for each hand record, for
+     *                          example a random UUID as text
+     * @param clock             tells the time a hand finished; pass a fixed one in tests
      * @throws IllegalArgumentException if an argument is null
      */
     public PlayerActionInteractor(PlayerActionGameDataAccessInterface gameDataAccess,
                                   PlayerActionHistoryDataAccessInterface historyDataAccess,
                                   PlayerActionOutputBoundary outputBoundary,
                                   Supplier<String> idSupplier, Clock clock) {
-        this(gameDataAccess, historyDataAccess, outputBoundary, idSupplier, clock, new EquityCalculator());
+        this(gameDataAccess, historyDataAccess, outputBoundary,
+                idSupplier, clock, new EquityCalculator());
     }
 
     /**
      * Creates the interactor with the calculator of the chances it reports
      * supplied by the caller.
      *
-     * @param gameDataAccess where the match being played is kept
+     * @param gameDataAccess    where the match being played is kept
      * @param historyDataAccess where the record of a finished hand is kept
-     * @param outputBoundary where the result is reported
-     * @param idSupplier gives a new identifier for each hand record
-     * @param clock tells the time a hand finished
-     * @param calculator works out the human's chances for the reported table
+     * @param outputBoundary    where the result is reported
+     * @param idSupplier        gives a new identifier for each hand record
+     * @param clock             tells the time a hand finished
+     * @param calculator        works out the human's chances for the reported table
      * @throws IllegalArgumentException if an argument is null
      */
     public PlayerActionInteractor(PlayerActionGameDataAccessInterface gameDataAccess,
                                   PlayerActionHistoryDataAccessInterface historyDataAccess,
                                   PlayerActionOutputBoundary outputBoundary,
-                                  Supplier<String> idSupplier, Clock clock, EquityCalculator calculator) {
+                                  Supplier<String> idSupplier, Clock clock,
+                                  EquityCalculator calculator) {
         if (gameDataAccess == null || historyDataAccess == null || outputBoundary == null
                 || idSupplier == null || clock == null) {
             throw new IllegalArgumentException("the data access objects, the output boundary, "
@@ -96,16 +100,13 @@ public class PlayerActionInteractor implements PlayerActionInputBoundary {
         Game game = handInProgress(match);
         if (game == null) {
             this.outputBoundary.prepareFailView(NO_HAND);
-        }
-        else if (game.getPlayerToAct() != match.getHuman()) {
+        } else if (game.getPlayerToAct() != match.getHuman()) {
             this.outputBoundary.prepareFailView(NOT_YOUR_TURN);
-        }
-        else {
+        } else {
             String problem = problemWith(game, inputData);
             if (problem == null) {
                 applyAndReport(match, game, Action.of(typeOf(inputData), inputData.getAmount()));
-            }
-            else {
+            } else {
                 this.outputBoundary.prepareFailView(problem);
             }
         }
@@ -116,7 +117,8 @@ public class PlayerActionInteractor implements PlayerActionInputBoundary {
      */
     private static Game handInProgress(Match match) {
         Game game = null;
-        if (match != null && match.getCurrentGame() != null && !match.getCurrentGame().isHandOver()) {
+        if (match != null && match.getCurrentGame() != null
+                && !match.getCurrentGame().isHandOver()) {
             game = match.getCurrentGame();
         }
         return game;
@@ -148,11 +150,9 @@ public class PlayerActionInteractor implements PlayerActionInputBoundary {
         String problem = null;
         if (type == null) {
             problem = String.format(Locale.ROOT, UNKNOWN_ACTION, inputData.getActionType());
-        }
-        else if (!legal.contains(type)) {
+        } else if (!legal.contains(type)) {
             problem = notAllowed(type, game, legal);
-        }
-        else if (isWager(type)) {
+        } else if (isWager(type)) {
             problem = wrongAmount(type, game, inputData.getAmount());
         }
         return problem;
@@ -168,17 +168,13 @@ public class PlayerActionInteractor implements PlayerActionInputBoundary {
         if (type == ActionType.CHECK) {
             int toCall = Math.min(game.getAmountToCall(), game.getPlayerToAct().getChips());
             problem = String.format(Locale.ROOT, CANNOT_CHECK, toCall);
-        }
-        else if (type == ActionType.CALL) {
+        } else if (type == ActionType.CALL) {
             problem = NOTHING_TO_CALL;
-        }
-        else if (legal.contains(ActionType.BET)) {
+        } else if (legal.contains(ActionType.BET)) {
             problem = BET_INSTEAD;
-        }
-        else if (legal.contains(ActionType.RAISE)) {
+        } else if (legal.contains(ActionType.RAISE)) {
             problem = RAISE_INSTEAD;
-        }
-        else {
+        } else {
             problem = String.format(Locale.ROOT, CANNOT_WAGER, nameOf(type));
         }
         return problem;
@@ -195,8 +191,7 @@ public class PlayerActionInteractor implements PlayerActionInputBoundary {
         if (amount < smallest || amount > largest) {
             if (smallest == largest) {
                 problem = String.format(Locale.ROOT, WAGER_EXACT, nameOf(type), largest);
-            }
-            else {
+            } else {
                 problem = String.format(Locale.ROOT, WAGER_RANGE, nameOf(type), smallest, largest);
             }
         }
@@ -244,8 +239,7 @@ public class PlayerActionInteractor implements PlayerActionInputBoundary {
         boolean saved = true;
         try {
             this.historyDataAccess.save(game.toRecord(this.idSupplier.get(), this.clock.instant()));
-        }
-        catch (RuntimeException exception) {
+        } catch (RuntimeException exception) {
             saved = false;
         }
         return saved;

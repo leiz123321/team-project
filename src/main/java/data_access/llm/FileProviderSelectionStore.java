@@ -20,8 +20,7 @@ final class FileProviderSelectionStore {
         }
         try {
             return Files.readString(file).strip();
-        }
-        catch (IOException ignored) {
+        } catch (IOException ignored) {
             return null;
         }
     }
@@ -36,18 +35,17 @@ final class FileProviderSelectionStore {
             try {
                 Files.writeString(temporary, id);
                 try {
-                    Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-                }
-                catch (AtomicMoveNotSupportedException exception) {
+                    Files.move(temporary, file,
+                            StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                } catch (AtomicMoveNotSupportedException exception) {
                     Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
                 }
-            }
-            finally {
+            } finally {
                 Files.deleteIfExists(temporary);
             }
-        }
-        catch (IOException exception) {
-            throw new IllegalStateException("Could not save the LLM provider preference.", exception);
+        } catch (IOException exception) {
+            throw new IllegalStateException("Could not save the LLM provider preference.",
+                    exception);
         }
     }
 }

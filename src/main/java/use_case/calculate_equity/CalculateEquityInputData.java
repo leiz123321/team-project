@@ -3,6 +3,7 @@ package use_case.calculate_equity;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * The input of the use case "Calculate the chance of winning": the cards the
@@ -19,10 +20,10 @@ public final class CalculateEquityInputData {
      * Creates the input with no opponent cards, so the chances are against an
      * opponent holding any two of the unseen cards.
      *
-     * @param holeCards the user's hole cards; null is treated as no cards,
-     *        and a null card as an empty text
+     * @param holeCards  the user's hole cards; null is treated as no cards,
+     *                   and a null card as an empty text
      * @param boardCards the community cards; null is treated as no cards, and
-     *        a null card as an empty text
+     *                   a null card as an empty text
      */
     public CalculateEquityInputData(List<String> holeCards, List<String> boardCards) {
         this(holeCards, boardCards, List.of());
@@ -31,15 +32,16 @@ public final class CalculateEquityInputData {
     /**
      * Creates the input.
      *
-     * @param holeCards the user's hole cards; null is treated as no cards,
-     *        and a null card as an empty text
-     * @param boardCards the community cards; null is treated as no cards, and
-     *        a null card as an empty text
+     * @param holeCards     the user's hole cards; null is treated as no cards,
+     *                      and a null card as an empty text
+     * @param boardCards    the community cards; null is treated as no cards, and
+     *                      a null card as an empty text
      * @param opponentCards the opponent's hole cards to test against, or none
-     *        for an opponent holding any two unseen cards; null is treated as
-     *        no cards, and a null card as an empty text
+     *                      for an opponent holding any two unseen cards; null is treated as
+     *                      no cards, and a null card as an empty text
      */
-    public CalculateEquityInputData(List<String> holeCards, List<String> boardCards, List<String> opponentCards) {
+    public CalculateEquityInputData(List<String> holeCards,
+                                    List<String> boardCards, List<String> opponentCards) {
         this.holeCards = copyOf(holeCards);
         this.boardCards = copyOf(boardCards);
         this.opponentCards = copyOf(opponentCards);
@@ -49,12 +51,7 @@ public final class CalculateEquityInputData {
         List<String> copy = new ArrayList<>();
         if (texts != null) {
             for (String text : texts) {
-                if (text == null) {
-                    copy.add("");
-                }
-                else {
-                    copy.add(text);
-                }
+                copy.add(Objects.requireNonNullElse(text, ""));
             }
         }
         return Collections.unmodifiableList(copy);

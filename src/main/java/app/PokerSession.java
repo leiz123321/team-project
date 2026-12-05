@@ -25,7 +25,9 @@ import use_case.opponent_action.OpponentActionInteractor;
 import use_case.player_action.PlayerActionInteractor;
 import use_case.start_hand.StartHandInteractor;
 
-/** Controllers and observable models shared by the screens of one running game. */
+/**
+ * Controllers and observable models shared by the screens of one running game.
+ */
 public final class PokerSession {
     public final TableViewModel tableModel = new TableViewModel();
     public final ConfigureBotViewModel settingsModel = new ConfigureBotViewModel();
@@ -34,7 +36,8 @@ public final class PokerSession {
     public final OpponentActionController opponentAction;
     public final ConfigureBotController configureBot;
 
-    public PokerSession(Path historyFile, Path profileFile, OpponentActionDecisionDataAccessInterface decisions) {
+    public PokerSession(Path historyFile, Path profileFile,
+                        OpponentActionDecisionDataAccessInterface decisions) {
         InMemoryGameSessionDataAccessObject game = new InMemoryGameSessionDataAccessObject();
         FileHandHistoryDataAccessObject history = new FileHandHistoryDataAccessObject(historyFile);
         FileBotProfileDataAccessObject profiles = new FileBotProfileDataAccessObject(profileFile);
@@ -46,7 +49,8 @@ public final class PokerSession {
                 new StartHandPresenter(tableModel), random));
         playerAction = new PlayerActionController(new PlayerActionInteractor(game, history,
                 new PlayerActionPresenter(tableModel), handIds, clock));
-        opponentAction = new OpponentActionController(new OpponentActionInteractor(game, history, profiles, decisions,
+        opponentAction = new OpponentActionController(new OpponentActionInteractor(game, history,
+                profiles, decisions,
                 new OpponentActionPresenter(tableModel), random, handIds, clock));
         configureBot = new ConfigureBotController(new ConfigureBotInteractor(profiles,
                 new ConfigureBotPresenter(settingsModel)));

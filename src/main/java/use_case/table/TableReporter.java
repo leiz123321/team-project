@@ -58,18 +58,18 @@ public final class TableReporter {
     /**
      * Describes the table as it is now.
      *
-     * @param match the match being played
+     * @param match                 the match being played
      * @param eventsAlreadyReported how many events of the current hand earlier
-     *        reports have already carried; the events after them are the ones
-     *        this report carries. Pass 0 for a hand that has just started
-     * @param decidedBy who chose the opponent's action that this report is
-     *        about: {@link TableOutputData#DECIDED_BY_LLM},
-     *        {@link TableOutputData#DECIDED_BY_BUILT_IN}, or
-     *        {@link TableOutputData#NONE} if the opponent did not act
+     *                              reports have already carried; the events after them are the ones
+     *                              this report carries. Pass 0 for a hand that has just started
+     * @param decidedBy             who chose the opponent's action that this report is
+     *                              about: {@link TableOutputData#DECIDED_BY_LLM},
+     *                              {@link TableOutputData#DECIDED_BY_BUILT_IN}, or
+     *                              {@link TableOutputData#NONE} if the opponent did not act
      * @return the table in plain types
      * @throws IllegalArgumentException if match or decidedBy is null, or
-     *         eventsAlreadyReported is negative or larger than the number of
-     *         events of the current hand
+     *                                  eventsAlreadyReported is negative or larger than
+     *                                  the number of events of the current hand
      */
     public TableOutputData report(Match match, int eventsAlreadyReported, String decidedBy) {
         if (match == null || decidedBy == null) {
@@ -81,7 +81,8 @@ public final class TableReporter {
             events = game.getEvents();
         }
         if (eventsAlreadyReported < 0 || eventsAlreadyReported > events.size()) {
-            throw new IllegalArgumentException("eventsAlreadyReported must be between 0 and " + events.size());
+            throw new IllegalArgumentException("eventsAlreadyReported must be between 0 and "
+                    + events.size());
         }
 
         Player human = match.getHuman();
@@ -98,11 +99,11 @@ public final class TableReporter {
                 .setDecidedBy(decidedBy);
         if (game != null) {
             describeHand(builder, match, game);
-            builder.setEvents(describeEvents(match, events.subList(eventsAlreadyReported, events.size())));
+            builder.setEvents(describeEvents(match,
+                    events.subList(eventsAlreadyReported, events.size())));
             if (game.isHandOver()) {
                 describeResult(builder, match, game, events);
-            }
-            else {
+            } else {
                 describeTurn(builder, match, game);
             }
         }
@@ -150,8 +151,7 @@ public final class TableReporter {
                     .setCallAmount(Math.min(game.getAmountToCall(), match.getHuman().getChips()))
                     .setMinWager(game.getMinWager())
                     .setMaxWager(game.getMaxWager());
-        }
-        else {
+        } else {
             builder.setToAct(TableOutputData.OPPONENT);
         }
     }
@@ -168,8 +168,7 @@ public final class TableReporter {
         String winner = TableOutputData.SPLIT;
         if (game.getWinner() == human) {
             winner = TableOutputData.HUMAN;
-        }
-        else if (game.getWinner() == computer) {
+        } else if (game.getWinner() == computer) {
             winner = TableOutputData.OPPONENT;
         }
         builder.setWinner(winner)
@@ -196,8 +195,7 @@ public final class TableReporter {
                     cards.add(card);
                 }
             }
-        }
-        else {
+        } else {
             cards = game.getBestFive(game.getWinner());
         }
         return cards;
@@ -216,8 +214,7 @@ public final class TableReporter {
         String actor = TableOutputData.NONE;
         if (match.getHuman().getName().equals(event.getPlayerName())) {
             actor = TableOutputData.HUMAN;
-        }
-        else if (match.getComputer().getName().equals(event.getPlayerName())) {
+        } else if (match.getComputer().getName().equals(event.getPlayerName())) {
             actor = TableOutputData.OPPONENT;
         }
         return actor;
@@ -234,8 +231,7 @@ public final class TableReporter {
             if (player.getName().equals(event.getPlayerName())) {
                 if (isPayment(event.getType())) {
                     change -= event.getAmount();
-                }
-                else {
+                } else {
                     change += event.getAmount();
                 }
             }

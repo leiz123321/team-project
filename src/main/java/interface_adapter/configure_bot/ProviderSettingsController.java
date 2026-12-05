@@ -2,7 +2,9 @@ package interface_adapter.configure_bot;
 
 import use_case.configure_bot.ProviderSettingsInputBoundary;
 
-/** Forwards the player's provider and credential choices to the settings use case. */
+/**
+ * Forwards the player's provider and credential choices to the settings use case.
+ */
 public final class ProviderSettingsController {
     private final ProviderSettingsInputBoundary settings;
 

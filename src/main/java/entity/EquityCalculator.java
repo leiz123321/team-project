@@ -40,11 +40,11 @@ public class EquityCalculator {
     /**
      * Works out the chances of winning, tying, and losing against one opponent.
      *
-     * @param holeCards the player's two hole cards
+     * @param holeCards  the player's two hole cards
      * @param boardCards the revealed community cards: none, three, four, or five
      * @return the chances
      * @throws IllegalArgumentException if the number of cards is wrong, a card
-     *         is null, or a card appears twice
+     *                                  is null, or a card appears twice
      */
     public EquityResult calculate(List<Card> holeCards, List<Card> boardCards) {
         validate(holeCards, boardCards);
@@ -61,14 +61,16 @@ public class EquityCalculator {
      * are 1,712,304 ways then, 990 on the flop, 44 on the turn, and 1 on the
      * river.
      *
-     * @param holeCards the player's two hole cards
+     * @param holeCards     the player's two hole cards
      * @param opponentCards the opponent's two hole cards
-     * @param boardCards the revealed community cards: none, three, four, or five
+     * @param boardCards    the revealed community cards: none, three, four, or five
      * @return the player's chances
      * @throws IllegalArgumentException if the number of cards is wrong, a card
-     *         is null, or a card appears twice
+     *                                  is null, or a card appears twice
      */
-    public EquityResult calculateAgainst(List<Card> holeCards, List<Card> opponentCards, List<Card> boardCards) {
+    public EquityResult calculateAgainst(List<Card> holeCards,
+                                         List<Card> opponentCards,
+                                         List<Card> boardCards) {
         validate(holeCards, boardCards);
         if (opponentCards == null || opponentCards.size() != HOLE_SIZE) {
             throw new IllegalArgumentException("need exactly two opponent cards");
@@ -114,7 +116,8 @@ public class EquityCalculator {
      * combination of the unknown cards from the given index on, and records
      * the outcome of each complete board.
      */
-    private void dealRestOfBoard(int[] mine, int[] theirs, int[] unknown, int place, int from, long[] tally) {
+    private void dealRestOfBoard(int[] mine, int[] theirs, int[] unknown,
+                                 int place, int from, long[] tally) {
         if (place == SEVEN) {
             record(this.evaluator.score(mine, SEVEN), this.evaluator.score(theirs, SEVEN), tally);
             return;
@@ -133,19 +136,20 @@ public class EquityCalculator {
      * chances before the flop was produced, and a way to cross-check the exact
      * results.
      *
-     * @param holeCards the player's two hole cards
+     * @param holeCards  the player's two hole cards
      * @param boardCards the revealed community cards: none, three, four, or five
-     * @param random the source of randomness
+     * @param random     the source of randomness
      * @param iterations how many random deals to try
      * @return the estimated chances
      * @throws IllegalArgumentException if the cards are not valid, random is
-     *         null, or iterations is not positive
+     *                                  null, or iterations is not positive
      */
     public EquityResult simulate(List<Card> holeCards, List<Card> boardCards, Random random,
                                  int iterations) {
         validate(holeCards, boardCards);
         if (random == null || iterations <= 0) {
-            throw new IllegalArgumentException("random must not be null and iterations must be positive");
+            throw new IllegalArgumentException("random must not be null and " +
+                    "iterations must be positive");
         }
         int[] mine = new int[SEVEN];
         int[] theirs = new int[SEVEN];
@@ -187,15 +191,13 @@ public class EquityCalculator {
         int missing = BOARD_SIZE - boardCards.size();
         if (missing == 0) {
             countOpponentHands(mine, theirs, unknown, -1, -1, tally);
-        }
-        else if (missing == 1) {
+        } else if (missing == 1) {
             for (int i = 0; i < unknown.length; i++) {
                 mine[SEVEN - 1] = unknown[i];
                 theirs[SEVEN - 1] = unknown[i];
                 countOpponentHands(mine, theirs, unknown, i, -1, tally);
             }
-        }
-        else {
+        } else {
             for (int i = 0; i < unknown.length; i++) {
                 for (int j = i + 1; j < unknown.length; j++) {
                     mine[SEVEN - 2] = unknown[i];
@@ -263,11 +265,9 @@ public class EquityCalculator {
     private void record(int myScore, int theirScore, long[] tally) {
         if (myScore > theirScore) {
             tally[WIN]++;
-        }
-        else if (myScore == theirScore) {
+        } else if (myScore == theirScore) {
             tally[TIE]++;
-        }
-        else {
+        } else {
             tally[LOSE]++;
         }
     }

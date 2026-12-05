@@ -11,7 +11,9 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-/** The starting screen. Each registered page contributes one menu button. */
+/**
+ * The starting screen. Each registered page contributes one menu button.
+ */
 public class MainMenuView extends JPanel {
     private final JPanel buttons = new JPanel(new GridLayout(0, 1, 0, 8));
 

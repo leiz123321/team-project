@@ -31,16 +31,17 @@ public class RandomCards {
      *
      * @param count how many cards to pick
      * @param taken the cards already in use, as text; texts that are not
-     *        cards, such as empty slots, are ignored
+     *              cards, such as empty slots, are ignored
      * @return a new list of the picked cards, as text
      * @throws IllegalArgumentException if count is negative or there are not
-     *         enough cards left to pick from
+     *                                  enough cards left to pick from
      */
     public List<String> pick(int count, Collection<String> taken) {
         List<String> left = new ArrayList<>(CalculateEquityViewModel.CARD_CHOICES);
         left.removeAll(taken);
         if (count < 0 || count > left.size()) {
-            throw new IllegalArgumentException("cannot pick " + count + " of " + left.size() + " cards");
+            throw new IllegalArgumentException("cannot pick " + count + " of " +
+                    left.size() + " cards");
         }
         List<String> picked = new ArrayList<>();
         for (int i = 0; i < count; i++) {

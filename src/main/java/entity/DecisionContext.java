@@ -20,16 +20,17 @@ public final class DecisionContext {
     /**
      * Creates a context.
      *
-     * @param holeCards the deciding player's own hole cards
-     * @param boardCards the revealed community cards
-     * @param pot the chips in the pot the deciding player can win after any unmatched excess is returned
-     * @param amountToCall the chips a call costs, capped at the deciding player's stack
+     * @param holeCards        the deciding player's own hole cards
+     * @param boardCards       the revealed community cards
+     * @param pot              the chips in the pot the deciding player can win after any
+     *                         unmatched excess is returned
+     * @param amountToCall     the chips a call costs, capped at the deciding player's stack
      * @param legalActionTypes the kinds of action the player may take
-     * @param minWager the smallest total the player may bet or raise to
-     * @param maxWager the largest total the player may bet or raise to
-     * @param winChance the player's chance of winning, between 0 and 1
+     * @param minWager         the smallest total the player may bet or raise to
+     * @param maxWager         the largest total the player may bet or raise to
+     * @param winChance        the player's chance of winning, between 0 and 1
      * @throws IllegalArgumentException if a list is null or winChance is not
-     *         between 0 and 1
+     *                                  between 0 and 1
      */
     public DecisionContext(List<Card> holeCards, List<Card> boardCards, int pot, int amountToCall,
                            List<ActionType> legalActionTypes, int minWager, int maxWager,
@@ -66,7 +67,10 @@ public final class DecisionContext {
         return this.amountToCall;
     }
 
-    /** The share of the pot after a call needed to recover its cost. Empty when no priced call exists. */
+    /**
+     * The share of the pot after a call needed to recover its cost.
+     * Empty when no priced call exists.
+     */
     public OptionalDouble breakEvenCallEquity() {
         long potAfterCall = (long) this.pot + this.amountToCall;
         if (this.amountToCall <= 0 || potAfterCall <= 0) {
@@ -122,7 +126,9 @@ public final class DecisionContext {
         return this.maxWager;
     }
 
-    /** Bounds a proposed bet or raise total by this turn's minimum and the player's available chips. */
+    /**
+     * Bounds a proposed bet or raise total by this turn's minimum and the player's available chips.
+     */
     public int clampWager(long requestedTotal) {
         return (int) Math.min(Math.max(requestedTotal, this.minWager), this.maxWager);
     }

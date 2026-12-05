@@ -16,10 +16,13 @@ import entity.strategy.BotStrategyFactory;
 import use_case.configure_bot.ConfigureBotDataAccessInterface;
 import use_case.opponent_action.OpponentActionProfileDataAccessInterface;
 
-/** Shares the saved settings between the settings screen and the poker table. */
+/**
+ * Shares the saved settings between the settings screen and the poker table.
+ */
 public class FileBotProfileDataAccessObject implements ConfigureBotDataAccessInterface,
         OpponentActionProfileDataAccessInterface {
-    private static final BotProfile DEFAULT_PROFILE = new BotProfile(BotStrategyFactory.STYLE_BALANCED, 0.5);
+    private static final BotProfile DEFAULT_PROFILE =
+            new BotProfile(BotStrategyFactory.STYLE_BALANCED, 0.5);
     private final Path file;
     private BotProfile profile = DEFAULT_PROFILE;
 
@@ -44,17 +47,15 @@ public class FileBotProfileDataAccessObject implements ConfigureBotDataAccessInt
             try {
                 Files.writeString(temp, data.toString());
                 try {
-                    Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-                }
-                catch (AtomicMoveNotSupportedException exception) {
+                    Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE,
+                            StandardCopyOption.REPLACE_EXISTING);
+                } catch (AtomicMoveNotSupportedException exception) {
                     Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
                 }
-            }
-            finally {
+            } finally {
                 Files.deleteIfExists(temp);
             }
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             throw new UncheckedIOException("Could not save the opponent settings", exception);
         }
         profile = botProfile;
@@ -64,15 +65,13 @@ public class FileBotProfileDataAccessObject implements ConfigureBotDataAccessInt
     public synchronized BotProfile load() {
         try {
             JSONObject data = new JSONObject(Files.readString(file));
-            profile = new BotProfile(data.getString("styleName"), data.getDouble("aggression"));
-        }
-        catch (NoSuchFileException exception) {
+            profile = new BotProfile(data.getString("styleName"),
+                    data.getDouble("aggression"));
+        } catch (NoSuchFileException exception) {
             profile = DEFAULT_PROFILE;
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             throw new UncheckedIOException("Could not read the opponent settings", exception);
-        }
-        catch (JSONException | IllegalArgumentException exception) {
+        } catch (JSONException | IllegalArgumentException exception) {
             throw new IllegalStateException("Invalid opponent settings", exception);
         }
         return profile;

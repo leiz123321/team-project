@@ -46,7 +46,8 @@ public class AggressiveStrategy implements BotStrategy {
      * @throws IllegalArgumentException if aggression is not between 0 and 1
      */
     public AggressiveStrategy(double aggression) {
-        this.playbook = new Playbook(TIGHTNESS, RAISES, VALUES, BLUFFS, SIZE, new Aggression(aggression));
+        this.playbook = new Playbook(TIGHTNESS, RAISES,
+                VALUES, BLUFFS, SIZE, new Aggression(aggression));
     }
 
     @Override

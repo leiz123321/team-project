@@ -42,7 +42,8 @@ final class TableNarrator {
         for (int i = 0; i < events.size(); i++) {
             TableEventData event = events.get(i);
             views.add(new TableEventView(event.getType(), event.getActor(), event.getAmount(),
-                    event.getTotal(), CardIds.toIds(event.getCards()), textOf(table, event, allIn[i])));
+                    event.getTotal(), CardIds.toIds(event.getCards()),
+                    textOf(table, event, allIn[i])));
         }
         return views;
     }
@@ -52,7 +53,7 @@ final class TableNarrator {
      * the result if the hand is over, the blinds if the hand has just been
      * dealt, and otherwise the action that was taken.
      *
-     * @param table the table as a use case reported it
+     * @param table      the table as a use case reported it
      * @param eventViews the events of that table as {@link #describeEvents} gave them
      * @return the sentence, or an empty text if nothing happened
      */
@@ -60,14 +61,11 @@ final class TableNarrator {
         String summary;
         if (eventViews.isEmpty()) {
             summary = summariseStandstill(table);
-        }
-        else if (table.isHandOver()) {
+        } else if (table.isHandOver()) {
             summary = summariseResult(table);
-        }
-        else if (TableEventView.BLIND.equals(eventViews.get(0).getType())) {
+        } else if (TableEventView.BLIND.equals(eventViews.get(0).getType())) {
             summary = summariseDeal(table);
-        }
-        else {
+        } else {
             summary = eventViews.get(0).getText() + FULL_STOP;
         }
         return summary;
@@ -91,8 +89,7 @@ final class TableNarrator {
                 if (isPayment(event.getType())) {
                     allIn[i] = chips[seat] == 0;
                     chips[seat] += event.getAmount();
-                }
-                else {
+                } else {
                     chips[seat] -= event.getAmount();
                 }
             }
@@ -104,8 +101,7 @@ final class TableNarrator {
         int seat = NO_SEAT;
         if (TableOutputData.HUMAN.equals(actor)) {
             seat = HUMAN_SEAT;
-        }
-        else if (TableOutputData.OPPONENT.equals(actor)) {
+        } else if (TableOutputData.OPPONENT.equals(actor)) {
             seat = OPPONENT_SEAT;
         }
         return seat;
@@ -131,7 +127,8 @@ final class TableNarrator {
         String text;
         switch (event.getType()) {
             case TableEventView.BLIND:
-                text = who + verb(human, " post") + " the " + blindOf(human == table.isHumanSmallBlind())
+                text = who + verb(human, " post") + " the " +
+                        blindOf(human == table.isHumanSmallBlind())
                         + " blind of " + event.getAmount();
                 break;
             case TableEventView.FOLD:
@@ -176,8 +173,7 @@ final class TableNarrator {
         }
         if (allIn && human) {
             text += " and are all in";
-        }
-        else if (allIn) {
+        } else if (allIn) {
             text += " and is all in";
         }
         return text;
@@ -215,22 +211,18 @@ final class TableNarrator {
         if (TableOutputData.HUMAN.equals(folder)) {
             summary = "You fold and " + opponent + " wins "
                     + amountOf(events, TableEventView.WIN, TableOutputData.OPPONENT);
-        }
-        else if (TableOutputData.OPPONENT.equals(folder)) {
+        } else if (TableOutputData.OPPONENT.equals(folder)) {
             summary = opponent + " folds and you win "
                     + amountOf(events, TableEventView.WIN, TableOutputData.HUMAN);
-        }
-        else if (TableOutputData.SPLIT.equals(table.getWinner())) {
+        } else if (TableOutputData.SPLIT.equals(table.getWinner())) {
             summary = "Split pot" + DASH + "you take "
                     + amountOf(events, TableEventView.SPLIT, TableOutputData.HUMAN);
-        }
-        else if (TableOutputData.HUMAN.equals(table.getWinner())) {
+        } else if (TableOutputData.HUMAN.equals(table.getWinner())) {
             summary = "You win " + amountOf(events, TableEventView.WIN, TableOutputData.HUMAN)
                     + DASH + table.getHumanHandName();
-        }
-        else {
-            summary = opponent + " wins " + amountOf(events, TableEventView.WIN, TableOutputData.OPPONENT)
-                    + DASH + table.getOpponentHandName();
+        } else {
+            summary = opponent + " wins " + amountOf(events, TableEventView.WIN,
+                    TableOutputData.OPPONENT) + DASH + table.getOpponentHandName();
         }
         return summary + FULL_STOP;
     }
@@ -241,7 +233,8 @@ final class TableNarrator {
     private static String summariseDeal(TableOutputData table) {
         return "Hand " + table.getHandNumber() + DASH + LOWER_YOU + " post the "
                 + blindOf(table.isHumanSmallBlind()) + " blind of "
-                + amountOf(table.getEvents(), TableEventView.BLIND, TableOutputData.HUMAN) + FULL_STOP;
+                + amountOf(table.getEvents(), TableEventView.BLIND,
+                TableOutputData.HUMAN) + FULL_STOP;
     }
 
     /**
@@ -252,8 +245,7 @@ final class TableNarrator {
         String summary = TableOutputData.NONE;
         if (table.isMatchOver() && table.getHumanChips() > table.getOpponentChips()) {
             summary = "The match is over" + DASH + LOWER_YOU + " won" + FULL_STOP;
-        }
-        else if (table.isMatchOver()) {
+        } else if (table.isMatchOver()) {
             summary = "The match is over" + DASH + table.getOpponentName() + " won" + FULL_STOP;
         }
         return summary;

@@ -5,6 +5,8 @@ import org.json.JSONObject;
 
 import use_case.opponent_action.OpponentUnavailableException;
 
+import java.util.Objects;
+
 /**
  * What came back from one HTTP request: the status code and the body.
  */
@@ -28,12 +30,7 @@ public final class LlmHttpReply {
      */
     LlmHttpReply(int statusCode, String body) {
         this.statusCode = statusCode;
-        if (body == null) {
-            this.body = "";
-        }
-        else {
-            this.body = body;
-        }
+        this.body = Objects.requireNonNullElse(body, "");
     }
 
     public int getStatusCode() {
@@ -55,9 +52,9 @@ public final class LlmHttpReply {
         }
         try {
             return new JSONObject(this.body);
-        }
-        catch (JSONException exception) {
-            throw new OpponentUnavailableException("The LLM service sent a reply that cannot be read.");
+        } catch (JSONException exception) {
+            throw new OpponentUnavailableException("The LLM service sent a reply that cannot be " +
+                    "read.");
         }
     }
 
@@ -73,17 +70,13 @@ public final class LlmHttpReply {
         String meaning;
         if (status == UNAUTHORIZED || status == FORBIDDEN) {
             meaning = "the API key was not accepted";
-        }
-        else if (status == NOT_FOUND) {
+        } else if (status == NOT_FOUND) {
             meaning = "the model or the address was not found";
-        }
-        else if (status == TOO_MANY_REQUESTS) {
+        } else if (status == TOO_MANY_REQUESTS) {
             meaning = "too many requests";
-        }
-        else if (status >= FIRST_SERVER_ERROR) {
+        } else if (status >= FIRST_SERVER_ERROR) {
             meaning = "the service has a problem";
-        }
-        else {
+        } else {
             meaning = "the request was not accepted";
         }
         return "The LLM service answered with HTTP " + status + ": " + meaning + ".";

@@ -12,7 +12,8 @@ public interface LlmApi {
 
     Map<String, String> headers(String apiKey);
 
-    String requestBody(String model, String systemPrompt, String userMessage, List<ActionType> legalActionTypes);
+    String requestBody(String model, String systemPrompt,
+                       String userMessage, List<ActionType> legalActionTypes);
 
     String answerText(LlmHttpReply reply) throws OpponentUnavailableException;
 }
