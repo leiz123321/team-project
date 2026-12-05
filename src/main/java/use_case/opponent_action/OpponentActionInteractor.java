@@ -103,12 +103,12 @@ public class OpponentActionInteractor implements OpponentActionInputBoundary {
                                     EquityCalculator calculator) {
         if (gameDataAccess == null || historyDataAccess == null || profileDataAccess == null
                 || decisionDataAccess == null || outputBoundary == null) {
-            throw new IllegalArgumentException
-                    ("the data access objects and the output boundary must not be null");
+            throw new IllegalArgumentException("the data access objects and the output boundary " +
+                    "must not be null");
         }
         if (random == null || idSupplier == null || clock == null) {
-            throw new IllegalArgumentException
-                    ("random, the id supplier, and the clock must not be null");
+            throw new IllegalArgumentException("random, the id supplier, and the clock must " +
+                    "not be null");
         }
         this.gameDataAccess = gameDataAccess;
         this.historyDataAccess = historyDataAccess;
@@ -218,8 +218,8 @@ public class OpponentActionInteractor implements OpponentActionInputBoundary {
         if (game.isHandOver()) {
             saved = save(game);
         }
-        this.outputBoundary.prepareSuccessView
-                (this.reporter.report(match, eventsBefore, decidedBy));
+        this.outputBoundary.prepareSuccessView(this.reporter.report(match,
+                eventsBefore, decidedBy));
         if (!saved) {
             this.outputBoundary.prepareFailView(NOT_SAVED);
         }

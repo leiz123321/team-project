@@ -35,8 +35,8 @@ public class AppBuilder {
         return createApplication(DATA_DIRECTORY, new LlmOpponentProviders(DATA_DIRECTORY));
     }
 
-    public static ViewManager createApplication
-            (Path dataDirectory, OpponentActionDecisionDataAccessInterface decisions) {
+    public static ViewManager createApplication(
+            Path dataDirectory, OpponentActionDecisionDataAccessInterface decisions) {
         PokerSession session = new PokerSession(dataDirectory.resolve(HISTORY_FILE),
                 dataDirectory.resolve(PROFILE_FILE), decisions);
         ViewManager screens = new ViewManager();
@@ -47,8 +47,8 @@ public class AppBuilder {
         return screens;
     }
 
-    private static BotSettingsView createSettingsView
-            (PokerSession session, OpponentActionDecisionDataAccessInterface decisions) {
+    private static BotSettingsView createSettingsView(
+            PokerSession session, OpponentActionDecisionDataAccessInterface decisions) {
         List<String> styles = BotStrategyFactory.styleNames();
         ProviderSettingsDataAccessInterface settings;
         if (decisions instanceof ProviderSettingsDataAccessInterface) {
@@ -73,9 +73,13 @@ public class AppBuilder {
 
     /**
      * Creates a standalone table using the supplied history file and opponent.
+     *
+     * @param historyFile the file
+     * @param decisions the decisions
+     * @return a standalone table
      */
-    public static GameTableView createTable
-    (Path historyFile, OpponentActionDecisionDataAccessInterface decisions) {
+    public static GameTableView createTable(Path historyFile,
+                                            OpponentActionDecisionDataAccessInterface decisions) {
         return createTable(new PokerSession(historyFile,
                 historyFile.resolveSibling(PROFILE_FILE), decisions));
     }

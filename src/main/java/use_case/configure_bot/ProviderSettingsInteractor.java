@@ -80,17 +80,19 @@ public final class ProviderSettingsInteractor implements ProviderSettingsInputBo
     @Override
     public void clearSessionKey(String name) {
         changeCredential(name, () -> dataAccess.clearSessionApiKey(name),
-                ProviderSettingsOutcome.SESSION_KEY_CLEARED, ProviderSettingsOutcome.SESSION_KEY_CLEAR_FAILED);
+                ProviderSettingsOutcome.SESSION_KEY_CLEARED,
+                ProviderSettingsOutcome.SESSION_KEY_CLEAR_FAILED);
     }
 
     @Override
     public void forgetSavedKey(String name) {
         changeCredential(name, () -> dataAccess.forgetApiKey(name),
-                ProviderSettingsOutcome.SAVED_KEY_REMOVED, ProviderSettingsOutcome.SAVED_KEY_REMOVE_FAILED);
+                ProviderSettingsOutcome.SAVED_KEY_REMOVED,
+                ProviderSettingsOutcome.SAVED_KEY_REMOVE_FAILED);
     }
 
-    private void changeCredential(String name, Runnable operation,
-                                  ProviderSettingsOutcome success, ProviderSettingsOutcome failure) {
+    private void changeCredential(String name, Runnable operation, ProviderSettingsOutcome success,
+                                  ProviderSettingsOutcome failure) {
         synchronized (credentialUpdates) {
             try {
                 operation.run();

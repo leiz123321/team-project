@@ -14,7 +14,10 @@ import com.github.javakeyring.Keyring;
 import com.github.javakeyring.KeyringStorageType;
 import com.github.javakeyring.PasswordAccessException;
 
-/** Stores the key in the current OS user's credential manager. Only an empty opt-in marker goes on disk. */
+/**
+ * Stores the key in the current OS user's credential manager.
+ * Only an empty opt-in marker goes on disk.
+ */
 final class SystemApiKeyStore implements SavedApiKeyStore {
     private static final String SERVICE = "io.github.leiz123321.team-project.poker";
     private static final Object LOCK = new Object();
@@ -44,8 +47,7 @@ final class SystemApiKeyStore implements SavedApiKeyStore {
         return access(false, new char[0], (ring, remembered) -> {
             try {
                 return ring.getPassword(SERVICE, account).toCharArray();
-            }
-            catch (PasswordAccessException failure) {
+            } catch (PasswordAccessException failure) {
                 if (!missingItem(failure)) {
                     throw failure;
                 }
@@ -62,13 +64,13 @@ final class SystemApiKeyStore implements SavedApiKeyStore {
         }
         access(true, null, (ring, remembered) -> {
             if (!remembered) {
-                // Establish opt-in first so a process exit cannot leave a saved key without its marker.
+                // Establish opt-in first so a process exit cannot leave a saved key
+                // without its marker.
                 Files.createFile(marker);
             }
             try {
                 ring.setPassword(SERVICE, account, new String(key));
-            }
-            catch (Exception | LinkageError failure) {
+            } catch (Exception | LinkageError failure) {
                 if (!remembered) {
                     Files.deleteIfExists(marker);
                 }
@@ -83,8 +85,7 @@ final class SystemApiKeyStore implements SavedApiKeyStore {
         access(false, null, (ring, remembered) -> {
             try {
                 ring.deletePassword(SERVICE, account);
-            }
-            catch (PasswordAccessException failure) {
+            } catch (PasswordAccessException failure) {
                 if (!missingItem(failure)) {
                     throw failure;
                 }
@@ -98,8 +99,9 @@ final class SystemApiKeyStore implements SavedApiKeyStore {
     // read during deletion has a similar prefix and must not clear the opt-in marker.
     private boolean missingItem(PasswordAccessException failure) {
         String missing = "No stored credentials match " + SERVICE + " account: " + account;
-        return missing.equals(failure.getMessage()) || ("No password to delete. " + missing).equals(failure.getMessage())
-                || "Error code 1168".equals(failure.getMessage());
+        return missing.equals(failure.getMessage()) ||
+                ("No password to delete. " + missing).equals(failure.getMessage()) ||
+                "Error code 1168".equals(failure.getMessage());
     }
 
     private boolean remembersKey() throws IOException {
@@ -108,8 +110,7 @@ final class SystemApiKeyStore implements SavedApiKeyStore {
                 throw new IOException("Invalid credential marker.");
             }
             return true;
-        }
-        catch (NoSuchFileException absent) {
+        } catch (NoSuchFileException absent) {
             return false;
         }
     }
@@ -123,7 +124,8 @@ final class SystemApiKeyStore implements SavedApiKeyStore {
                 // Serialize the native change and the marker update across game instances.
                 Files.createDirectories(marker.getParent());
                 Path lockFile = marker.resolveSibling(marker.getFileName() + ".lock");
-                try (FileChannel file = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+                try (FileChannel file = FileChannel.open(lockFile, StandardOpenOption.CREATE,
+                        StandardOpenOption.WRITE);
                      FileLock lock = file.lock()) {
                     boolean remembered = remembersKey();
                     if (!saving && !remembered) {
@@ -133,10 +135,10 @@ final class SystemApiKeyStore implements SavedApiKeyStore {
                         return action.run(ring, remembered);
                     }
                 }
-            }
-            catch (Exception | LinkageError failure) {
+            } catch (Exception | LinkageError failure) {
                 // Native error messages and causes can quote values supplied to the store.
-                throw new IllegalStateException("The system credential store could not complete the operation.");
+                throw new IllegalStateException("The system credential store could not " +
+                        "complete the operation.");
             }
         }
     }

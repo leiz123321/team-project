@@ -110,8 +110,8 @@ final class OpponentKeyPanel extends JPanel {
         try {
             if (!displayedNames.equals(state.providerNames())) {
                 displayedNames = state.providerNames();
-                provider.setModel(new DefaultComboBoxModel<>
-                        (displayedNames.toArray(new String[0])));
+                provider.setModel(new DefaultComboBoxModel<>(
+                        displayedNames.toArray(new String[0])));
             }
             providerRow.setVisible(displayedNames.size() > 1);
             if (!selected.equals(state.selectedProvider())) {

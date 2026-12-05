@@ -5,7 +5,8 @@ import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 /**
- * Publishes immutable display state to the settings screen, including results from background operations.
+ * Publishes immutable display state to the settings screen, including
+ * results from background operations.
  */
 public final class ProviderSettingsViewModel {
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);

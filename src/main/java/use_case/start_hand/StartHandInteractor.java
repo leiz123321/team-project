@@ -138,8 +138,8 @@ public class StartHandInteractor implements StartHandInputBoundary {
                     winnerOf(match).getName()));
         } else {
             match.startNextHand(this.random, this.opponentProfile.get());
-            this.outputBoundary.prepareSuccessView(this.reporter.report
-                    (match, 0, TableOutputData.NONE));
+            this.outputBoundary.prepareSuccessView(this.reporter.report(match, 0,
+                    TableOutputData.NONE));
         }
     }
 

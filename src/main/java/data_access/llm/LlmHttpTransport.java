@@ -49,24 +49,24 @@ final class LlmHttpTransport implements LlmTransport {
     }
 
     @Override
-    public LlmHttpReply post(String url, Map<String, String> headers, String body) throws IOException {
+    public LlmHttpReply post(String url, Map<String, String> headers, String body)
+            throws IOException {
         HttpRequest request = buildRequest(url, headers, body);
         CompletableFuture<HttpResponse<String>> pending = client().sendAsync(
                 request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         try {
-            HttpResponse<String> response = pending.get(this.timeout.toMillis(), TimeUnit.MILLISECONDS);
+            HttpResponse<String> response = pending.get(this.timeout.toMillis(),
+                    TimeUnit.MILLISECONDS);
             return new LlmHttpReply(response.statusCode(), response.body());
-        }
-        catch (TimeoutException exception) {
+        } catch (TimeoutException exception) {
             pending.cancel(true);
-            throw new HttpTimeoutException("no complete reply within " + this.timeout.toMillis() + " ms");
-        }
-        catch (InterruptedException exception) {
+            throw new HttpTimeoutException("no complete reply within " +
+                    this.timeout.toMillis() + " ms");
+        } catch (InterruptedException exception) {
             pending.cancel(true);
             Thread.currentThread().interrupt();
             throw new InterruptedIOException("interrupted while waiting for the reply");
-        }
-        catch (ExecutionException exception) {
+        } catch (ExecutionException exception) {
             Throwable cause = exception.getCause();
             if (cause instanceof IOException) {
                 throw (IOException) cause;
@@ -75,7 +75,8 @@ final class LlmHttpTransport implements LlmTransport {
         }
     }
 
-    private HttpRequest buildRequest(String url, Map<String, String> headers, String body) throws IOException {
+    private HttpRequest buildRequest(String url, Map<String, String> headers, String body)
+            throws IOException {
         try {
             HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
                     .timeout(this.timeout)
@@ -84,8 +85,7 @@ final class LlmHttpTransport implements LlmTransport {
                 builder.header(header.getKey(), header.getValue());
             }
             return builder.build();
-        }
-        catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException exception) {
             // The message of e can quote a header value, and so the API key; it is not passed on.
             throw new IOException("the request could not be built");
         }

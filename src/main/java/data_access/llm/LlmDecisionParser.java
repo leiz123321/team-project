@@ -27,7 +27,8 @@ import use_case.opponent_action.OpponentUnavailableException;
  */
 final class LlmDecisionParser {
     private static final String FENCE = "```";
-    private static final JSONParserConfiguration STRICT = new JSONParserConfiguration().withStrictMode();
+    private static final JSONParserConfiguration STRICT = new JSONParserConfiguration()
+            .withStrictMode();
     private static final BigDecimal LARGEST_INT = BigDecimal.valueOf(Integer.MAX_VALUE);
     private static final BigDecimal SMALLEST_INT = BigDecimal.valueOf(Integer.MIN_VALUE);
 
@@ -45,17 +46,20 @@ final class LlmDecisionParser {
      *         object, names no action type or one that does not exist or is
      *         not legal, or gives no whole number to bet or raise to
      */
-    static Action parse(String answer, DecisionContext context) throws OpponentUnavailableException {
+    static Action parse(String answer, DecisionContext context)
+            throws OpponentUnavailableException {
         JSONObject decision = readObject(withoutCodeFence(answer));
         ActionType type = readActionType(decision);
         if (!context.isLegal(type)) {
-            throw new OpponentUnavailableException("The model chose " + type + ", which is not legal now.");
+            throw new OpponentUnavailableException("The model chose " + type +
+                    ", which is not legal now.");
         }
         int amount = 0;
         if (type == ActionType.BET || type == ActionType.RAISE) {
             amount = context.clampWager(readAmount(decision));
             if (amount <= 0) {
-                throw new OpponentUnavailableException("There is no legal amount to bet or raise to.");
+                throw new OpponentUnavailableException("There is no legal amount to " +
+                        "bet or raise to.");
             }
         }
         return Action.of(type, amount);
@@ -86,22 +90,23 @@ final class LlmDecisionParser {
     private static JSONObject readObject(String text) throws OpponentUnavailableException {
         try {
             return new JSONObject(text, STRICT);
-        }
-        catch (JSONException exception) {
-            throw new OpponentUnavailableException("The model's answer is not a single JSON object.");
+        } catch (JSONException exception) {
+            throw new OpponentUnavailableException("The model's answer is not a single JSON " +
+                    "object.");
         }
     }
 
-    private static ActionType readActionType(JSONObject decision) throws OpponentUnavailableException {
+    private static ActionType readActionType(JSONObject decision)
+            throws OpponentUnavailableException {
         Object name = decision.opt("action");
         if (!(name instanceof String)) {
             throw new OpponentUnavailableException("The model's answer names no action.");
         }
         try {
             return ActionType.valueOf((String) name);
-        }
-        catch (IllegalArgumentException exception) {
-            throw new OpponentUnavailableException("The model's answer names an action that does not exist.");
+        } catch (IllegalArgumentException exception) {
+            throw new OpponentUnavailableException("The model's answer names an action that does " +
+                    "not exist.");
         }
     }
 
@@ -117,24 +122,23 @@ final class LlmDecisionParser {
     private static int readAmount(JSONObject decision) throws OpponentUnavailableException {
         Object value = decision.opt("amount");
         if (!(value instanceof Number)) {
-            throw new OpponentUnavailableException("The model's answer gives no amount to bet or raise to.");
+            throw new OpponentUnavailableException("The model's answer gives no amount to bet " +
+                    "or raise to.");
         }
         try {
             BigDecimal number = new BigDecimal(value.toString());
             int amount;
             if (number.compareTo(LARGEST_INT) > 0) {
                 amount = Integer.MAX_VALUE;
-            }
-            else if (number.compareTo(SMALLEST_INT) < 0) {
+            } else if (number.compareTo(SMALLEST_INT) < 0) {
                 amount = Integer.MIN_VALUE;
-            }
-            else {
+            } else {
                 amount = number.intValueExact();
             }
             return amount;
-        }
-        catch (ArithmeticException | NumberFormatException exception) {
-            throw new OpponentUnavailableException("The model's amount to bet or raise to is not a whole number.");
+        } catch (ArithmeticException | NumberFormatException exception) {
+            throw new OpponentUnavailableException("The model's amount to bet or raise to is not " +
+                    "a whole number.");
         }
     }
 }
