@@ -22,6 +22,7 @@ import org.json.JSONObject;
 import entity.HandRecord;
 import use_case.opponent_action.OpponentActionHistoryDataAccessInterface;
 import use_case.player_action.PlayerActionHistoryDataAccessInterface;
+import use_case.view_history.ViewHistoryDataAccessInterface;
 
 /**
  * Keeps the records of finished hands in a file, so that the history is still
@@ -33,7 +34,7 @@ import use_case.player_action.PlayerActionHistoryDataAccessInterface;
  * the game can report the error and retry the queued hands on the next save.
  */
 public class FileHandHistoryDataAccessObject implements PlayerActionHistoryDataAccessInterface,
-        OpponentActionHistoryDataAccessInterface {
+        OpponentActionHistoryDataAccessInterface, ViewHistoryDataAccessInterface {
     private static final Object WRITER_LOCK = new Object();
     private static final String TEMP_SUFFIX = ".tmp";
     private static final int INDENT = 2;
@@ -104,6 +105,15 @@ public class FileHandHistoryDataAccessObject implements PlayerActionHistoryDataA
         }
     }
 
+    /**
+     * Returns every hand in the history, oldest first, including any hand
+     * that is still waiting to be written to the file.
+     *
+     * @return the records; empty if the file does not exist yet
+     * @throws UncheckedIOException if the file cannot be read or is not a
+     *         valid history
+     */
+    @Override
     public synchronized List<HandRecord> loadAll() {
         try {
             List<HandRecord> records = read();

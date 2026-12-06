@@ -2,6 +2,7 @@ package app;
 
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.ZoneId;
 import java.util.Random;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -19,11 +20,15 @@ import interface_adapter.player_action.PlayerActionPresenter;
 import interface_adapter.start_hand.StartHandController;
 import interface_adapter.start_hand.StartHandPresenter;
 import interface_adapter.table.TableViewModel;
+import interface_adapter.view_history.ViewHistoryController;
+import interface_adapter.view_history.ViewHistoryPresenter;
+import interface_adapter.view_history.ViewHistoryViewModel;
 import use_case.configure_bot.ConfigureBotInteractor;
 import use_case.opponent_action.OpponentActionDecisionDataAccessInterface;
 import use_case.opponent_action.OpponentActionInteractor;
 import use_case.player_action.PlayerActionInteractor;
 import use_case.start_hand.StartHandInteractor;
+import use_case.view_history.ViewHistoryInteractor;
 
 /**
  * Controllers and observable models shared by the screens of one running game.
@@ -31,10 +36,12 @@ import use_case.start_hand.StartHandInteractor;
 public final class PokerSession {
     public final TableViewModel tableModel = new TableViewModel();
     public final ConfigureBotViewModel settingsModel = new ConfigureBotViewModel();
+    public final ViewHistoryViewModel historyModel = new ViewHistoryViewModel();
     public final StartHandController startHand;
     public final PlayerActionController playerAction;
     public final OpponentActionController opponentAction;
     public final ConfigureBotController configureBot;
+    public final ViewHistoryController viewHistory;
 
     public PokerSession(Path historyFile, Path profileFile,
                         OpponentActionDecisionDataAccessInterface decisions) {
@@ -54,5 +61,10 @@ public final class PokerSession {
                 new OpponentActionPresenter(tableModel), random, handIds, clock));
         configureBot = new ConfigureBotController(new ConfigureBotInteractor(profiles,
                 new ConfigureBotPresenter(settingsModel)));
+        // The history screen reads the same history object the table saves to, so a hand
+        // that is still waiting to be written to the file is listed too.
+        viewHistory = new ViewHistoryController(new ViewHistoryInteractor(history,
+                new ViewHistoryPresenter(historyModel, ZoneId.systemDefault()),
+                StartHandInteractor.HUMAN_NAME));
     }
 }

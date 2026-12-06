@@ -45,7 +45,7 @@ package in `use_case` and `interface_adapter`.
 | UC1 | Start a new hand | `start_hand` | Play against the computer | TBD |
 | UC2 | Take a betting action | `player_action` | Play against the computer | TBD |
 | UC3 | Configure the computer opponent | `configure_bot` | Modify the computer's behaviour | TBD |
-| UC4 | Review past hands | `view_history` | Review previous games | TBD |
+| UC4 | Review past hands | `view_history` | Review previous games | Agrim Rana |
 | UC5 | Calculate equity for a scenario | `calculate_equity` | See the winning chance | TBD |
 
 With four members and four user stories, the proposed split is one user story
@@ -390,6 +390,41 @@ sequenceDiagram
     VM-->>View: propertyChange
     View-->>User: redraw table
 ```
+
+### 7.4 Sequence diagram for Review past hands (UC4)
+
+The user selects a hand on the history screen. The list itself is loaded the
+same way through `showList()`, which reports `prepareListView`, or
+`prepareEmptyView` when no hand has been played.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant View as HistoryView
+    participant Ctrl as ViewHistoryController
+    participant Int as ViewHistoryInteractor
+    participant DAO as FileHandHistoryDataAccessObject
+    participant Pres as ViewHistoryPresenter
+    participant VM as ViewHistoryViewModel
+
+    User->>View: select a hand in the list
+    View->>Ctrl: showHand(handId)
+    Ctrl->>Int: showHand(inputData)
+    Int->>DAO: loadAll()
+    DAO-->>Int: List<HandRecord>
+    alt the hand is in the history
+        Int->>Pres: prepareHandView(outputData)
+    else not found, or the file cannot be read
+        Int->>Pres: prepareFailView(message)
+    end
+    Pres->>VM: setState, firePropertyChanged
+    VM-->>View: propertyChange
+    View-->>User: show cards, actions, and outcome
+```
+
+The interactor sees `FileHandHistoryDataAccessObject` only as
+`ViewHistoryDataAccessInterface`, and the presenter only as
+`ViewHistoryOutputBoundary`, so both arrows into the use case point inward.
 
 ## 8. Data access and the API
 
