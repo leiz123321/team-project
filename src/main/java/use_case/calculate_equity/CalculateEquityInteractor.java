@@ -37,16 +37,16 @@ public class CalculateEquityInteractor implements CalculateEquityInputBoundary {
     private static final String TEN_LETTER = "T";
 
     private static final String NOT_A_CARD =
-            "\"%s\" is not a card. Write a rank (2-10, J, Q, K, A) and a suit, " +
-                    "for example A♠ or 10h.";
+            "\"%s\" is not a card. Write a rank (2-10, J, Q, K, A) and a suit, "
+                    + "for example A♠ or 10h.";
     private static final String WRONG_HOLE_COUNT = "Enter exactly two hole cards (you entered %d).";
     private static final String WRONG_BOARD_COUNT =
             "Enter 0, 3, 4, or 5 community cards: none before the flop, then 3, 4, and 5 "
                     + "after the flop, turn, and river (you entered %d).";
-    private static final String WRONG_OPPONENT_COUNT = "Enter both of the opponent's cards, " +
-            "or leave them empty to play against any two cards (you entered %d).";
-    private static final String DUPLICATE = "%s was entered more than once. " +
-            "Each card can be used only once.";
+    private static final String WRONG_OPPONENT_COUNT = "Enter both of the opponent's cards, "
+            + "or leave them empty to play against any two cards (you entered %d).";
+    private static final String DUPLICATE = "%s was entered more than once. "
+            + "Each card can be used only once.";
 
     private final CalculateEquityOutputBoundary outputBoundary;
     private final EquityCalculator calculator;

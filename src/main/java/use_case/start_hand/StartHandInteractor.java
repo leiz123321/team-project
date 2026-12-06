@@ -97,10 +97,10 @@ public class StartHandInteractor implements StartHandInputBoundary {
     private StartHandInteractor(StartHandGameDataAccessInterface gameDataAccess,
                                 StartHandOutputBoundary outputBoundary, Random random,
                                 EquityCalculator calculator, Supplier<BotProfile> opponentProfile) {
-        if (gameDataAccess == null || outputBoundary == null ||
-                random == null || opponentProfile == null) {
-            throw new IllegalArgumentException("game data, output boundary, random, " +
-                    "and profile source must not be null");
+        if (gameDataAccess == null || outputBoundary == null
+                || random == null || opponentProfile == null) {
+            throw new IllegalArgumentException("game data, output boundary, random, "
+                    + "and profile source must not be null");
         }
         this.gameDataAccess = gameDataAccess;
         this.outputBoundary = outputBoundary;

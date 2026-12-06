@@ -99,9 +99,9 @@ final class SystemApiKeyStore implements SavedApiKeyStore {
     // read during deletion has a similar prefix and must not clear the opt-in marker.
     private boolean missingItem(PasswordAccessException failure) {
         String missing = "No stored credentials match " + SERVICE + " account: " + account;
-        return missing.equals(failure.getMessage()) ||
-                ("No password to delete. " + missing).equals(failure.getMessage()) ||
-                "Error code 1168".equals(failure.getMessage());
+        return missing.equals(failure.getMessage())
+                || ("No password to delete. " + missing).equals(failure.getMessage())
+                || "Error code 1168".equals(failure.getMessage());
     }
 
     private boolean remembersKey() throws IOException {
@@ -137,8 +137,8 @@ final class SystemApiKeyStore implements SavedApiKeyStore {
                 }
             } catch (Exception | LinkageError failure) {
                 // Native error messages and causes can quote values supplied to the store.
-                throw new IllegalStateException("The system credential store could not " +
-                        "complete the operation.");
+                throw new IllegalStateException("The system credential store could not "
+                        + "complete the operation.");
             }
         }
     }

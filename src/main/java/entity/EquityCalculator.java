@@ -148,8 +148,8 @@ public class EquityCalculator {
                                  int iterations) {
         validate(holeCards, boardCards);
         if (random == null || iterations <= 0) {
-            throw new IllegalArgumentException("random must not be null and " +
-                    "iterations must be positive");
+            throw new IllegalArgumentException("random must not be null and "
+                    + "iterations must be positive");
         }
         int[] mine = new int[SEVEN];
         int[] theirs = new int[SEVEN];

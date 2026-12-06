@@ -85,13 +85,13 @@ public class Game {
             throw new IllegalArgumentException("a game needs two different players");
         }
         if (smallBlind <= 0 || smallBlind > bigBlind) {
-            throw new IllegalArgumentException("blinds must be positive, " +
-                    "small blind at most the big blind");
+            throw new IllegalArgumentException("blinds must be positive, "
+                    + "small blind at most the big blind");
         }
         if (smallBlindPlayer.getChips() < bigBlind || bigBlindPlayer.getChips() < bigBlind) {
             throw new IllegalArgumentException("each player needs at least the big blind");
         }
-        this.players = new Player[]{smallBlindPlayer, bigBlindPlayer};
+        this.players = new Player[] {smallBlindPlayer, bigBlindPlayer};
         this.bigBlind = bigBlind;
         this.opponentProfile = opponentProfile;
 
@@ -233,8 +233,7 @@ public class Game {
      *
      * @param player one of the two players of this hand
      * @return a new list of the five cards: the player's hole cards among
-     * them first, then the community cards in the order they were
-     * revealed
+     *     them first, then the community cards in the order they were revealed
      * @throws IllegalArgumentException if the player is not in this hand
      * @throws IllegalStateException    if fewer than three community cards are
      *                                  revealed

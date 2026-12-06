@@ -39,7 +39,7 @@ public final class Action {
     }
 
     /**
-     * return fold action.
+     * Return an ActionType of type fold.
      *
      * @return the action
      */
@@ -48,7 +48,7 @@ public final class Action {
     }
 
     /**
-     * return check action.
+     * Return an ActionType of type check.
      *
      * @return the action
      */
@@ -57,7 +57,7 @@ public final class Action {
     }
 
     /**
-     * return call action.
+     * Return an ActionType of type call.
      *
      * @return the action
      */
@@ -66,7 +66,7 @@ public final class Action {
     }
 
     /**
-     * return bet action.
+     * Return an ActionType of type bet with the specified amount.
      *
      * @param amount the amount bet
      * @return the action
@@ -76,7 +76,7 @@ public final class Action {
     }
 
     /**
-     * return raise action.
+     * Return an ActionType of type raise with the specified amount.
      *
      * @param amount the amount raised
      * @return the action
@@ -86,7 +86,7 @@ public final class Action {
     }
 
     /**
-     * getter for type.
+     * Returns the ActionType of this action.
      *
      * @return the action
      */

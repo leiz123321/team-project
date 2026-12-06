@@ -66,8 +66,7 @@ public class HandEvaluator {
      * the same five cards.
      *
      * @param cards five, six, or seven different cards
-     * @return a new list of the five cards, in the order they have in the
-     * given list
+     * @return a new list of the five cards, in the order they have in the given list
      * @throws IllegalArgumentException if the number of cards is wrong, a card
      *                                  is null, or a card appears twice
      */

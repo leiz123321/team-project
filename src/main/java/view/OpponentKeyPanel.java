@@ -85,8 +85,8 @@ final class OpponentKeyPanel extends JPanel {
             input.setText("");
             controller.clearSessionKey(selected);
         });
-        forget.setToolTipText("Remove the saved copy. " +
-                "Any key entered for this session stays active.");
+        forget.setToolTipText("Remove the saved copy. "
+                + "Any key entered for this session stays active.");
         forget.addActionListener(event -> {
             input.setText("");
             String account = selected;

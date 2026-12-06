@@ -78,7 +78,6 @@ public class GameTableView extends JPanel {
         top.add(deal, BorderLayout.EAST);
         add(top, BorderLayout.NORTH);
 
-        JPanel center = new JPanel(new BorderLayout(8, 8));
         JPanel cards = new JPanel(new GridBagLayout());
         addTableRow(cards, 0, "Computer:", computerCards, otherSeat);
         addTableRow(cards, 1, "Community cards:", boardCards);
@@ -89,6 +88,7 @@ public class GameTableView extends JPanel {
         potPlace.insets = new Insets(4, 0, 4, 0);
         cards.add(pot, potPlace);
         addTableRow(cards, 3, "You:", yourCards, yourSeat);
+        JPanel center = new JPanel(new BorderLayout(8, 8));
         center.add(cards, BorderLayout.NORTH);
         history.setEditable(false);
         history.setLineWrap(true);
@@ -134,7 +134,8 @@ public class GameTableView extends JPanel {
      * Adds a row to the table: a caption, its cards, and anything after them,
      * such as a seat's chips. Captions line up in one column.
      */
-    private static void addTableRow(JPanel cards, int row, String caption, List<CardGraphic> graphics,
+    private static void addTableRow(JPanel cards, int row, String caption,
+                                    List<CardGraphic> graphics,
                                     java.awt.Component... after) {
         GridBagConstraints place = new GridBagConstraints();
         place.gridy = row;
@@ -194,7 +195,7 @@ public class GameTableView extends JPanel {
 
     private void refresh() {
         boolean dealt = table.getHandNumber() > 0;
-        heading.setText(dealt ? "Hand " + table.getHandNumber() + "  ·  " 
+        heading.setText(dealt ? "Hand " + table.getHandNumber() + "  ·  "
                         + table.getStreet() : "Heads-up poker");
         showCards(computerCards, table.getOpponentCards());
         showCards(yourCards, table.getHumanCards());
@@ -222,8 +223,8 @@ public class GameTableView extends JPanel {
 
     private String turnDescription() {
         if (table.isMatchOver()) {
-            return table.getHumanChips() > table.getOpponentChips() ?
-                    "Match over — you win." : "Match over — computer wins.";
+            return table.getHumanChips() > table.getOpponentChips()
+                    ? "Match over — you win." : "Match over — computer wins.";
         }
         if (table.isHandOver()) {
             return "Hand complete";
@@ -253,11 +254,9 @@ public class GameTableView extends JPanel {
         for (int i = 0; i < graphics.size(); i++) {
             if (i >= ids.size()) {
                 graphics.get(i).showEmpty();
-            }
-            else if (CardIds.BACK.equals(ids.get(i))) {
+            } else if (CardIds.BACK.equals(ids.get(i))) {
                 graphics.get(i).showFaceDown();
-            }
-            else {
+            } else {
                 graphics.get(i).showCard(card(ids.get(i)));
             }
         }
@@ -301,8 +300,8 @@ public class GameTableView extends JPanel {
                     Thread.currentThread().interrupt();
                     feedback.setText("The action was interrupted.");
                 } catch (ExecutionException exception) {
-                    feedback.setText("Could not complete the action: " +
-                            exception.getCause().getMessage());
+                    feedback.setText("Could not complete the action: "
+                            + exception.getCause().getMessage());
                 }
                 busy = false;
                 refresh();

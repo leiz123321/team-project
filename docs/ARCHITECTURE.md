@@ -1,11 +1,5 @@
 # Architecture
 
-> **Status: the design is a proposal, not yet agreed by the whole team.**
-> Implemented so far: the package structure and the whole entity layer (§5, §6).
-> The use case packages are empty, and the classes in `app`,
-> `interface_adapter`, `data_access`, and `view` are empty skeletons.
-> Items marked **(decision needed)** are open.
-
 This document describes how the poker application is organised so that it
 follows Clean Architecture (CA) as taught in CSC207 (course notes ch. 10–11,
 week 7 lecture) and meets the project rubric and timeline.
@@ -40,13 +34,13 @@ week 7 lecture) and meets the project rubric and timeline.
 The four user stories in the README become five use cases. Each has its own
 package in `use_case` and `interface_adapter`.
 
-| # | Use case | Package name | User story | Suggested lead |
+| # | Use case | Package name | User story | Group Member |
 |---|---|---|---|---|
-| UC1 | Start a new hand | `start_hand` | Play against the computer | TBD |
-| UC2 | Take a betting action | `player_action` | Play against the computer | TBD |
-| UC3 | Configure the computer opponent | `configure_bot` | Modify the computer's behaviour | TBD |
+| UC1 | Start a new hand | `start_hand` | Play against the computer | Qijian Yang |
+| UC2 | Take a betting action | `player_action` | Play against the computer | Qijian Yang |
+| UC3 | Configure the computer opponent | `configure_bot` | Modify the computer's behaviour | Lei Zhang |
 | UC4 | Review past hands | `view_history` | Review previous games | Agrim Rana |
-| UC5 | Calculate equity for a scenario | `calculate_equity` | See the winning chance | TBD |
+| UC5 | Calculate equity for a scenario | `calculate_equity` | See the winning chance | Aalim Mohammed |
 
 With four members and four user stories, the proposed split is one user story
 per member: one member leads UC1 + UC2 (the game loop), and the other three
@@ -552,11 +546,3 @@ patterns count needs to be checked against the lecture list.
 | 3 | Fri Nov 27 | All five use cases integrated; one unit test per interactor |
 | 4 | Fri Dec 4 | 100% line coverage of `entity` and `use_case`; Checkstyle evidence; diagrams for the slides |
 | Presentation | Dec 7/8 | |
-
-## 13. Open decisions
-
-1. Which poker variant, and is the match heads-up only?
-2. Confirmation from the TA that an LLM API is allowed.
-3. Who leads which use case.
-4. JSON and HTTP libraries.
-5. Unit tests and Checkstyle for the entity layer.

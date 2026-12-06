@@ -96,10 +96,10 @@ public class EquityView extends JPanel {
         JLabel heading = new JLabel("Chance of winning");
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 20f));
         top.add(heading);
-        top.add(new JLabel(wrapped("Choose your two hole cards and, if you like, " +
-                "the community cards: three for the flop, then the turn and the river. " +
-                "Leave the opponent's cards empty to play against any two cards you cannot " +
-                "see, or choose them to play against that hand.")));
+        top.add(new JLabel(wrapped("Choose your two hole cards and, if you like, "
+                + "the community cards: three for the flop, then the turn and the river. "
+                + "Leave the opponent's cards empty to play against any two cards you cannot "
+                + "see, or choose them to play against that hand.")));
         add(top, BorderLayout.NORTH);
 
         for (int i = 1; i <= HOLE_SLOTS; i++) {
@@ -204,7 +204,7 @@ public class EquityView extends JPanel {
         this.cardRow.add(cardGroup("You", this.shownHole));
         this.cardRow.add(this.opponentGroup);
         this.cardRow.add(cardGroup("Board", this.shownBoard));
-        for (JComponent component : List.<JComponent>of(this.cardRow, this.situation, 
+        for (JComponent component : List.<JComponent>of(this.cardRow, this.situation,
                 this.handInfo, chances, this.equity, this.method)) {
             component.setAlignmentX(LEFT_ALIGNMENT);
             panel.add(component);
@@ -222,9 +222,9 @@ public class EquityView extends JPanel {
         return graphics;
     }
 
-    /** 
-     * Lays out a caption followed by a group of cards, 
-     * with room after it for the next group. 
+    /**
+     * Lays out a caption followed by a group of cards,
+     * with room after it for the next group.
      */
     private static JPanel cardGroup(String caption, List<CardGraphic> graphics) {
         JPanel group = new JPanel(new FlowLayout(FlowLayout.LEADING, 4, 2));
@@ -236,21 +236,20 @@ public class EquityView extends JPanel {
         return group;
     }
 
-    /** 
+    /**
      * Shows the given cards in the graphics, in order, and empty slots in the rest.
      */
     private static void showCards(List<CardGraphic> graphics, List<String> cardTexts) {
         for (int i = 0; i < graphics.size(); i++) {
             if (i < cardTexts.size()) {
                 graphics.get(i).showCard(cardTexts.get(i));
-            }
-            else {
+            } else {
                 graphics.get(i).showEmpty();
             }
         }
     }
 
-    private static void addChanceRow(JPanel panel, int row, String name, 
+    private static void addChanceRow(JPanel panel, int row, String name,
                                      JProgressBar bar, JLabel value) {
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.gridy = row;
@@ -312,13 +311,14 @@ public class EquityView extends JPanel {
         if (this.busy) {
             return;
         }
-        List<String> hole = selected(this.holeSlots);
-        List<String> board = selected(this.boardSlots);
-        List<String> opponent = selected(this.opponentSlots);
         this.busy = true;
         this.calculate.setEnabled(false);
         this.feedback.setForeground(this.normalText);
         this.feedback.setText("Working it out…");
+
+        List<String> hole = selected(this.holeSlots);
+        List<String> board = selected(this.boardSlots);
+        List<String> opponent = selected(this.opponentSlots);
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
@@ -334,8 +334,8 @@ public class EquityView extends JPanel {
                     Thread.currentThread().interrupt();
                     showProblem("The calculation was interrupted.");
                 } catch (ExecutionException exception) {
-                    showProblem("Could not work out the chances: " +
-                            exception.getCause().getMessage());
+                    showProblem("Could not work out the chances: "
+                            + exception.getCause().getMessage());
                 }
                 busy = false;
                 calculate.setEnabled(true);
@@ -365,10 +365,10 @@ public class EquityView extends JPanel {
         } else {
             showProblem(state.getErrorMessage());
         }
-        boolean result = state.hasResult();
         showCards(this.shownHole, state.getHoleCards());
         showCards(this.shownOpponent, state.getOpponentCards());
         showCards(this.shownBoard, state.getBoardCards());
+        boolean result = state.hasResult();
         this.opponentGroup.setVisible(!state.getOpponentCards().isEmpty());
         this.cardRow.setToolTipText(result ? state.getCards() : null);
         this.situation.setText(result ? state.getSituation() : " ");

@@ -53,8 +53,8 @@ public final class LlmHttpReply {
         try {
             return new JSONObject(this.body);
         } catch (JSONException exception) {
-            throw new OpponentUnavailableException("The LLM service sent a reply that cannot be " +
-                    "read.");
+            throw new OpponentUnavailableException("The LLM service sent a reply that cannot be "
+                    + "read.");
         }
     }
 
