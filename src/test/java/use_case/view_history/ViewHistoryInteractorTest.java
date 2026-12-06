@@ -33,8 +33,10 @@ class ViewHistoryInteractorTest {
 
     @Test
     void needsAHistoryAPresenterAndTheHumansName() {
-        assertThrows(IllegalArgumentException.class, () -> new ViewHistoryInteractor(null, this.presenter, HUMAN));
-        assertThrows(IllegalArgumentException.class, () -> new ViewHistoryInteractor(this.history, null, HUMAN));
+        assertThrows(IllegalArgumentException.class, () -> new ViewHistoryInteractor(null,
+                this.presenter, HUMAN));
+        assertThrows(IllegalArgumentException.class, () -> new ViewHistoryInteractor(this.history,
+                null, HUMAN));
         assertThrows(IllegalArgumentException.class,
                 () -> new ViewHistoryInteractor(this.history, this.presenter, null));
     }
@@ -49,12 +51,14 @@ class ViewHistoryInteractorTest {
 
     @Test
     void listsTheHandsNewestFirstFromTheHumansPointOfView() {
-        // Saved oldest first, as the game saves them; the human is the small blind in the first hand
-        // and the big blind in the second, so the player order differs.
-        this.history.save(record("first", "2026-11-30T10:00:00Z", List.of(HUMAN, OPPONENT), HUMAN, List.of(40, -40)));
-        this.history.save(record("second", "2026-11-30T11:00:00Z", List.of(OPPONENT, HUMAN), OPPONENT,
-                List.of(25, -25)));
-        this.history.save(record("third", "2026-11-30T12:00:00Z", List.of(HUMAN, OPPONENT), null, List.of(0, 0)));
+        // Saved oldest first, as the game saves them. The human is the small blind in the
+        // first hand and the big blind in the second, so the player order differs.
+        this.history.save(record("first", "2026-11-30T10:00:00Z", List.of(HUMAN, OPPONENT), HUMAN,
+                List.of(40, -40)));
+        this.history.save(record("second", "2026-11-30T11:00:00Z", List.of(OPPONENT, HUMAN),
+                OPPONENT, List.of(25, -25)));
+        this.history.save(record("third", "2026-11-30T12:00:00Z", List.of(HUMAN, OPPONENT), null,
+                List.of(0, 0)));
 
         this.interactor.showList();
 
@@ -68,12 +72,17 @@ class ViewHistoryInteractorTest {
 
     @Test
     void showsEveryDetailOfTheSelectedHand() {
-        List<String> actions = List.of("PREFLOP: Opponent posts blind 5", "PREFLOP: You posts blind 10",
-                "PREFLOP: Opponent calls 5", "FLOP: You checks", "FLOP: Opponent bets 20", "FLOP: You folds",
+        List<String> actions = List.of("PREFLOP: Opponent posts blind 5",
+                "PREFLOP: You posts blind 10",
+                "PREFLOP: Opponent calls 5", "FLOP: You checks", "FLOP: Opponent bets 20",
+                "FLOP: You folds",
                 "FLOP: Opponent wins 40");
-        this.history.save(new HandRecord("hand-1", Instant.parse("2026-11-30T10:00:00Z"), List.of(OPPONENT, HUMAN),
-                List.of("Q♦ Q♣", "A♠ K♥"), List.of("2♣", "7♦", "J♠"), actions, OPPONENT, List.of(20, -20)));
-        this.history.save(record("hand-2", "2026-11-30T11:00:00Z", List.of(HUMAN, OPPONENT), HUMAN, List.of(5, -5)));
+        this.history.save(new HandRecord("hand-1", Instant.parse("2026-11-30T10:00:00Z"),
+                List.of(OPPONENT, HUMAN),
+                List.of("Q♦ Q♣", "A♠ K♥"), List.of("2♣", "7♦", "J♠"), actions, OPPONENT, List.of(20,
+                -20)));
+        this.history.save(record("hand-2", "2026-11-30T11:00:00Z", List.of(HUMAN, OPPONENT), HUMAN,
+                List.of(5, -5)));
 
         this.interactor.showHand(new ViewHistoryInputData("hand-1"));
 
@@ -90,7 +99,8 @@ class ViewHistoryInteractorTest {
 
     @Test
     void showsASplitPotWithoutAWinner() {
-        this.history.save(record("split", "2026-11-30T10:00:00Z", List.of(HUMAN, OPPONENT), null, List.of(0, 0)));
+        this.history.save(record("split", "2026-11-30T10:00:00Z", List.of(HUMAN, OPPONENT), null,
+                List.of(0, 0)));
 
         this.interactor.showHand(new ViewHistoryInputData("split"));
 
@@ -100,7 +110,8 @@ class ViewHistoryInteractorTest {
 
     @Test
     void reportsAHandThatIsNotInTheHistory() {
-        this.history.save(record("hand-1", "2026-11-30T10:00:00Z", List.of(HUMAN, OPPONENT), HUMAN, List.of(5, -5)));
+        this.history.save(record("hand-1", "2026-11-30T10:00:00Z", List.of(HUMAN, OPPONENT), HUMAN,
+                List.of(5, -5)));
 
         this.interactor.showHand(new ViewHistoryInputData("missing"));
 
@@ -111,12 +122,14 @@ class ViewHistoryInteractorTest {
     @Test
     void handlesARecordWithoutTheHumanPlayer() {
         // A record from another program, or a renamed player, still lists without failing.
-        this.history.save(record("other", "2026-11-30T10:00:00Z", List.of("Ann", "Bob"), "Ann", List.of(5, -5)));
+        this.history.save(record("other", "2026-11-30T10:00:00Z", List.of("Ann", "Bob"), "Ann",
+                List.of(5, -5)));
 
         this.interactor.showList();
         this.interactor.showHand(new ViewHistoryInputData("other"));
 
-        assertSummary(this.presenter.list.getHands().get(0), "other", "2026-11-30T10:00:00Z", HandResult.LOST, 0);
+        assertSummary(this.presenter.list.getHands().get(0), "other", "2026-11-30T10:00:00Z",
+                HandResult.LOST, 0);
         assertEquals("", this.presenter.hand.getHumanCards());
         assertEquals("Bob", this.presenter.hand.getOpponentName());
     }
@@ -147,11 +160,13 @@ class ViewHistoryInteractorTest {
 
     private static HandRecord record(String id, String playedAt, List<String> names, String winner,
                                      List<Integer> chipChanges) {
-        return new HandRecord(id, Instant.parse(playedAt), names, List.of("2♠ 3♠", "4♥ 5♥"), List.of(),
+        return new HandRecord(id, Instant.parse(playedAt), names, List.of("2♠ 3♠", "4♥ 5♥"),
+                List.of(),
                 List.of(), winner, chipChanges);
     }
 
-    private static void assertSummary(HandSummary summary, String id, String playedAt, HandResult result,
+    private static void assertSummary(HandSummary summary, String id, String playedAt,
+            HandResult result,
                                       int chipChange) {
         assertEquals(id, summary.getHandId());
         assertEquals(Instant.parse(playedAt), summary.getPlayedAt());

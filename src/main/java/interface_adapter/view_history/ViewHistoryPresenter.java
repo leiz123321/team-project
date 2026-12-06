@@ -57,7 +57,8 @@ public class ViewHistoryPresenter implements ViewHistoryOutputBoundary {
         List<String> rows = new ArrayList<>();
         for (HandSummary hand : outputData.getHands()) {
             ids.add(hand.getHandId());
-            rows.add(String.format(ROW, date(hand), resultWord(hand.getResult()), chips(hand.getChipChange())));
+            rows.add(String.format(ROW, date(hand), resultWord(hand.getResult()),
+                    chips(hand.getChipChange())));
         }
         publish(new ViewHistoryState.Builder().setList(ids, rows).build());
     }
@@ -76,7 +77,8 @@ public class ViewHistoryPresenter implements ViewHistoryOutputBoundary {
                 .setDetails(summary.getHandId(),
                         String.format(TITLE, date(summary)),
                         String.format(YOUR_CARDS, outputData.getHumanCards()),
-                        String.format(OPPONENT_CARDS, outputData.getOpponentName(), outputData.getOpponentCards()),
+                        String.format(OPPONENT_CARDS, outputData.getOpponentName(),
+                        outputData.getOpponentCards()),
                         String.format(BOARD, board),
                         outputData.getActions(),
                         outcome(summary, outputData.getWinnerName()))

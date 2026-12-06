@@ -64,6 +64,7 @@ public final class PokerSession {
         // The history screen reads the same history object the table saves to, so a hand
         // that is still waiting to be written to the file is listed too.
         viewHistory = new ViewHistoryController(new ViewHistoryInteractor(history,
-                new ViewHistoryPresenter(historyModel, ZoneId.systemDefault()), StartHandInteractor.HUMAN_NAME));
+                new ViewHistoryPresenter(historyModel, ZoneId.systemDefault()),
+                StartHandInteractor.HUMAN_NAME));
     }
 }

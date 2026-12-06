@@ -100,7 +100,8 @@ public final class ViewHistoryState {
     public Builder toBuilder() {
         Builder builder = new Builder()
                 .setList(this.handIds, this.rows)
-                .setDetails(this.selectedHandId, this.title, this.yourCards, this.opponentCards, this.boardCards,
+                .setDetails(this.selectedHandId, this.title, this.yourCards, this.opponentCards,
+                        this.boardCards,
                         this.actions, this.outcome);
         return builder.setMessage(this.message);
     }
@@ -131,7 +132,8 @@ public final class ViewHistoryState {
          */
         public Builder setList(List<String> ids, List<String> texts) {
             if (ids.size() != texts.size()) {
-                throw new IllegalArgumentException("every listed hand needs one identifier and one row");
+                throw new IllegalArgumentException(
+                        "every listed hand needs one identifier and one row");
             }
             this.handIds = List.copyOf(ids);
             this.rows = List.copyOf(texts);
@@ -143,7 +145,8 @@ public final class ViewHistoryState {
          *
          * @return this builder
          */
-        public Builder setDetails(String handId, String heading, String yours, String opponents, String board,
+        public Builder setDetails(String handId, String heading, String yours, String opponents,
+                String board,
                                   List<String> actionLines, String result) {
             this.selectedHandId = handId;
             this.title = heading;

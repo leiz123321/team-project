@@ -38,15 +38,20 @@ class HistoryViewIntegrationTest {
     void handsSavedBeforeARestartAreListedAndCanBeOpened() throws Exception {
         FileHandHistoryDataAccessObject earlierRun = new FileHandHistoryDataAccessObject(
                 this.data.resolve("hand_history.json"));
-        earlierRun.save(new HandRecord("older", Instant.parse("2026-11-30T10:00:00Z"), List.of("You", "Opponent"),
-                List.of("A♠ K♥", "Q♦ Q♣"), List.of(), List.of("PREFLOP: You posts blind 5", "PREFLOP: You folds"),
+        earlierRun.save(new HandRecord("older", Instant.parse("2026-11-30T10:00:00Z"),
+                List.of("You", "Opponent"),
+                List.of("A♠ K♥", "Q♦ Q♣"), List.of(), List.of("PREFLOP: You posts blind 5",
+                "PREFLOP: You folds"),
                 "Opponent", List.of(-5, 5)));
-        earlierRun.save(new HandRecord("newer", Instant.parse("2026-11-30T11:00:00Z"), List.of("Opponent", "You"),
-                List.of("7♣ 2♦", "A♠ A♥"), List.of("2♣", "7♦", "J♠"), List.of("FLOP: Opponent folds"), "You",
+        earlierRun.save(new HandRecord("newer", Instant.parse("2026-11-30T11:00:00Z"),
+                List.of("Opponent", "You"),
+                List.of("7♣ 2♦", "A♠ A♥"), List.of("2♣", "7♦", "J♠"),
+                List.of("FLOP: Opponent folds"), "You",
                 List.of(-10, 10)));
 
         ViewManager app = onEdt(() -> {
-            ViewManager application = AppBuilder.createApplication(this.data, (context, profile) -> null);
+            ViewManager application = AppBuilder.createApplication(this.data, (context,
+                    profile) -> null);
             click(application, "Hand History");
             return application;
         });
@@ -77,12 +82,14 @@ class HistoryViewIntegrationTest {
     @Test
     void anEmptyHistorySaysSo() throws Exception {
         ViewManager app = onEdt(() -> {
-            ViewManager application = AppBuilder.createApplication(this.data, (context, profile) -> null);
+            ViewManager application = AppBuilder.createApplication(this.data, (context,
+                    profile) -> null);
             click(application, "Hand History");
             return application;
         });
 
-        assertTrue(onEdt(() -> shows(app, "No hands have been played yet. Play a hand and it will appear here.")));
+        assertTrue(onEdt(() -> shows(app,
+                "No hands have been played yet. Play a hand and it will appear here.")));
     }
 
     private static <T> T onEdt(Callable<T> work) throws Exception {
@@ -104,7 +111,8 @@ class HistoryViewIntegrationTest {
 
     private static void click(Container root, String text) {
         for (Component component : all(root)) {
-            if (component instanceof AbstractButton && text.equals(((AbstractButton) component).getText())) {
+            if (component instanceof AbstractButton
+                    && text.equals(((AbstractButton) component).getText())) {
                 ((AbstractButton) component).doClick();
                 return;
             }

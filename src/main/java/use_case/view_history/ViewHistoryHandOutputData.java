@@ -28,7 +28,8 @@ public final class ViewHistoryHandOutputData {
      * @param winnerName the winner's name, or null if the pot was split
      */
     public ViewHistoryHandOutputData(HandSummary summary, String humanCards, String opponentName,
-                                     String opponentCards, List<String> boardCards, List<String> actions,
+                                     String opponentCards, List<String> boardCards,
+                                     List<String> actions,
                                      String winnerName) {
         this.summary = summary;
         this.humanCards = humanCards;

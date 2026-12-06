@@ -13,7 +13,8 @@ import entity.HandRecord;
  * result is described from the human player's point of view.
  */
 public class ViewHistoryInteractor implements ViewHistoryInputBoundary {
-    static final String NO_HANDS = "No hands have been played yet. Play a hand and it will appear here.";
+    static final String NO_HANDS =
+            "No hands have been played yet. Play a hand and it will appear here.";
     static final String NOT_FOUND = "That hand is not in the history any more.";
     static final String UNREADABLE = "The hand history could not be read.";
 
@@ -29,10 +30,12 @@ public class ViewHistoryInteractor implements ViewHistoryInputBoundary {
      * @param humanName the name the human player has in every hand record
      * @throws IllegalArgumentException if an argument is null
      */
-    public ViewHistoryInteractor(ViewHistoryDataAccessInterface history, ViewHistoryOutputBoundary outputBoundary,
+    public ViewHistoryInteractor(ViewHistoryDataAccessInterface history,
+            ViewHistoryOutputBoundary outputBoundary,
                                  String humanName) {
         if (history == null || outputBoundary == null || humanName == null) {
-            throw new IllegalArgumentException("history, outputBoundary, and humanName must not be null");
+            throw new IllegalArgumentException(
+                    "history, outputBoundary, and humanName must not be null");
         }
         this.history = history;
         this.outputBoundary = outputBoundary;
@@ -122,7 +125,8 @@ public class ViewHistoryInteractor implements ViewHistoryInputBoundary {
                 opponentCards = record.getHoleCards().get(i);
             }
         }
-        return new ViewHistoryHandOutputData(summarize(record), humanCards, opponentName, opponentCards,
+        return new ViewHistoryHandOutputData(summarize(record), humanCards, opponentName,
+                opponentCards,
                 record.getBoardCards(), record.getActions(), record.getWinnerName());
     }
 }

@@ -20,7 +20,8 @@ class InMemoryHandHistoryDataAccessObjectTest {
 
         List<HandRecord> loaded = history.loadAll();
 
-        assertEquals(List.of("first", "second"), List.of(loaded.get(0).getId(), loaded.get(1).getId()));
+        assertEquals(List.of("first", "second"), List.of(loaded.get(0).getId(),
+                loaded.get(1).getId()));
     }
 
     @Test
@@ -35,11 +36,13 @@ class InMemoryHandHistoryDataAccessObjectTest {
 
     @Test
     void refusesANullRecord() {
-        assertThrows(IllegalArgumentException.class, () -> new InMemoryHandHistoryDataAccessObject().save(null));
+        assertThrows(IllegalArgumentException.class,
+                () -> new InMemoryHandHistoryDataAccessObject().save(null));
     }
 
     private static HandRecord record(String id) {
-        return new HandRecord(id, Instant.EPOCH, List.of("You", "Opponent"), List.of("A♠ K♠", "2♥ 3♥"),
+        return new HandRecord(id, Instant.EPOCH, List.of("You", "Opponent"), List.of("A♠ K♠",
+                "2♥ 3♥"),
                 List.of(), List.of(), "You", List.of(5, -5));
     }
 }

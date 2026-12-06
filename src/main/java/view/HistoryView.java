@@ -100,7 +100,8 @@ public class HistoryView extends JPanel {
     private JPanel details() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createTitledBorder("Selected hand"),
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createTitledBorder("Selected hand"),
                 BorderFactory.createEmptyBorder(4, 8, 6, 8)));
         this.title.setFont(this.title.getFont().deriveFont(Font.BOLD, 15f));
         this.outcome.setFont(this.outcome.getFont().deriveFont(Font.BOLD));
@@ -112,7 +113,8 @@ public class HistoryView extends JPanel {
         actionScroll.setBorder(BorderFactory.createTitledBorder("Actions"));
         JPanel outcomeRow = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 4));
         outcomeRow.add(this.outcome);
-        for (JComponent component : List.<JComponent>of(this.title, this.yourCards, this.opponentCards,
+        for (JComponent component : List.<JComponent>of(this.title, this.yourCards,
+                this.opponentCards,
                 this.boardCards, actionScroll, outcomeRow)) {
             component.setAlignmentX(LEFT_ALIGNMENT);
             panel.add(component);

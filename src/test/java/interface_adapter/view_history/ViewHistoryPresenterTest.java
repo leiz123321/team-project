@@ -36,8 +36,10 @@ class ViewHistoryPresenterTest {
 
     @Test
     void needsAViewModelAndATimeZone() {
-        assertThrows(IllegalArgumentException.class, () -> new ViewHistoryPresenter(null, ZoneOffset.UTC));
-        assertThrows(IllegalArgumentException.class, () -> new ViewHistoryPresenter(this.model, null));
+        assertThrows(IllegalArgumentException.class, () -> new ViewHistoryPresenter(null,
+                ZoneOffset.UTC));
+        assertThrows(IllegalArgumentException.class, () -> new ViewHistoryPresenter(this.model,
+                null));
     }
 
     @Test
@@ -46,7 +48,8 @@ class ViewHistoryPresenterTest {
 
         ViewHistoryState state = this.model.getState();
         assertEquals(List.of("b", "a", "c"), state.getHandIds());
-        assertEquals(List.of("2026-11-30 12:00   Won   +40 chips", "2026-11-30 10:05   Lost   -25 chips",
+        assertEquals(List.of("2026-11-30 12:00   Won   +40 chips",
+                "2026-11-30 10:05   Lost   -25 chips",
                 "2026-11-30 10:05   Split   +0 chips"), state.getRows());
         assertFalse(state.hasSelection());
         assertEquals("", state.getMessage());
@@ -55,7 +58,8 @@ class ViewHistoryPresenterTest {
 
     @Test
     void showsDatesInTheGivenTimeZone() {
-        ViewHistoryPresenter toronto = new ViewHistoryPresenter(this.model, ZoneId.of("America/Toronto"));
+        ViewHistoryPresenter toronto = new ViewHistoryPresenter(this.model,
+                ZoneId.of("America/Toronto"));
 
         toronto.prepareListView(new ViewHistoryListOutputData(
                 List.of(new HandSummary("a", NOON, HandResult.WON, 1))));
@@ -68,7 +72,8 @@ class ViewHistoryPresenterTest {
         this.presenter.prepareListView(list());
         HandSummary summary = new HandSummary("a", MORNING, HandResult.LOST, -25);
 
-        this.presenter.prepareHandView(new ViewHistoryHandOutputData(summary, "A♠ K♥", "Opponent", "Q♦ Q♣",
+        this.presenter.prepareHandView(new ViewHistoryHandOutputData(summary, "A♠ K♥", "Opponent",
+                "Q♦ Q♣",
                 List.of("2♣", "7♦", "J♠"), List.of("FLOP: You folds"), "Opponent"));
 
         ViewHistoryState state = this.model.getState();
@@ -87,10 +92,12 @@ class ViewHistoryPresenterTest {
     void describesAWonHandThatEndedBeforeTheFlop() {
         HandSummary summary = new HandSummary("b", NOON, HandResult.WON, 40);
 
-        this.presenter.prepareHandView(new ViewHistoryHandOutputData(summary, "A♠ A♥", "Opponent", "7♣ 2♦",
+        this.presenter.prepareHandView(new ViewHistoryHandOutputData(summary, "A♠ A♥", "Opponent",
+                "7♣ 2♦",
                 List.of(), List.of(), "You"));
 
-        assertEquals("Community cards: none (the hand ended before the flop)", this.model.getState().getBoardCards());
+        assertEquals("Community cards: none (the hand ended before the flop)",
+                this.model.getState().getBoardCards());
         assertEquals("You won the pot (+40 chips).", this.model.getState().getOutcome());
     }
 
@@ -98,7 +105,8 @@ class ViewHistoryPresenterTest {
     void describesASplitPot() {
         HandSummary summary = new HandSummary("c", NOON, HandResult.SPLIT, 0);
 
-        this.presenter.prepareHandView(new ViewHistoryHandOutputData(summary, "A♠ K♥", "Opponent", "A♦ K♣",
+        this.presenter.prepareHandView(new ViewHistoryHandOutputData(summary, "A♠ K♥", "Opponent",
+                "A♦ K♣",
                 List.of(), List.of(), null));
 
         assertEquals("The pot was split (+0 chips).", this.model.getState().getOutcome());
@@ -117,7 +125,8 @@ class ViewHistoryPresenterTest {
     @Test
     void failureKeepsTheListButClearsTheSelection() {
         this.presenter.prepareListView(list());
-        this.presenter.prepareHandView(new ViewHistoryHandOutputData(new HandSummary("a", MORNING, HandResult.LOST,
+        this.presenter.prepareHandView(new ViewHistoryHandOutputData(new HandSummary("a", MORNING,
+                HandResult.LOST,
                 -25), "A♠ K♥", "Opponent", "Q♦ Q♣", List.of(), List.of("x"), "Opponent"));
 
         this.presenter.prepareFailView("Gone.");
