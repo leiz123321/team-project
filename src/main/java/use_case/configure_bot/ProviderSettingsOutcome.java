@@ -1,6 +1,8 @@
 package use_case.configure_bot;
 
-/** Meaning of a completed settings operation, independent of the UI's wording. */
+/**
+ * Meaning of a completed settings operation, independent of the UI's wording.
+ */
 public enum ProviderSettingsOutcome {
     SETTINGS_LOAD_FAILED,
     PROVIDER_SELECTED,

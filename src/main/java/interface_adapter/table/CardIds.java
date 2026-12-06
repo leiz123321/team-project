@@ -12,7 +12,9 @@ import java.util.List;
  */
 public final class CardIds {
 
-    /** The id of a card that lies face down. */
+    /**
+     * The id of a card that lies face down.
+     */
     public static final String BACK = "back";
 
     private static final List<String> RANK_SYMBOLS =
@@ -27,7 +29,7 @@ public final class CardIds {
      * Returns the picture id of a card.
      *
      * @param cardText the card as text: a rank symbol ("2" to "10", "J", "Q",
-     *        "K", "A") followed by a suit symbol ("♠", "♥", "♦", "♣")
+     *                 "K", "A") followed by a suit symbol ("♠", "♥", "♦", "♣")
      * @return the rank symbol followed by "S", "H", "D", or "C"
      * @throws IllegalArgumentException if the text is not a card
      */

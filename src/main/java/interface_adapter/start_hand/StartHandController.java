@@ -27,8 +27,8 @@ public class StartHandController {
      * model.
      *
      * @param newMatch true to start a new match, with both players back at
-     *        their starting chips, and deal its first hand; false to deal the
-     *        next hand of the current match
+     *                 their starting chips, and deal its first hand; false to deal the
+     *                 next hand of the current match
      */
     public void execute(boolean newMatch) {
         this.interactor.execute(new StartHandInputData(newMatch));

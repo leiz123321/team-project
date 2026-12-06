@@ -3,12 +3,15 @@ package view;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GridLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
-import java.util.stream.Collectors;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -27,8 +30,15 @@ import interface_adapter.table.TableEventView;
 import interface_adapter.table.TableState;
 import interface_adapter.table.TableViewModel;
 
-/** A two-seat table. Presenters supply the cards, betting limits and turn order. */
+/**
+ * A two-seat table. Presenters supply the cards, betting limits and turn order.
+ * Cards are drawn with {@link CardGraphic}: the computer's hidden cards face
+ * down, and community cards not yet dealt as empty slots.
+ */
 public class GameTableView extends JPanel {
+    private static final int HOLE_CARDS = 2;
+    private static final int BOARD_CARDS = 5;
+
     private final PlayerActionController player;
     private final OpponentActionController opponent;
     private final JButton deal = new JButton("New Hand");
@@ -44,7 +54,9 @@ public class GameTableView extends JPanel {
     private final JLabel turn = new JLabel();
     private final JLabel yourSeat = new JLabel();
     private final JLabel otherSeat = new JLabel();
-    private final JLabel board = new JLabel();
+    private final List<CardGraphic> yourCards = cardGraphics("your-card", HOLE_CARDS);
+    private final List<CardGraphic> computerCards = cardGraphics("computer-card", HOLE_CARDS);
+    private final List<CardGraphic> boardCards = cardGraphics("board-card", BOARD_CARDS);
     private final JLabel pot = new JLabel();
     private final JLabel message = new JLabel();
     private final JLabel feedback = new JLabel(" ");
@@ -67,11 +79,16 @@ public class GameTableView extends JPanel {
         add(top, BorderLayout.NORTH);
 
         JPanel center = new JPanel(new BorderLayout(8, 8));
-        JPanel cards = new JPanel(new GridLayout(0, 1, 0, 4));
-        cards.add(otherSeat);
-        cards.add(board);
-        cards.add(pot);
-        cards.add(yourSeat);
+        JPanel cards = new JPanel(new GridBagLayout());
+        addTableRow(cards, 0, "Computer:", computerCards, otherSeat);
+        addTableRow(cards, 1, "Community cards:", boardCards);
+        GridBagConstraints potPlace = new GridBagConstraints();
+        potPlace.gridy = 2;
+        potPlace.gridwidth = 2;
+        potPlace.anchor = GridBagConstraints.WEST;
+        potPlace.insets = new Insets(4, 0, 4, 0);
+        cards.add(pot, potPlace);
+        addTableRow(cards, 3, "You:", yourCards, yourSeat);
         center.add(cards, BorderLayout.NORTH);
         history.setEditable(false);
         history.setLineWrap(true);
@@ -106,12 +123,47 @@ public class GameTableView extends JPanel {
             TableState next = model.getState();
             if (SwingUtilities.isEventDispatchThread()) {
                 receive(next);
-            }
-            else {
+            } else {
                 SwingUtilities.invokeLater(() -> receive(next));
             }
         });
         receive(table);
+    }
+
+    /**
+     * Adds a row to the table: a caption, its cards, and anything after them,
+     * such as a seat's chips. Captions line up in one column.
+     */
+    private static void addTableRow(JPanel cards, int row, String caption, List<CardGraphic> graphics,
+                                    java.awt.Component... after) {
+        GridBagConstraints place = new GridBagConstraints();
+        place.gridy = row;
+        place.anchor = GridBagConstraints.WEST;
+        place.insets = new Insets(0, 0, 0, 8);
+        cards.add(new JLabel(caption), place);
+
+        JPanel strip = new JPanel(new FlowLayout(FlowLayout.LEADING, 4, 2));
+        for (CardGraphic graphic : graphics) {
+            strip.add(graphic);
+        }
+        for (java.awt.Component component : after) {
+            strip.add(Box.createHorizontalStrut(10));
+            strip.add(component);
+        }
+        place.gridx = 1;
+        place.weightx = 1;
+        place.insets = new Insets(0, 0, 0, 0);
+        cards.add(strip, place);
+    }
+
+    private static List<CardGraphic> cardGraphics(String name, int count) {
+        List<CardGraphic> graphics = new ArrayList<>();
+        for (int i = 1; i <= count; i++) {
+            CardGraphic graphic = new CardGraphic();
+            graphic.setName(name + "-" + i);
+            graphics.add(graphic);
+        }
+        return graphics;
     }
 
     private static JPanel row(java.awt.Component... components) {
@@ -142,10 +194,13 @@ public class GameTableView extends JPanel {
 
     private void refresh() {
         boolean dealt = table.getHandNumber() > 0;
-        heading.setText(dealt ? "Hand " + table.getHandNumber() + "  ·  " + table.getStreet() : "Heads-up poker");
-        otherSeat.setText(seat("Computer", table.getOpponentCards(), table.getOpponentChips(), table.getOpponentBet()));
-        yourSeat.setText(seat("You", table.getHumanCards(), table.getHumanChips(), table.getHumanBet()));
-        board.setText("Community cards:   " + cards(table.getBoardCards()));
+        heading.setText(dealt ? "Hand " + table.getHandNumber() + "  ·  " 
+                        + table.getStreet() : "Heads-up poker");
+        showCards(computerCards, table.getOpponentCards());
+        showCards(yourCards, table.getHumanCards());
+        showCards(boardCards, table.getBoardCards());
+        otherSeat.setText(seat(table.getOpponentChips(), table.getOpponentBet()));
+        yourSeat.setText(seat(table.getHumanChips(), table.getHumanBet()));
         int totalPot = table.getPot() + table.getHumanBet() + table.getOpponentBet();
         pot.setText(dealt ? "Pot:   " + totalPot : "Pot:   —");
         turn.setText(turnDescription());
@@ -167,7 +222,8 @@ public class GameTableView extends JPanel {
 
     private String turnDescription() {
         if (table.isMatchOver()) {
-            return table.getHumanChips() > table.getOpponentChips() ? "Match over — you win." : "Match over — computer wins.";
+            return table.getHumanChips() > table.getOpponentChips() ?
+                    "Match over — you win." : "Match over — computer wins.";
         }
         if (table.isHandOver()) {
             return "Hand complete";
@@ -181,21 +237,33 @@ public class GameTableView extends JPanel {
         return "Choose New Hand to deal.";
     }
 
-    private String seat(String name, List<String> holeCards, int stack, int committed) {
+    private String seat(int stack, int committed) {
         if (table.getHandNumber() == 0) {
-            return name + ":   —";
+            return "—";
         }
-        return name + ":   " + cards(holeCards) + "     Stack: " + stack + "     In this round: " + committed;
+        return "Stack: " + stack + "     In this round: " + committed;
     }
 
-    private static String cards(List<String> ids) {
-        return ids.isEmpty() ? "—" : ids.stream().map(GameTableView::card).collect(Collectors.joining("   "));
+    /**
+     * Shows the cards with the given picture ids in the graphics, in order: a
+     * card back for {@link CardIds#BACK}, and an empty slot where there is no
+     * card, such as community cards not dealt yet.
+     */
+    private static void showCards(List<CardGraphic> graphics, List<String> ids) {
+        for (int i = 0; i < graphics.size(); i++) {
+            if (i >= ids.size()) {
+                graphics.get(i).showEmpty();
+            }
+            else if (CardIds.BACK.equals(ids.get(i))) {
+                graphics.get(i).showFaceDown();
+            }
+            else {
+                graphics.get(i).showCard(card(ids.get(i)));
+            }
+        }
     }
 
     private static String card(String id) {
-        if (CardIds.BACK.equals(id)) {
-            return "■";
-        }
         int end = id.length() - 1;
         return id.substring(0, end) + "♠♥♦♣".charAt("SHDC".indexOf(id.charAt(end)));
     }
@@ -204,8 +272,7 @@ public class GameTableView extends JPanel {
         try {
             int total = Integer.parseInt(amount.getText().trim());
             runAction(() -> player.execute(action, total));
-        }
-        catch (NumberFormatException exception) {
+        } catch (NumberFormatException exception) {
             feedback.setText("Enter a whole number of chips.");
             amount.requestFocusInWindow();
         }
@@ -230,13 +297,12 @@ public class GameTableView extends JPanel {
             protected void done() {
                 try {
                     get();
-                }
-                catch (InterruptedException exception) {
+                } catch (InterruptedException exception) {
                     Thread.currentThread().interrupt();
                     feedback.setText("The action was interrupted.");
-                }
-                catch (ExecutionException exception) {
-                    feedback.setText("Could not complete the action: " + exception.getCause().getMessage());
+                } catch (ExecutionException exception) {
+                    feedback.setText("Could not complete the action: " +
+                            exception.getCause().getMessage());
                 }
                 busy = false;
                 refresh();

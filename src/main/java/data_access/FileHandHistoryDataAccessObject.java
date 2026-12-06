@@ -56,7 +56,7 @@ public class FileHandHistoryDataAccessObject implements PlayerActionHistoryDataA
      * yet; the file and its folder are created when the first hand is saved.
      *
      * @param file the file that holds the history, for example
-     *        {@code data/hand_history.json}
+     *             {@code data/hand_history.json}
      * @throws IllegalArgumentException if file is null or names no file
      */
     public FileHandHistoryDataAccessObject(Path file) {
@@ -75,9 +75,9 @@ public class FileHandHistoryDataAccessObject implements PlayerActionHistoryDataA
      *
      * @param record the record to keep
      * @throws IllegalArgumentException if record is null
-     * @throws UncheckedIOException if the file cannot be written; the record
-     *         is then only in memory, and it is lost if the program ends
-     *         before a later save succeeds
+     * @throws UncheckedIOException     if the file cannot be written; the record
+     *                                  is then only in memory, and it is lost if the program ends
+     *                                  before a later save succeeds
      */
     @Override
     public synchronized void save(HandRecord record) {
@@ -100,8 +100,7 @@ public class FileHandHistoryDataAccessObject implements PlayerActionHistoryDataA
                     this.unsaved.clear();
                 }
             }
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             throw new UncheckedIOException("Could not save the hand to " + this.file, exception);
         }
     }
@@ -120,9 +119,9 @@ public class FileHandHistoryDataAccessObject implements PlayerActionHistoryDataA
             List<HandRecord> records = read();
             records.addAll(this.unsaved);
             return records;
-        }
-        catch (IOException exception) {
-            throw new UncheckedIOException("Could not read hand history from " + this.file, exception);
+        } catch (IOException exception) {
+            throw new UncheckedIOException("Could not read hand history from " +
+                    this.file, exception);
         }
     }
 
@@ -130,11 +129,9 @@ public class FileHandHistoryDataAccessObject implements PlayerActionHistoryDataA
         try {
             String text = Files.readString(this.file, StandardCharsets.UTF_8);
             return text.isBlank() ? new ArrayList<>() : recordsOf(new JSONArray(text));
-        }
-        catch (NoSuchFileException exception) {
+        } catch (NoSuchFileException exception) {
             return new ArrayList<>();
-        }
-        catch (RuntimeException exception) {
+        } catch (RuntimeException exception) {
             throw new IOException("Invalid hand history", exception);
         }
     }
@@ -149,13 +146,12 @@ public class FileHandHistoryDataAccessObject implements PlayerActionHistoryDataA
         try {
             Files.writeString(temp, array.toString(INDENT), StandardCharsets.UTF_8);
             try {
-                Files.move(temp, this.file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            }
-            catch (AtomicMoveNotSupportedException exception) {
+                Files.move(temp, this.file, StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException exception) {
                 Files.move(temp, this.file, StandardCopyOption.REPLACE_EXISTING);
             }
-        }
-        finally {
+        } finally {
             Files.deleteIfExists(temp);
         }
     }
@@ -182,9 +178,10 @@ public class FileHandHistoryDataAccessObject implements PlayerActionHistoryDataA
         if (!json.isNull(WINNER_NAME)) {
             winnerName = json.getString(WINNER_NAME);
         }
-        return new HandRecord(json.getString(ID), Instant.parse(json.getString(PLAYED_AT)), playerNames,
-                textsOf(json.getJSONArray(HOLE_CARDS)), textsOf(json.getJSONArray(BOARD_CARDS)),
-                textsOf(json.getJSONArray(ACTIONS)), winnerName, chipChanges);
+        return new HandRecord(json.getString(ID), Instant.parse(json.getString(PLAYED_AT)),
+                playerNames, textsOf(json.getJSONArray(HOLE_CARDS)),
+                textsOf(json.getJSONArray(BOARD_CARDS)), textsOf(json.getJSONArray(ACTIONS)),
+                winnerName, chipChanges);
     }
 
     private static List<String> textsOf(JSONArray array) {
@@ -206,8 +203,7 @@ public class FileHandHistoryDataAccessObject implements PlayerActionHistoryDataA
         if (record.getWinnerName() == null) {
             // A split pot has no winner.
             json.put(WINNER_NAME, JSONObject.NULL);
-        }
-        else {
+        } else {
             json.put(WINNER_NAME, record.getWinnerName());
         }
         json.put(CHIP_CHANGES, new JSONArray(record.getChipChanges()));

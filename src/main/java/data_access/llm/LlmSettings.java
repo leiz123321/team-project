@@ -14,7 +14,7 @@ import java.util.Properties;
  * Startup settings for one opponent service. Each provider reads only its own key environment
  * variables and properties such as {@code gemini.model} or {@code anthropic.timeout_seconds}.
  * Unprefixed properties from older installations apply to Anthropic.
- * Settings properties can change the model and timeout while the credential destination stays fixed.
+ * Settings properties can change the model & timeout while the credential destination stays fixed.
  */
 final class LlmSettings {
 
@@ -66,15 +66,15 @@ final class LlmSettings {
         this(LlmProviders.anthropic(), apiKey, model, baseUrl, timeoutSeconds);
     }
 
-    LlmSettings(LlmProvider provider, String apiKey, String model, String baseUrl, int timeoutSeconds) {
+    LlmSettings(LlmProvider provider, String apiKey, String model,
+                String baseUrl, int timeoutSeconds) {
         this.provider = provider;
         this.apiKey = usableKey(apiKey);
         this.model = textOrDefault(model, provider.defaultModel());
         this.baseUrl = withoutTrailingSeparators(baseUrl, provider.baseUrl());
         if (timeoutSeconds > 0) {
             this.timeout = Duration.ofSeconds(timeoutSeconds);
-        }
-        else {
+        } else {
             this.timeout = Duration.ofSeconds(DEFAULT_TIMEOUT_SECONDS);
         }
     }
@@ -105,12 +105,14 @@ final class LlmSettings {
                 break;
             }
         }
-        return new LlmSettings(provider, apiKey, property(properties, provider, MODEL_PROPERTY), provider.baseUrl(),
+        return new LlmSettings(provider, apiKey, property(properties, provider, MODEL_PROPERTY),
+                provider.baseUrl(),
                 wholeNumber(property(properties, provider, TIMEOUT_PROPERTY)));
     }
 
     private static String property(Properties properties, LlmProvider provider, String name) {
-        return properties.getProperty(provider.id() + "." + name, provider.legacyProperty(properties, name));
+        return properties.getProperty(provider.id() + "." + name,
+                provider.legacyProperty(properties, name));
     }
 
     LlmProvider getProvider() {
@@ -170,12 +172,12 @@ final class LlmSettings {
             try {
                 String text = Files.readString(file, StandardCharsets.UTF_8);
                 if (text.startsWith(BYTE_ORDER_MARK)) {
-                    // Some editors put this mark at the start of a file; it is not part of the first entry.
+                    // Some editors put this mark at the start of a file; it is not part of the
+                    // first entry.
                     text = text.substring(BYTE_ORDER_MARK.length());
                 }
                 properties.load(new StringReader(text));
-            }
-            catch (IOException | IllegalArgumentException exception) {
+            } catch (IOException | IllegalArgumentException exception) {
                 // A file that cannot be read counts as no file, so nothing half-read is used.
                 properties = new Properties();
             }
@@ -200,7 +202,8 @@ final class LlmSettings {
     /** Returns a view of the usable characters so session input can stay in a mutable buffer. */
     static CharBuffer usableKey(CharBuffer candidate) {
         CharBuffer key = strip(candidate);
-        if (key.length() >= 2 && QUOTES.indexOf(key.charAt(0)) >= 0 && key.charAt(0) == key.charAt(key.length() - 1)) {
+        if (key.length() >= 2 && QUOTES.indexOf(key.charAt(0)) >= 0 &&
+                key.charAt(0) == key.charAt(key.length() - 1)) {
             key = strip(key.subSequence(1, key.length() - 1));
         }
         for (int i = 0; i < key.length(); i++) {
@@ -253,8 +256,7 @@ final class LlmSettings {
         if (text != null) {
             try {
                 number = Integer.parseInt(text.strip());
-            }
-            catch (NumberFormatException exception) {
+            } catch (NumberFormatException exception) {
                 number = 0;
             }
         }

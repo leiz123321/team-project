@@ -37,14 +37,16 @@ public class CalculateEquityInteractor implements CalculateEquityInputBoundary {
     private static final String TEN_LETTER = "T";
 
     private static final String NOT_A_CARD =
-            "\"%s\" is not a card. Write a rank (2-10, J, Q, K, A) and a suit, for example A♠ or 10h.";
+            "\"%s\" is not a card. Write a rank (2-10, J, Q, K, A) and a suit, " +
+                    "for example A♠ or 10h.";
     private static final String WRONG_HOLE_COUNT = "Enter exactly two hole cards (you entered %d).";
     private static final String WRONG_BOARD_COUNT =
             "Enter 0, 3, 4, or 5 community cards: none before the flop, then 3, 4, and 5 "
                     + "after the flop, turn, and river (you entered %d).";
-    private static final String WRONG_OPPONENT_COUNT = "Enter both of the opponent's cards, or leave them empty "
-            + "to play against any two cards (you entered %d).";
-    private static final String DUPLICATE = "%s was entered more than once. Each card can be used only once.";
+    private static final String WRONG_OPPONENT_COUNT = "Enter both of the opponent's cards, " +
+            "or leave them empty to play against any two cards (you entered %d).";
+    private static final String DUPLICATE = "%s was entered more than once. " +
+            "Each card can be used only once.";
 
     private final CalculateEquityOutputBoundary outputBoundary;
     private final EquityCalculator calculator;
@@ -65,10 +67,11 @@ public class CalculateEquityInteractor implements CalculateEquityInputBoundary {
      * Creates the interactor with the calculator supplied by the caller.
      *
      * @param outputBoundary where the result is reported
-     * @param calculator works out the chances
+     * @param calculator     works out the chances
      * @throws IllegalArgumentException if an argument is null
      */
-    public CalculateEquityInteractor(CalculateEquityOutputBoundary outputBoundary, EquityCalculator calculator) {
+    public CalculateEquityInteractor(CalculateEquityOutputBoundary outputBoundary,
+                                     EquityCalculator calculator) {
         if (outputBoundary == null || calculator == null) {
             throw new IllegalArgumentException("outputBoundary and calculator must not be null");
         }
@@ -97,8 +100,7 @@ public class CalculateEquityInteractor implements CalculateEquityInputBoundary {
 
         if (problem != null) {
             this.outputBoundary.prepareFailView(problem);
-        }
-        else {
+        } else {
             this.outputBoundary.prepareSuccessView(describe(holeCards, boardCards, opponentCards));
         }
     }
@@ -115,8 +117,7 @@ public class CalculateEquityInteractor implements CalculateEquityInputBoundary {
         EquityResult chances;
         if (opponentCards.isEmpty()) {
             chances = this.calculator.calculate(holeCards, boardCards);
-        }
-        else {
+        } else {
             chances = this.calculator.calculateAgainst(holeCards, opponentCards, boardCards);
         }
         Card first = holeCards.get(0);
@@ -235,7 +236,8 @@ public class CalculateEquityInteractor implements CalculateEquityInputBoundary {
      *
      * @return null if every card is different, otherwise which card is repeated
      */
-    private static String findRepeatedCard(List<Card> holeCards, List<Card> boardCards, List<Card> opponentCards) {
+    private static String findRepeatedCard(List<Card> holeCards, List<Card> boardCards,
+                                           List<Card> opponentCards) {
         List<Card> all = new ArrayList<>(holeCards);
         all.addAll(boardCards);
         all.addAll(opponentCards);

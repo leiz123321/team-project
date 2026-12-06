@@ -11,7 +11,8 @@ public abstract class LlmProvider implements LlmApi {
     private final String defaultModel;
     private final List<String> keyVariables;
 
-    protected LlmProvider(String id, String displayName, String baseUrl, String defaultModel, String... keyVariables) {
+    protected LlmProvider(String id, String displayName, String baseUrl,
+                          String defaultModel, String... keyVariables) {
         this.id = id;
         this.displayName = displayName;
         this.baseUrl = baseUrl;

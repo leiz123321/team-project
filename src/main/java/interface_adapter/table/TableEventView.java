@@ -23,43 +23,69 @@ import java.util.List;
  */
 public final class TableEventView {
 
-    /** The type of the event in which a player posts a blind. */
+    /**
+     * The type of the event in which a player posts a blind.
+     */
     public static final String BLIND = "BLIND";
 
-    /** The type of the event in which a player folds. */
+    /**
+     * The type of the event in which a player folds.
+     */
     public static final String FOLD = "FOLD";
 
-    /** The type of the event in which a player checks. */
+    /**
+     * The type of the event in which a player checks.
+     */
     public static final String CHECK = "CHECK";
 
-    /** The type of the event in which a player calls. */
+    /**
+     * The type of the event in which a player calls.
+     */
     public static final String CALL = "CALL";
 
-    /** The type of the event in which a player makes the first bet of a betting round. */
+    /**
+     * The type of the event in which a player makes the first bet of a betting round.
+     */
     public static final String BET = "BET";
 
-    /** The type of the event in which a player raises. */
+    /**
+     * The type of the event in which a player raises.
+     */
     public static final String RAISE = "RAISE";
 
-    /** The type of the event in which the unmatched part of a bet goes back to its owner. */
+    /**
+     * The type of the event in which the unmatched part of a bet goes back to its owner.
+     */
     public static final String REFUND = "REFUND";
 
-    /** The type of the event in which the first three community cards are revealed. */
+    /**
+     * The type of the event in which the first three community cards are revealed.
+     */
     public static final String FLOP = "FLOP";
 
-    /** The type of the event in which the fourth community card is revealed. */
+    /**
+     * The type of the event in which the fourth community card is revealed.
+     */
     public static final String TURN = "TURN";
 
-    /** The type of the event in which the fifth community card is revealed. */
+    /**
+     * The type of the event in which the fifth community card is revealed.
+     */
     public static final String RIVER = "RIVER";
 
-    /** The type of the event in which a player shows their hole cards. */
+    /**
+     * The type of the event in which a player shows their hole cards.
+     */
     public static final String SHOWDOWN = "SHOWDOWN";
 
-    /** The type of the event in which a player wins the whole pot. */
+    /**
+     * The type of the event in which a player wins the whole pot.
+     */
     public static final String WIN = "WIN";
 
-    /** The type of the event in which a player receives their share of a split pot. */
+    /**
+     * The type of the event in which a player receives their share of a split pot.
+     */
     public static final String SPLIT = "SPLIT";
 
     private final String type;
@@ -72,18 +98,19 @@ public final class TableEventView {
     /**
      * Creates an event.
      *
-     * @param type the kind of event: one of the constants of this class
-     * @param actor who the event is about: {@link TableState#HUMAN},
-     *        {@link TableState#OPPONENT}, or {@link TableState#NONE}
+     * @param type   the kind of event: one of the constants of this class
+     * @param actor  who the event is about: {@link TableState#HUMAN},
+     *               {@link TableState#OPPONENT}, or {@link TableState#NONE}
      * @param amount the chips that moved with this event
-     * @param total the actor's whole bet on the current betting round after
-     *        the event
-     * @param cards the picture ids of the cards that became visible
-     * @param text a sentence about the event, without a full stop
+     * @param total  the actor's whole bet on the current betting round after
+     *               the event
+     * @param cards  the picture ids of the cards that became visible
+     * @param text   a sentence about the event, without a full stop
      * @throws IllegalArgumentException if type, actor, cards, or text is null
-     * @throws NullPointerException if cards contains null
+     * @throws NullPointerException     if cards contains null
      */
-    public TableEventView(String type, String actor, int amount, int total, List<String> cards, String text) {
+    public TableEventView(String type, String actor, int amount, int total,
+                          List<String> cards, String text) {
         if (type == null || actor == null || cards == null || text == null) {
             throw new IllegalArgumentException("type, actor, cards, and text must not be null");
         }

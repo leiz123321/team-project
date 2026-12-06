@@ -60,19 +60,20 @@ public class Game {
      * hole cards to each player and five face-down community cards.
      *
      * @param smallBlindPlayer the player who posts the small blind
-     * @param bigBlindPlayer the player who posts the big blind
-     * @param smallBlind the size of the small blind
-     * @param bigBlind the size of the big blind
-     * @param deck the deck to deal from
-     * @param random the source of randomness for the shuffle
+     * @param bigBlindPlayer   the player who posts the big blind
+     * @param smallBlind       the size of the small blind
+     * @param bigBlind         the size of the big blind
+     * @param deck             the deck to deal from
+     * @param random           the source of randomness for the shuffle
      * @throws IllegalArgumentException if an argument is null, both players are
-     *         the same, the blinds are not positive with the small blind no
-     *         larger than the big blind, or a player has fewer chips than the
-     *         big blind
+     *                                  the same, the blinds are not positive with the small
+     *                                  blind no larger than the big blind, or a player
+     *                                  has fewer chips than the big blind
      */
     public Game(Player smallBlindPlayer, Player bigBlindPlayer, int smallBlind, int bigBlind,
                 Deck deck, Random random) {
-        this(smallBlindPlayer, bigBlindPlayer, smallBlind, bigBlind, deck, random, null);
+        this(smallBlindPlayer, bigBlindPlayer, smallBlind, bigBlind,
+                deck, random, null);
     }
 
     Game(Player smallBlindPlayer, Player bigBlindPlayer, int smallBlind, int bigBlind,
@@ -84,12 +85,13 @@ public class Game {
             throw new IllegalArgumentException("a game needs two different players");
         }
         if (smallBlind <= 0 || smallBlind > bigBlind) {
-            throw new IllegalArgumentException("blinds must be positive, small blind at most the big blind");
+            throw new IllegalArgumentException("blinds must be positive, " +
+                    "small blind at most the big blind");
         }
         if (smallBlindPlayer.getChips() < bigBlind || bigBlindPlayer.getChips() < bigBlind) {
             throw new IllegalArgumentException("each player needs at least the big blind");
         }
-        this.players = new Player[] {smallBlindPlayer, bigBlindPlayer};
+        this.players = new Player[]{smallBlindPlayer, bigBlindPlayer};
         this.bigBlind = bigBlind;
         this.opponentProfile = opponentProfile;
 
@@ -133,7 +135,10 @@ public class Game {
         return this.board;
     }
 
-    /** The profile chosen when the hand was dealt, or null for a hand dealt without opponent settings. */
+    /**
+     * The profile chosen when the hand was dealt, or null for a hand
+     * dealt without opponent settings.
+     */
     public BotProfile getOpponentProfile() {
         return this.opponentProfile;
     }
@@ -205,8 +210,8 @@ public class Game {
      * @param player one of the two players of this hand
      * @return the value of that player's best hand
      * @throws IllegalArgumentException if the player is not in this hand
-     * @throws IllegalStateException if fewer than three community cards are
-     *         revealed
+     * @throws IllegalStateException    if fewer than three community cards are
+     *                                  revealed
      */
     public HandValue getHandValue(Player player) {
         int index = indexOf(player);
@@ -228,11 +233,11 @@ public class Game {
      *
      * @param player one of the two players of this hand
      * @return a new list of the five cards: the player's hole cards among
-     *         them first, then the community cards in the order they were
-     *         revealed
+     * them first, then the community cards in the order they were
+     * revealed
      * @throws IllegalArgumentException if the player is not in this hand
-     * @throws IllegalStateException if fewer than three community cards are
-     *         revealed
+     * @throws IllegalStateException    if fewer than three community cards are
+     *                                  revealed
      */
     public List<Card> getBestFive(Player player) {
         int index = indexOf(player);
@@ -282,15 +287,13 @@ public class Game {
         legal.add(ActionType.FOLD);
         if (getAmountToCall() == 0) {
             legal.add(ActionType.CHECK);
-        }
-        else {
+        } else {
             legal.add(ActionType.CALL);
         }
         if (canWager()) {
             if (this.currentBet == 0) {
                 legal.add(ActionType.BET);
-            }
-            else {
+            } else {
                 legal.add(ActionType.RAISE);
             }
         }
@@ -308,8 +311,7 @@ public class Game {
         int fullWager;
         if (this.currentBet == 0) {
             fullWager = this.bigBlind;
-        }
-        else {
+        } else {
             fullWager = this.currentBet + this.lastRaiseSize;
         }
         return Math.min(fullWager, getMaxWager());
@@ -374,7 +376,7 @@ public class Game {
      * of the hand.
      *
      * @param action the action to apply
-     * @throws IllegalStateException if the hand is over
+     * @throws IllegalStateException    if the hand is over
      * @throws IllegalArgumentException if the action is not legal now
      */
     public void apply(Action action) {
@@ -428,8 +430,7 @@ public class Game {
         boolean nobodyCanBet = player.getChips() == 0 || this.players[opponent].getChips() == 0;
         if (betsMatch && (this.acted[opponent] || nobodyCanBet)) {
             endBettingRound();
-        }
-        else {
+        } else {
             this.toAct = opponent;
         }
     }
@@ -459,14 +460,12 @@ public class Game {
                 || this.players[BIG_BLIND].getChips() == 0;
         if (this.street == Street.RIVER) {
             showdown();
-        }
-        else if (someoneAllIn) {
+        } else if (someoneAllIn) {
             while (this.board.getRevealedCount() < BOARD_SIZE) {
                 revealNext();
             }
             showdown();
-        }
-        else {
+        } else {
             revealNext();
             for (int i = 0; i < PLAYER_COUNT; i++) {
                 this.streetBets[i] = 0;
@@ -485,20 +484,19 @@ public class Game {
             this.board.revealFlop();
             this.street = Street.FLOP;
             eventType = HandEventType.FLOP;
-        }
-        else if (revealed == FLOP_SIZE) {
+        } else if (revealed == FLOP_SIZE) {
             this.board.revealTurn();
             this.street = Street.TURN;
             eventType = HandEventType.TURN;
-        }
-        else {
+        } else {
             this.board.revealRiver();
             this.street = Street.RIVER;
             eventType = HandEventType.RIVER;
         }
         List<Card> shown = this.board.getRevealedCards();
         List<String> newCards = textsOf(shown.subList(revealed, shown.size()));
-        this.events.add(new HandEvent(eventType, null, 0, 0, newCards, NO_DETAIL));
+        this.events.add(new HandEvent(eventType, null,
+                0, 0, newCards, NO_DETAIL));
     }
 
     private void showdown() {
@@ -510,11 +508,9 @@ public class Game {
         int result = smallBlindValue.compareTo(bigBlindValue);
         if (result > 0) {
             award(this.players[SMALL_BLIND]);
-        }
-        else if (result < 0) {
+        } else if (result < 0) {
             award(this.players[BIG_BLIND]);
-        }
-        else {
+        } else {
             // An odd chip goes to the big blind, who is first to act after the flop.
             int half = this.pot / 2;
             this.players[SMALL_BLIND].win(half);
@@ -582,7 +578,7 @@ public class Game {
     /**
      * Builds the record of this finished hand for the history.
      *
-     * @param id an identifier for the record
+     * @param id       an identifier for the record
      * @param playedAt when the hand was played
      * @return the record
      * @throws IllegalStateException if the hand is not over

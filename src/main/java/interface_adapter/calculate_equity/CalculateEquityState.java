@@ -1,5 +1,7 @@
 package interface_adapter.calculate_equity;
 
+import java.util.List;
+
 /**
  * Everything the chance-of-winning screen shows, at one moment: either the
  * chances for the cards last entered, or why those cards could not be used,
@@ -10,6 +12,9 @@ package interface_adapter.calculate_equity;
  */
 public final class CalculateEquityState {
     private final boolean hasResult;
+    private final List<String> holeCards;
+    private final List<String> opponentCards;
+    private final List<String> boardCards;
     private final String cards;
     private final String situation;
     private final String startingHand;
@@ -26,6 +31,9 @@ public final class CalculateEquityState {
 
     private CalculateEquityState(Builder builder) {
         this.hasResult = builder.hasResult;
+        this.holeCards = builder.holeCards;
+        this.opponentCards = builder.opponentCards;
+        this.boardCards = builder.boardCards;
         this.cards = builder.cards;
         this.situation = builder.situation;
         this.startingHand = builder.startingHand;
@@ -48,17 +56,46 @@ public final class CalculateEquityState {
         return new Builder().build();
     }
 
-    /** Returns true if the state holds chances to show. */
+    /**
+     * Returns true if the state holds chances to show.
+     */
     public boolean hasResult() {
         return this.hasResult;
     }
 
-    /** Returns the cards the chances are for, for example "A♠ K♠ | Q♠ J♠ 10♠". */
+    /**
+     * Returns the user's hole cards the chances are for, each as text such as
+     * "A♠", in a list that cannot be changed; empty when there is no result.
+     */
+    public List<String> getHoleCards() {
+        return this.holeCards;
+    }
+
+    /**
+     * Returns the opponent's cards the chances are against, or an empty list
+     * when the opponent may hold any two cards or there is no result.
+     */
+    public List<String> getOpponentCards() {
+        return this.opponentCards;
+    }
+
+    /**
+     * Returns the community cards the chances are for, from none to five.
+     */
+    public List<String> getBoardCards() {
+        return this.boardCards;
+    }
+
+    /** 
+     * Returns the cards the chances are for, for example "A♠ K♠ | Q♠ J♠ 10♠". 
+     */
     public String getCards() {
         return this.cards;
     }
 
-    /** Returns the betting round the cards describe, for example "On the flop". */
+    /**
+     * Returns the betting round the cards describe, for example "On the flop".
+     */
     public String getSituation() {
         return this.situation;
     }
@@ -79,47 +116,65 @@ public final class CalculateEquityState {
         return this.handName;
     }
 
-    /** Returns the chance of winning, between 0 and 1. */
+    /**
+     * Returns the chance of winning, between 0 and 1.
+     */
     public double getWin() {
         return this.win;
     }
 
-    /** Returns the chance of tying, between 0 and 1. */
+    /**
+     * Returns the chance of tying, between 0 and 1.
+     */
     public double getTie() {
         return this.tie;
     }
 
-    /** Returns the chance of losing, between 0 and 1. */
+    /**
+     * Returns the chance of losing, between 0 and 1.
+     */
     public double getLose() {
         return this.lose;
     }
 
-    /** Returns the chance of winning as a percentage, for example "62.3%". */
+    /**
+     * Returns the chance of winning as a percentage, for example "62.3%".
+     */
     public String getWinText() {
         return this.winText;
     }
 
-    /** Returns the chance of tying as a percentage. */
+    /**
+     * Returns the chance of tying as a percentage.
+     */
     public String getTieText() {
         return this.tieText;
     }
 
-    /** Returns the chance of losing as a percentage. */
+    /**
+     * Returns the chance of losing as a percentage.
+     */
     public String getLoseText() {
         return this.loseText;
     }
 
-    /** Returns the share of the pot the user can expect, as a percentage. */
+    /**
+     * Returns the share of the pot the user can expect, as a percentage.
+     */
     public String getEquityText() {
         return this.equityText;
     }
 
-    /** Returns how the chances were worked out, as a sentence. */
+    /**
+     * Returns how the chances were worked out, as a sentence.
+     */
     public String getMethod() {
         return this.method;
     }
 
-    /** Returns why the cards could not be used, or an empty text if they could. */
+    /**
+     * Returns why the cards could not be used, or an empty text if they could.
+     */
     public String getErrorMessage() {
         return this.errorMessage;
     }
@@ -130,6 +185,9 @@ public final class CalculateEquityState {
      */
     public static final class Builder {
         private boolean hasResult;
+        private List<String> holeCards = List.of();
+        private List<String> opponentCards = List.of();
+        private List<String> boardCards = List.of();
         private String cards = "";
         private String situation = "";
         private String startingHand = "";
@@ -150,8 +208,8 @@ public final class CalculateEquityState {
          *
          * @return this builder
          */
-        public Builder setChances(double winChance, String winPercent, double tieChance, String tiePercent,
-                                  double loseChance, String losePercent) {
+        public Builder setChances(double winChance, String winPercent, double tieChance,
+                                  String tiePercent, double loseChance, String losePercent) {
             this.hasResult = true;
             this.win = winChance;
             this.winText = winPercent;
@@ -159,6 +217,21 @@ public final class CalculateEquityState {
             this.tieText = tiePercent;
             this.lose = loseChance;
             this.loseText = losePercent;
+            return this;
+        }
+
+        /**
+         * Sets each group of cards the chances are for, for the screen to draw.
+         *
+         * @param hole the user's hole cards as text
+         * @param opponent the opponent's cards as text, or an empty list
+         * @param board the community cards as text
+         * @return this builder
+         */
+        public Builder setCardLists(List<String> hole, List<String> opponent, List<String> board) {
+            this.holeCards = List.copyOf(hole);
+            this.opponentCards = List.copyOf(opponent);
+            this.boardCards = List.copyOf(board);
             return this;
         }
 
@@ -197,7 +270,9 @@ public final class CalculateEquityState {
             return this;
         }
 
-        /** Makes the state. */
+        /**
+         * Makes the state.
+         */
         public CalculateEquityState build() {
             return new CalculateEquityState(this);
         }

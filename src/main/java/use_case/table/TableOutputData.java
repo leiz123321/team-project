@@ -15,25 +15,39 @@ import java.util.List;
  */
 public final class TableOutputData {
 
-    /** The human player, as an actor, as the player to act, or as the winner. */
+    /**
+     * The human player, as an actor, as the player to act, or as the winner.
+     */
     public static final String HUMAN = "HUMAN";
 
-    /** The computer opponent, as an actor, as the player to act, or as the winner. */
+    /**
+     * The computer opponent, as an actor, as the player to act, or as the winner.
+     */
     public static final String OPPONENT = "OPPONENT";
 
-    /** The winner of a hand whose pot was split. */
+    /**
+     * The winner of a hand whose pot was split.
+     */
     public static final String SPLIT = "SPLIT";
 
-    /** Nobody or nothing: no actor, no player to act, no winner yet, no hand name, no decision. */
+    /**
+     * Nobody or nothing: no actor, no player to act, no winner yet, no hand name, no decision.
+     */
     public static final String NONE = "";
 
-    /** The opponent's action was chosen by the LLM. */
+    /**
+     * The opponent's action was chosen by the LLM.
+     */
     public static final String DECIDED_BY_LLM = "LLM";
 
-    /** The opponent's action was chosen by the built-in strategy. */
+    /**
+     * The opponent's action was chosen by the built-in strategy.
+     */
     public static final String DECIDED_BY_BUILT_IN = "BUILT_IN";
 
-    /** The value of each chance when the human's chances are not available. */
+    /**
+     * The value of each chance when the human's chances are not available.
+     */
     public static final double CHANCE_UNAVAILABLE = -1.0;
 
     private final int handNumber;
@@ -73,8 +87,9 @@ public final class TableOutputData {
                 || builder.opponentHandName == null || builder.decidedBy == null) {
             throw new IllegalArgumentException("texts must not be null");
         }
-        if (builder.humanCards == null || builder.opponentCards == null || builder.boardCards == null
-                || builder.legalActions == null || builder.winningCards == null || builder.events == null) {
+        if (builder.humanCards == null || builder.opponentCards == null
+                || builder.boardCards == null || builder.legalActions == null
+                || builder.winningCards == null || builder.events == null) {
             throw new IllegalArgumentException("lists must not be null");
         }
         this.handNumber = builder.handNumber;
@@ -553,7 +568,7 @@ public final class TableOutputData {
          * Sets who won the hand.
          *
          * @param value {@link TableOutputData#HUMAN}, {@link TableOutputData#OPPONENT},
-         *        {@link TableOutputData#SPLIT}, or {@link TableOutputData#NONE}
+         *              {@link TableOutputData#SPLIT}, or {@link TableOutputData#NONE}
          * @return this builder
          */
         public Builder setWinner(String value) {
@@ -565,7 +580,7 @@ public final class TableOutputData {
          * Sets whose turn it is.
          *
          * @param value {@link TableOutputData#HUMAN}, {@link TableOutputData#OPPONENT},
-         *        or {@link TableOutputData#NONE}
+         *              or {@link TableOutputData#NONE}
          * @return this builder
          */
         public Builder setToAct(String value) {
@@ -577,7 +592,7 @@ public final class TableOutputData {
          * Sets the kinds of action the human may take now.
          *
          * @param value names of {@code entity.ActionType}; empty unless it is
-         *        the human's turn
+         *              the human's turn
          * @return this builder
          */
         public Builder setLegalActions(List<String> value) {
@@ -679,7 +694,7 @@ public final class TableOutputData {
          * hand ended in a showdown.
          *
          * @param value the cards as text: the winner's best five, or both
-         *        players' best fives without repeats if the pot was split
+         *              players' best fives without repeats if the pot was split
          * @return this builder
          */
         public Builder setWinningCards(List<String> value) {
@@ -714,8 +729,8 @@ public final class TableOutputData {
          * Sets who chose the opponent's action reported here.
          *
          * @param value {@link TableOutputData#DECIDED_BY_LLM},
-         *        {@link TableOutputData#DECIDED_BY_BUILT_IN}, or
-         *        {@link TableOutputData#NONE}
+         *              {@link TableOutputData#DECIDED_BY_BUILT_IN}, or
+         *              {@link TableOutputData#NONE}
          * @return this builder
          */
         public Builder setDecidedBy(String value) {
@@ -728,7 +743,7 @@ public final class TableOutputData {
          *
          * @return the table, which cannot be changed
          * @throws IllegalArgumentException if a text or a list was set to null
-         * @throws NullPointerException if a list contains null
+         * @throws NullPointerException     if a list contains null
          */
         public TableOutputData build() {
             return new TableOutputData(this);

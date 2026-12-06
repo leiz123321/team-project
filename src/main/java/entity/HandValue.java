@@ -14,7 +14,7 @@ public final class HandValue implements Comparable<HandValue> {
     /**
      * Creates a hand value.
      *
-     * @param category the category of the hand
+     * @param category    the category of the hand
      * @param tiebreakers the ranks that break ties, most important first
      * @throws IllegalArgumentException if an argument is null
      */

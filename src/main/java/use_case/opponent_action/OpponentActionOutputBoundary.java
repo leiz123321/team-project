@@ -11,7 +11,7 @@ public interface OpponentActionOutputBoundary {
      * Shows the table after the computer opponent's action was applied.
      *
      * @param outputData the table; its events are only those caused by this
-     *        action, and {@code getDecidedBy()} says who chose it
+     *                   action, and {@code getDecidedBy()} says who chose it
      */
     void prepareSuccessView(TableOutputData outputData);
 

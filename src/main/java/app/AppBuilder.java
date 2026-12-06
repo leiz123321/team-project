@@ -24,7 +24,9 @@ import view.GameTableView;
 import view.HistoryView;
 import view.ViewManager;
 
-/** Connects each team screen to the same running game. */
+/**
+ * Connects each team screen to the same running game.
+ */
 public class AppBuilder {
     private static final Path DATA_DIRECTORY = Path.of("data");
     private static final String HISTORY_FILE = "hand_history.json";
@@ -34,29 +36,30 @@ public class AppBuilder {
         return createApplication(DATA_DIRECTORY, new LlmOpponentProviders(DATA_DIRECTORY));
     }
 
-    public static ViewManager createApplication(Path dataDirectory, OpponentActionDecisionDataAccessInterface decisions) {
+    public static ViewManager createApplication(
+            Path dataDirectory, OpponentActionDecisionDataAccessInterface decisions) {
         PokerSession session = new PokerSession(dataDirectory.resolve(HISTORY_FILE),
                 dataDirectory.resolve(PROFILE_FILE), decisions);
         ViewManager screens = new ViewManager();
         screens.addScreen("Play", createTable(session));
-        screens.addScreen("Opponent Settings", createSettingsView(session, decisions), session.configureBot::load);
+        screens.addScreen("Opponent Settings", createSettingsView(session, decisions),
+                session.configureBot::load);
         screens.addScreen("Chance of Winning", createEquityView());
         HistoryView history = new HistoryView(session.historyModel, session.viewHistory);
         screens.addScreen("Hand History", history, history::refresh);
         return screens;
     }
 
-    private static BotSettingsView createSettingsView(PokerSession session,
-            OpponentActionDecisionDataAccessInterface decisions) {
+    private static BotSettingsView createSettingsView(
+            PokerSession session, OpponentActionDecisionDataAccessInterface decisions) {
         List<String> styles = BotStrategyFactory.styleNames();
         ProviderSettingsDataAccessInterface settings;
         if (decisions instanceof ProviderSettingsDataAccessInterface) {
             settings = (ProviderSettingsDataAccessInterface) decisions;
-        }
-        else if (decisions instanceof LlmOpponentDataAccessObject) {
-            settings = new LlmOpponentProviders(null, List.of((LlmOpponentDataAccessObject) decisions));
-        }
-        else {
+        } else if (decisions instanceof LlmOpponentDataAccessObject) {
+            settings = new LlmOpponentProviders(null,
+                    List.of((LlmOpponentDataAccessObject) decisions));
+        } else {
             return new BotSettingsView(session.configureBot, session.settingsModel, styles);
         }
         ProviderSettingsViewModel providerModel = new ProviderSettingsViewModel();
@@ -67,16 +70,26 @@ public class AppBuilder {
     }
 
     public static GameTableView createTable() {
-        return createTable(DATA_DIRECTORY.resolve(HISTORY_FILE), new LlmOpponentProviders(DATA_DIRECTORY));
+        return createTable(DATA_DIRECTORY.resolve(HISTORY_FILE),
+                new LlmOpponentProviders(DATA_DIRECTORY));
     }
 
-    /** Creates a standalone table using the supplied history file and opponent. */
-    public static GameTableView createTable(Path historyFile, OpponentActionDecisionDataAccessInterface decisions) {
-        return createTable(new PokerSession(historyFile, historyFile.resolveSibling(PROFILE_FILE), decisions));
+    /**
+     * Creates a standalone table using the supplied history file and opponent.
+     *
+     * @param historyFile the file
+     * @param decisions the decisions
+     * @return a standalone table
+     */
+    public static GameTableView createTable(Path historyFile,
+                                            OpponentActionDecisionDataAccessInterface decisions) {
+        return createTable(new PokerSession(historyFile,
+                historyFile.resolveSibling(PROFILE_FILE), decisions));
     }
 
     private static GameTableView createTable(PokerSession session) {
-        return new GameTableView(session.tableModel, session.startHand, session.playerAction, session.opponentAction);
+        return new GameTableView(session.tableModel, session.startHand,
+                session.playerAction, session.opponentAction);
     }
 
     /**
@@ -85,7 +98,9 @@ public class AppBuilder {
      */
     public static EquityView createEquityView() {
         CalculateEquityViewModel model = new CalculateEquityViewModel();
-        CalculateEquityInteractor interactor = new CalculateEquityInteractor(new CalculateEquityPresenter(model));
-        return new EquityView(model, new CalculateEquityController(interactor), new RandomCards(new Random()));
+        CalculateEquityInteractor interactor =
+                new CalculateEquityInteractor(new CalculateEquityPresenter(model));
+        return new EquityView(model, new CalculateEquityController(interactor),
+                new RandomCards(new Random()));
     }
 }

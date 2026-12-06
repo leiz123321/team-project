@@ -12,7 +12,8 @@ public class ConfigureState {
     }
 
     // Because of the previous copy constructor, the default constructor must be explicit.
-    public ConfigureState() {}
+    public ConfigureState() {
+    }
 
     public String getStyleName() {
         return styleName;
@@ -26,7 +27,9 @@ public class ConfigureState {
         return aggression;
     }
 
-    public void setAggression(double aggression) {this.aggression = aggression; }
+    public void setAggression(double aggression) {
+        this.aggression = aggression;
+    }
 
     public String getConfigError() {
         return configError;

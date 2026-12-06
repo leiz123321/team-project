@@ -14,28 +14,44 @@ import use_case.table.TableOutputData;
  */
 public final class TableState {
 
-    /** The human player, as the winner of a hand or as the actor of an event. */
+    /**
+     * The human player, as the winner of a hand or as the actor of an event.
+     */
     public static final String HUMAN = TableOutputData.HUMAN;
 
-    /** The computer opponent, as the winner of a hand or as the actor of an event. */
+    /**
+     * The computer opponent, as the winner of a hand or as the actor of an event.
+     */
     public static final String OPPONENT = TableOutputData.OPPONENT;
 
-    /** The winner of a hand whose pot was split. */
+    /**
+     * The winner of a hand whose pot was split.
+     */
     public static final String SPLIT = TableOutputData.SPLIT;
 
-    /** Nobody or nothing: no winner yet, no actor, no hand name, no message, no decision. */
+    /**
+     * Nobody or nothing: no winner yet, no actor, no hand name, no message, no decision.
+     */
     public static final String NONE = TableOutputData.NONE;
 
-    /** The opponent's last action was chosen by the LLM. */
+    /**
+     * The opponent's last action was chosen by the LLM.
+     */
     public static final String DECIDED_BY_LLM = TableOutputData.DECIDED_BY_LLM;
 
-    /** The opponent's last action was chosen by the built-in strategy. */
+    /**
+     * The opponent's last action was chosen by the built-in strategy.
+     */
     public static final String DECIDED_BY_BUILT_IN = TableOutputData.DECIDED_BY_BUILT_IN;
 
-    /** The value of each chance when the human's chances are not available. */
+    /**
+     * The value of each chance when the human's chances are not available.
+     */
     public static final double CHANCE_UNAVAILABLE = TableOutputData.CHANCE_UNAVAILABLE;
 
-    /** The street of a table at which no hand has been dealt yet. */
+    /**
+     * The street of a table at which no hand has been dealt yet.
+     */
     public static final String FIRST_STREET = "PREFLOP";
 
     private final long revision;
@@ -85,8 +101,9 @@ public final class TableState {
                 || builder.errorMessage == null || builder.decidedBy == null) {
             throw new IllegalArgumentException("texts must not be null");
         }
-        if (builder.humanCards == null || builder.opponentCards == null || builder.boardCards == null
-                || builder.winningCards == null || builder.events == null) {
+        if (builder.humanCards == null || builder.opponentCards == null
+                || builder.boardCards == null || builder.winningCards == null
+                || builder.events == null) {
             throw new IllegalArgumentException("lists must not be null");
         }
         this.revision = builder.revision;
@@ -583,7 +600,7 @@ public final class TableState {
          * Sets the opponent's hole cards.
          *
          * @param value the picture ids of the two cards, {@link CardIds#BACK}
-         *        twice while they are hidden, or an empty list
+         *              twice while they are hidden, or an empty list
          * @return this builder
          */
         public Builder setOpponentCards(List<String> value) {
@@ -716,7 +733,7 @@ public final class TableState {
          * Sets who won the hand.
          *
          * @param value {@link TableState#HUMAN}, {@link TableState#OPPONENT},
-         *        {@link TableState#SPLIT}, or {@link TableState#NONE}
+         *              {@link TableState#SPLIT}, or {@link TableState#NONE}
          * @return this builder
          */
         public Builder setWinner(String value) {
@@ -893,8 +910,8 @@ public final class TableState {
          * Sets the cards that make the winning hand.
          *
          * @param value the picture ids of the winner's best five cards, or of
-         *        both players' best fives without repeats if the pot was
-         *        split, or an empty list
+         *              both players' best fives without repeats if the pot was
+         *              split, or an empty list
          * @return this builder
          */
         public Builder setWinningCards(List<String> value) {
@@ -928,7 +945,7 @@ public final class TableState {
          * Sets who chose the opponent's last action.
          *
          * @param value {@link TableState#DECIDED_BY_LLM},
-         *        {@link TableState#DECIDED_BY_BUILT_IN}, or {@link TableState#NONE}
+         *              {@link TableState#DECIDED_BY_BUILT_IN}, or {@link TableState#NONE}
          * @return this builder
          */
         public Builder setDecidedBy(String value) {
@@ -963,7 +980,7 @@ public final class TableState {
          *
          * @return the state, which cannot be changed
          * @throws IllegalArgumentException if a text or a list was set to null
-         * @throws NullPointerException if a list contains null
+         * @throws NullPointerException     if a list contains null
          */
         public TableState build() {
             return new TableState(this);

@@ -45,12 +45,17 @@ import use_case.opponent_action.OpponentUnavailableException;
  * minute.
  */
 public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAccessInterface {
-    private static final Path DEFAULT_SETTINGS_FILE = Paths.get("data", "llm.properties");
+    private static final Path DEFAULT_SETTINGS_FILE = Paths.get("data",
+            "llm.properties");
 
-    /** How long the service is left alone after a request that timed out. The message below calls it a minute. */
+    /**
+     * How long the service is left alone after a request that timed out.
+     * The message below calls it a minute.
+     */
     private static final long PAUSE_SECONDS = 60;
     private static final long PAUSE_NANOS = TimeUnit.SECONDS.toNanos(PAUSE_SECONDS);
-    private static final String PAUSED = "The LLM service did not answer in time and is left alone for a minute.";
+    private static final String PAUSED = "The LLM service did not answer in time and is left " +
+            "alone for a minute.";
 
     private final LlmSettings settings;
     private final LlmApi api;
@@ -120,12 +125,13 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
      *        moment, the way {@link System#nanoTime()} does
      * @throws IllegalArgumentException if an argument is null
      */
-    LlmOpponentDataAccessObject(LlmSettings settings, LlmTransport transport, LongSupplier nanoClock) {
+    LlmOpponentDataAccessObject(LlmSettings settings, LlmTransport transport,
+                                LongSupplier nanoClock) {
         this(settings, transport, nanoClock, null);
     }
 
-    LlmOpponentDataAccessObject(LlmSettings settings, LlmTransport transport, LongSupplier nanoClock,
-                                SavedApiKeyStore savedKeys) {
+    LlmOpponentDataAccessObject(LlmSettings settings, LlmTransport transport,
+                                LongSupplier nanoClock, SavedApiKeyStore savedKeys) {
         if (settings == null || transport == null || nanoClock == null) {
             throw new IllegalArgumentException("settings, transport, and clock must not be null");
         }
@@ -159,7 +165,8 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
     }
 
     /**
-     * Copies a valid key for this session. The caller owns the input array and can erase it after the call.
+     * Copies a valid key for this session. The caller owns the input array and
+     * can erase it after the call.
      * @return whether the input was accepted; an invalid entry preserves the previous key
      */
     public synchronized boolean setSessionApiKey(char[] candidate) {
@@ -177,7 +184,9 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
         return true;
     }
 
-    /** Erases the session override. Subsequent requests can use the remembered or startup key. */
+    /**
+     * Erases the session override. Subsequent requests can use the remembered or startup key.
+     */
     public synchronized void clearSessionApiKey() {
         if (this.sessionApiKey != null) {
             Arrays.fill(this.sessionApiKey, '\0');
@@ -185,7 +194,9 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
         }
     }
 
-    /** Stores a validated key for future launches. The caller retains ownership of the input array. */
+    /**
+     * Stores a validated key for future launches. The caller retains ownership of the input array.
+     */
     public void rememberApiKey(char[] candidate) {
         if (candidate == null) {
             throw new IllegalArgumentException("Enter a valid API key.");
@@ -201,13 +212,14 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
                 credentialStore().save(key);
                 replaceRememberedKey(key.clone());
             }
-        }
-        finally {
+        } finally {
             Arrays.fill(key, '\0');
         }
     }
 
-    /** Removes the durable copy. An explicitly entered session key continues to work. */
+    /**
+     * Removes the durable copy. An explicitly entered session key continues to work.
+     */
     public void forgetApiKey() {
         synchronized (savedKeyLock) {
             credentialStore().delete();
@@ -226,8 +238,7 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
         if (rememberedKey == null) {
             try {
                 rememberedKey = savedKeys == null ? new char[0] : savedKeys.load();
-            }
-            catch (IllegalStateException unavailable) {
+            } catch (IllegalStateException unavailable) {
                 // A locked or unavailable credential store does not prevent offline play.
                 rememberedKey = new char[0];
             }
@@ -274,7 +285,8 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
      * @throws IllegalArgumentException if context or profile is null
      */
     @Override
-    public Action decide(DecisionContext context, BotProfile profile) throws OpponentUnavailableException {
+    public Action decide(DecisionContext context, BotProfile profile)
+            throws OpponentUnavailableException {
         if (context == null || profile == null) {
             throw new IllegalArgumentException("context and profile must not be null");
         }
@@ -293,8 +305,7 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
                     LlmPrompt.userMessage(context), context.getLegalActionTypes());
             String answer = api.answerText(send(body, apiKey));
             return LlmDecisionParser.parse(answer, context);
-        }
-        catch (RuntimeException exception) {
+        } catch (RuntimeException exception) {
             throw unavailable("The LLM opponent failed", exception);
         }
     }
@@ -304,14 +315,14 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
         try {
             reply = this.transport.post(api.endpoint(settings.getBaseUrl(), settings.getModel()),
                     api.headers(apiKey), body);
-        }
-        catch (HttpTimeoutException exception) {
-            // A connection that could not be made in time ends here too. Either way the next turns do not wait.
+        } catch (HttpTimeoutException exception) {
+            // A connection that could not be made in time ends here too.
+            // Either way the next turns do not wait.
             startPause();
             long seconds = this.settings.getTimeout().getSeconds();
-            throw new OpponentUnavailableException("The LLM service did not answer within " + seconds + " s.");
-        }
-        catch (IOException exception) {
+            throw new OpponentUnavailableException("The LLM service did not answer within " +
+                    seconds + " s.");
+        } catch (IOException exception) {
             throw unavailable("The LLM service could not be reached", exception);
         }
         if (reply == null) {
