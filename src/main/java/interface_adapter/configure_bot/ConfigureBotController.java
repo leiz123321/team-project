@@ -3,6 +3,9 @@ package interface_adapter.configure_bot;
 import use_case.configure_bot.ConfigureBotInputBoundary;
 import use_case.configure_bot.ConfigureBotInputData;
 
+/**
+ * The controller for the Configure Bot Use Case.
+ */
 public class ConfigureBotController {
 
     private final ConfigureBotInputBoundary configureBotInteractor;

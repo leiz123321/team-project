@@ -3,6 +3,9 @@ package interface_adapter.configure_bot;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The view model for the Configure Bot Use Case.
+ */
 public class ConfigureBotViewModel {
 
     public static final String VIEW_NAME = "config";

@@ -140,7 +140,7 @@ final class Standing {
      *
      * @param boardCards how many community cards are revealed: 0, 3, 4, or 5
      * @return a copy of the chances; empty for the river, where the chance
-     * is the share
+     *     is the share
      */
     static double[] chances(int boardCards) {
         double[] table = ON_THE_RIVER;

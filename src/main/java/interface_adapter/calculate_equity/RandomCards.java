@@ -40,8 +40,8 @@ public class RandomCards {
         List<String> left = new ArrayList<>(CalculateEquityViewModel.CARD_CHOICES);
         left.removeAll(taken);
         if (count < 0 || count > left.size()) {
-            throw new IllegalArgumentException("cannot pick " + count + " of " +
-                    left.size() + " cards");
+            throw new IllegalArgumentException("cannot pick " + count + " of "
+                    + left.size() + " cards");
         }
         List<String> picked = new ArrayList<>();
         for (int i = 0; i < count; i++) {

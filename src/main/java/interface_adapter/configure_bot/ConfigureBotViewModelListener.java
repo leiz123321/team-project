@@ -1,5 +1,8 @@
 package interface_adapter.configure_bot;
 
+/**
+ * The view model listener for the Configure Bot Use Case.
+ */
 public interface ConfigureBotViewModelListener {
 
     /**

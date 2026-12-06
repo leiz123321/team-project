@@ -51,15 +51,15 @@ final class LlmDecisionParser {
         JSONObject decision = readObject(withoutCodeFence(answer));
         ActionType type = readActionType(decision);
         if (!context.isLegal(type)) {
-            throw new OpponentUnavailableException("The model chose " + type +
-                    ", which is not legal now.");
+            throw new OpponentUnavailableException("The model chose " + type
+                    + ", which is not legal now.");
         }
         int amount = 0;
         if (type == ActionType.BET || type == ActionType.RAISE) {
             amount = context.clampWager(readAmount(decision));
             if (amount <= 0) {
-                throw new OpponentUnavailableException("There is no legal amount to " +
-                        "bet or raise to.");
+                throw new OpponentUnavailableException("There is no legal amount to "
+                        + "bet or raise to.");
             }
         }
         return Action.of(type, amount);
@@ -91,8 +91,8 @@ final class LlmDecisionParser {
         try {
             return new JSONObject(text, STRICT);
         } catch (JSONException exception) {
-            throw new OpponentUnavailableException("The model's answer is not a single JSON " +
-                    "object.");
+            throw new OpponentUnavailableException("The model's answer is not a single JSON "
+                    + "object.");
         }
     }
 
@@ -105,8 +105,8 @@ final class LlmDecisionParser {
         try {
             return ActionType.valueOf((String) name);
         } catch (IllegalArgumentException exception) {
-            throw new OpponentUnavailableException("The model's answer names an action that does " +
-                    "not exist.");
+            throw new OpponentUnavailableException("The model's answer names an action that does "
+                    + "not exist.");
         }
     }
 
@@ -122,8 +122,8 @@ final class LlmDecisionParser {
     private static int readAmount(JSONObject decision) throws OpponentUnavailableException {
         Object value = decision.opt("amount");
         if (!(value instanceof Number)) {
-            throw new OpponentUnavailableException("The model's answer gives no amount to bet " +
-                    "or raise to.");
+            throw new OpponentUnavailableException("The model's answer gives no amount to bet "
+                    + "or raise to.");
         }
         try {
             BigDecimal number = new BigDecimal(value.toString());
@@ -137,8 +137,8 @@ final class LlmDecisionParser {
             }
             return amount;
         } catch (ArithmeticException | NumberFormatException exception) {
-            throw new OpponentUnavailableException("The model's amount to bet or raise to is not " +
-                    "a whole number.");
+            throw new OpponentUnavailableException("The model's amount to bet or raise to is not "
+                    + "a whole number.");
         }
     }
 }

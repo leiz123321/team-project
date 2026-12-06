@@ -84,8 +84,7 @@ public class HistoryView extends JPanel {
             ViewHistoryState next = model.getState();
             if (SwingUtilities.isEventDispatchThread()) {
                 show(next);
-            }
-            else {
+            } else {
                 SwingUtilities.invokeLater(() -> show(next));
             }
         });
@@ -145,12 +144,10 @@ public class HistoryView extends JPanel {
             int selected = state.getHandIds().indexOf(state.getSelectedHandId());
             if (state.hasSelection() && selected >= 0) {
                 this.hands.setSelectedIndex(selected);
-            }
-            else {
+            } else {
                 this.hands.clearSelection();
             }
-        }
-        finally {
+        } finally {
             this.updating = false;
         }
         this.message.setText(textOrSpace(state.getMessage()));

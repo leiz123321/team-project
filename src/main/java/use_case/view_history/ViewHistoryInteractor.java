@@ -84,8 +84,7 @@ public class ViewHistoryInteractor implements ViewHistoryInputBoundary {
     private List<HandRecord> load() {
         try {
             return this.history.loadAll();
-        }
-        catch (UncheckedIOException exception) {
+        } catch (UncheckedIOException exception) {
             this.outputBoundary.prepareFailView(UNREADABLE);
             return null;
         }
@@ -100,11 +99,9 @@ public class ViewHistoryInteractor implements ViewHistoryInputBoundary {
         HandResult result;
         if (record.getWinnerName() == null) {
             result = HandResult.SPLIT;
-        }
-        else if (record.getWinnerName().equals(this.humanName)) {
+        } else if (record.getWinnerName().equals(this.humanName)) {
             result = HandResult.WON;
-        }
-        else {
+        } else {
             result = HandResult.LOST;
         }
         return new HandSummary(record.getId(), record.getPlayedAt(), result, chipChange);
@@ -119,8 +116,7 @@ public class ViewHistoryInteractor implements ViewHistoryInputBoundary {
         for (int i = 0; i < names.size(); i++) {
             if (i == human) {
                 humanCards = record.getHoleCards().get(i);
-            }
-            else {
+            } else {
                 opponentName = names.get(i);
                 opponentCards = record.getHoleCards().get(i);
             }

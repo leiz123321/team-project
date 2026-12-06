@@ -10,8 +10,8 @@ public interface ConfigureBotInputBoundary {
      * Shows the currently stored settings.
      */
     default void load() {
-        throw new UnsupportedOperationException("This settings input " +
-                "boundary only supports saving.");
+        throw new UnsupportedOperationException("This settings input "
+                + "boundary only supports saving.");
     }
 
     /**

@@ -60,8 +60,8 @@ final class GeminiApi extends LlmProvider {
         try {
             JSONObject candidate = message.getJSONArray("candidates").getJSONObject(0);
             if (!"STOP".equals(candidate.optString("finishReason"))) {
-                throw new OpponentUnavailableException("Gemini did not return a complete " +
-                        "decision.");
+                throw new OpponentUnavailableException("Gemini did not return a complete "
+                        + "decision.");
             }
             JSONArray parts = candidate.getJSONObject("content").getJSONArray("parts");
             StringBuilder answer = new StringBuilder();

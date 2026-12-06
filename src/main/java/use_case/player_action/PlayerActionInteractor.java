@@ -26,8 +26,8 @@ import use_case.table.TableReporter;
 public class PlayerActionInteractor implements PlayerActionInputBoundary {
     private static final String NO_HAND = "There is no hand in progress.";
     private static final String NOT_YOUR_TURN = "It is not your turn.";
-    private static final String UNKNOWN_ACTION = "Unknown action \"%s\". Choose fold, check, " +
-            "call, bet, or raise.";
+    private static final String UNKNOWN_ACTION = "Unknown action \"%s\". Choose fold, check, "
+            + "call, bet, or raise.";
     private static final String CANNOT_CHECK = "You cannot check: it is %d to call.";
     private static final String NOTHING_TO_CALL = "There is nothing to call. You can check.";
     private static final String BET_INSTEAD = "There is no bet to raise. You can bet instead.";
@@ -35,8 +35,8 @@ public class PlayerActionInteractor implements PlayerActionInputBoundary {
     private static final String CANNOT_WAGER = "You cannot %s now. You can only call or fold.";
     private static final String WAGER_RANGE = "A %s must be between %d and %d.";
     private static final String WAGER_EXACT = "A %s must be exactly %d: all your chips.";
-    private static final String NOT_SAVED = "The hand is over, but it could not be " +
-            "saved to the history.";
+    private static final String NOT_SAVED = "The hand is over, but it could not be "
+            + "saved to the history.";
 
     private final PlayerActionGameDataAccessInterface gameDataAccess;
     private final PlayerActionHistoryDataAccessInterface historyDataAccess;

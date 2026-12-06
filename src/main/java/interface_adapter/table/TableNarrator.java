@@ -127,8 +127,8 @@ final class TableNarrator {
         String text;
         switch (event.getType()) {
             case TableEventView.BLIND:
-                text = who + verb(human, " post") + " the " +
-                        blindOf(human == table.isHumanSmallBlind())
+                text = who + verb(human, " post") + " the "
+                        + blindOf(human == table.isHumanSmallBlind())
                         + " blind of " + event.getAmount();
                 break;
             case TableEventView.FOLD:

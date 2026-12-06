@@ -202,8 +202,8 @@ final class LlmSettings {
     /** Returns a view of the usable characters so session input can stay in a mutable buffer. */
     static CharBuffer usableKey(CharBuffer candidate) {
         CharBuffer key = strip(candidate);
-        if (key.length() >= 2 && QUOTES.indexOf(key.charAt(0)) >= 0 &&
-                key.charAt(0) == key.charAt(key.length() - 1)) {
+        if (key.length() >= 2 && QUOTES.indexOf(key.charAt(0)) >= 0
+                && key.charAt(0) == key.charAt(key.length() - 1)) {
             key = strip(key.subSequence(1, key.length() - 1));
         }
         for (int i = 0; i < key.length(); i++) {
