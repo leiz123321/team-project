@@ -38,8 +38,8 @@ public class Match {
     public Match(String humanName, String computerName, int startingChips,
                  int smallBlind, int bigBlind) {
         if (smallBlind <= 0 || smallBlind > bigBlind) {
-            throw new IllegalArgumentException("blinds must be positive, " +
-                    "small blind at most the big blind");
+            throw new IllegalArgumentException("blinds must be positive, "
+                    + "small blind at most the big blind");
         }
         if (startingChips < bigBlind) {
             throw new IllegalArgumentException("each player needs at least the big blind");

@@ -86,8 +86,8 @@ public final class CalculateEquityState {
         return this.boardCards;
     }
 
-    /** 
-     * Returns the cards the chances are for, for example "A♠ K♠ | Q♠ J♠ 10♠". 
+    /**
+     * Returns the cards the chances are for, for example "A♠ K♠ | Q♠ J♠ 10♠".
      */
     public String getCards() {
         return this.cards;

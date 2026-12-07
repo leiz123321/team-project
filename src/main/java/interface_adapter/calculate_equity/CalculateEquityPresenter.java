@@ -12,11 +12,11 @@ import use_case.calculate_equity.CalculateEquityOutputData;
  */
 public class CalculateEquityPresenter implements CalculateEquityOutputBoundary {
     private static final String EXACT =
-            "Exact: every way the remaining cards can fall was counted, " +
-                    "against every hand the opponent could hold.";
+            "Exact: every way the remaining cards can fall was counted, "
+                    + "against every hand the opponent could hold.";
     private static final String EXACT_AGAINST_HAND =
-            "Exact: every way the remaining community cards can fall was counted, " +
-                    "against the opponent's two cards.";
+            "Exact: every way the remaining community cards can fall was counted, "
+                    + "against the opponent's two cards.";
     private static final String AGAINST = "  vs  ";
     private static final String FROM_TABLE =
             "Before the flop the chances are read from a table worked out in advance, "
@@ -62,7 +62,8 @@ public class CalculateEquityPresenter implements CalculateEquityOutputBoundary {
                         outputData.getTie(), percent(outputData.getTie()),
                         outputData.getLose(), percent(outputData.getLose()))
                 .setCards(hands + SEPARATOR + board)
-                .setCardLists(outputData.getHoleCards(), outputData.getOpponentCards(), outputData.getBoardCards())
+                .setCardLists(outputData.getHoleCards(), outputData.getOpponentCards(),
+                        outputData.getBoardCards())
                 .setSituation(situationOf(outputData.getStreet()))
                 .setStartingHand(startingHandOf(outputData))
                 .setHandName(handNameOf(outputData))

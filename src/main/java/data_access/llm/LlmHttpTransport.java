@@ -60,8 +60,8 @@ final class LlmHttpTransport implements LlmTransport {
             return new LlmHttpReply(response.statusCode(), response.body());
         } catch (TimeoutException exception) {
             pending.cancel(true);
-            throw new HttpTimeoutException("no complete reply within " +
-                    this.timeout.toMillis() + " ms");
+            throw new HttpTimeoutException("no complete reply within "
+                    + this.timeout.toMillis() + " ms");
         } catch (InterruptedException exception) {
             pending.cancel(true);
             Thread.currentThread().interrupt();

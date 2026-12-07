@@ -129,22 +129,22 @@ public class CardGraphic extends JComponent {
         Graphics2D g = (Graphics2D) graphics.create();
         try {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-            Shape outline = new RoundRectangle2D.Float(0.5f, 0.5f, getWidth() - 1f, getHeight() - 1f,
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+                    RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            Shape outline = new RoundRectangle2D.Float(0.5f, 0.5f,
+                    getWidth() - 1f, getHeight() - 1f,
                     CORNER_ARC, CORNER_ARC);
             if (this.faceDown) {
                 paintBack(g, outline);
-            }
-            else if (this.card.isEmpty()) {
+            } else if (this.card.isEmpty()) {
                 g.setColor(EMPTY_EDGE);
-                g.setStroke(new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 10f, DASHES, 0f));
+                g.setStroke(new BasicStroke(1f, BasicStroke.CAP_BUTT,
+                        BasicStroke.JOIN_ROUND, 10f, DASHES, 0f));
                 g.draw(outline);
-            }
-            else {
+            } else {
                 paintFace(g, outline);
             }
-        }
-        finally {
+        } finally {
             g.dispose();
         }
     }
@@ -153,8 +153,9 @@ public class CardGraphic extends JComponent {
         g.setColor(BACK);
         g.fill(outline);
         Graphics2D pattern = (Graphics2D) g.create();
-        pattern.clip(new RoundRectangle2D.Float(BACK_INSET, BACK_INSET, getWidth() - 2f * BACK_INSET,
-                getHeight() - 2f * BACK_INSET, CORNER_ARC / 2, CORNER_ARC / 2));
+        pattern.clip(new RoundRectangle2D.Float(BACK_INSET, BACK_INSET,
+                getWidth() - 2f * BACK_INSET, getHeight() - 2f * BACK_INSET,
+                CORNER_ARC / 2, CORNER_ARC / 2));
         pattern.setColor(BACK_PATTERN);
         for (int x = -getHeight(); x < getWidth(); x += PATTERN_GAP) {
             pattern.drawLine(x, 0, x + getHeight(), getHeight());

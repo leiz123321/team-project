@@ -1,5 +1,8 @@
 package interface_adapter.configure_bot;
 
+/**
+ * The class containing the state information of the configure bot view.
+ */
 public class ConfigureState {
     private String styleName = "";
     private double aggression = 0.0;

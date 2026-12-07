@@ -24,8 +24,10 @@ public interface ConfigureBotDataAccessInterface {
     String getStyleName();
 
     /**
+     * Returns the aggression from file.
+     *
      * @deprecated This integer accessor truncates fractional aggression. Use
-     * {@link #load()} and {@link BotProfile#getAggression()}.
+     *     {@link #load()} and {@link BotProfile#getAggression()}.
      */
     @Deprecated
     int getAggression();

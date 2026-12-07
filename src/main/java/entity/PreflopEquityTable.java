@@ -111,7 +111,7 @@ public class PreflopEquityTable {
      * @param first  one hole card
      * @param second the other hole card
      * @return 1 for the strongest kind, a pair of aces, up to 169 for the
-     * weakest; kinds with the same share have the same rank
+     *     weakest; kinds with the same share have the same rank
      * @throws IllegalArgumentException if a card is null or both are the same card
      */
     public int rank(Card first, Card second) {
@@ -177,8 +177,8 @@ public class PreflopEquityTable {
         int high = Math.max(first.getRank().ordinal(), second.getRank().ordinal());
         int low = Math.min(first.getRank().ordinal(), second.getRank().ordinal());
         if (first.getSuit() == second.getSuit()) {
-            return new int[]{high, low};
+            return new int[] {high, low};
         }
-        return new int[]{low, high};
+        return new int[] {low, high};
     }
 }

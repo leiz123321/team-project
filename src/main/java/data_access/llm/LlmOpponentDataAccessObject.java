@@ -54,8 +54,8 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
      */
     private static final long PAUSE_SECONDS = 60;
     private static final long PAUSE_NANOS = TimeUnit.SECONDS.toNanos(PAUSE_SECONDS);
-    private static final String PAUSED = "The LLM service did not answer in time and is left " +
-            "alone for a minute.";
+    private static final String PAUSED = "The LLM service did not answer in time and is left "
+            + "alone for a minute.";
 
     private final LlmSettings settings;
     private final LlmApi api;
@@ -167,6 +167,7 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
     /**
      * Copies a valid key for this session. The caller owns the input array and
      * can erase it after the call.
+     *
      * @return whether the input was accepted; an invalid entry preserves the previous key
      */
     public synchronized boolean setSessionApiKey(char[] candidate) {
@@ -320,8 +321,8 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
             // Either way the next turns do not wait.
             startPause();
             long seconds = this.settings.getTimeout().getSeconds();
-            throw new OpponentUnavailableException("The LLM service did not answer within " +
-                    seconds + " s.");
+            throw new OpponentUnavailableException("The LLM service did not answer within "
+                    + seconds + " s.");
         } catch (IOException exception) {
             throw unavailable("The LLM service could not be reached", exception);
         }

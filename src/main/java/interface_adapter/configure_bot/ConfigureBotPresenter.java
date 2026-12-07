@@ -3,6 +3,9 @@ package interface_adapter.configure_bot;
 import use_case.configure_bot.ConfigureBotOutputBoundary;
 import use_case.configure_bot.ConfigureBotOutputData;
 
+/**
+ * The presenter for the Configure Bot Use Case.
+ */
 public class ConfigureBotPresenter implements ConfigureBotOutputBoundary {
 
     private final ConfigureBotViewModel configureBotViewModel;

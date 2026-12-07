@@ -2,6 +2,9 @@ package use_case.configure_bot;
 
 import entity.BotProfile;
 
+/**
+ * The interactor for the Configure Bot Use Case.
+ */
 public class ConfigureBotInteractor implements ConfigureBotInputBoundary {
     private final ConfigureBotDataAccessInterface dataAccessObject;
     private final ConfigureBotOutputBoundary presenter;

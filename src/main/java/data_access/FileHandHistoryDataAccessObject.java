@@ -120,8 +120,8 @@ public class FileHandHistoryDataAccessObject implements PlayerActionHistoryDataA
             records.addAll(this.unsaved);
             return records;
         } catch (IOException exception) {
-            throw new UncheckedIOException("Could not read hand history from " +
-                    this.file, exception);
+            throw new UncheckedIOException("Could not read hand history from "
+                    + this.file, exception);
         }
     }
 
