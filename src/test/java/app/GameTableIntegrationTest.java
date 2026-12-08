@@ -45,6 +45,7 @@ class GameTableIntegrationTest {
         }));
         click(table, "New Hand");
         await(() -> button(table, "Raise").isEnabled(), "human to act after the blinds");
+        assertWagerPresets(table, "20", "1000");
         onEdt(() -> {
             assertTrue(hasLabel(table, "Pot:   15"));
             // The computer's cards are drawn face down, yours face up, and no community card is dealt yet.
@@ -65,12 +66,15 @@ class GameTableIntegrationTest {
         click(table, "Call 5");
         // The computer checks twice: once to close preflop, then first to act on the flop.
         await(() -> hasLabel(table, "FLOP") && button(table, "Check").isEnabled(), "human turn on the flop");
+        assertWagerPresets(table, "10", "990");
         assertEquals(2, computerActions.get());
         assertEquals(3, (int) onEdt(() -> faceUpCards(table, "board-card", 5)), "the flop is drawn");
         assertTrue(onEdt(() -> hasLabel(table, "Pot:   20")));
         click(table, "Fold");
         await(() -> button(table, "New Hand").isEnabled() && hasLabel(table, "Hand complete"), "hand settlement");
 
+        assertFalse(onEdt(() -> button(table, "Low").isEnabled()));
+        assertFalse(onEdt(() -> button(table, "All In").isEnabled()));
         List<HandRecord> records = new FileHandHistoryDataAccessObject(historyFile).loadAll();
         assertEquals(1, records.size());
         assertEquals(3, records.get(0).getBoardCards().size());
@@ -134,6 +138,13 @@ class GameTableIntegrationTest {
             assertTrue(System.nanoTime() < deadline, description);
             Thread.sleep(20);
         }
+    }
+
+    private static void assertWagerPresets(GameTableView table, String low, String allIn) throws Exception {
+        click(table, "All In");
+        assertEquals(allIn, onEdt(() -> field(table).getText()));
+        click(table, "Low");
+        assertEquals(low, onEdt(() -> field(table).getText()));
     }
 
     private static <T> T onEdt(Callable<T> task) throws Exception {

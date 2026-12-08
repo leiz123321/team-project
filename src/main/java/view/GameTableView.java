@@ -49,6 +49,8 @@ public class GameTableView extends JPanel {
     private final JButton bet = new JButton("Bet");
     private final JButton raise = new JButton("Raise");
     private final JTextField amount = new JTextField(5);
+    private final JButton low = new JButton("Low");
+    private final JButton allIn = new JButton("All In");
     private final JLabel wagerLabel = new JLabel("Round total");
     private final JLabel heading = new JLabel();
     private final JLabel turn = new JLabel();
@@ -104,7 +106,7 @@ public class GameTableView extends JPanel {
         controls.add(message);
         controls.add(feedback);
         controls.add(row(fold, check, call, retry));
-        controls.add(row(wagerLabel, amount, bet, raise));
+        controls.add(row(wagerLabel, amount, low, allIn, bet, raise));
         wagerLabel.setLabelFor(amount);
         add(controls, BorderLayout.SOUTH);
 
@@ -115,6 +117,10 @@ public class GameTableView extends JPanel {
         fold.addActionListener(event -> runAction(player::fold));
         check.addActionListener(event -> runAction(player::check));
         call.addActionListener(event -> runAction(player::call));
+        low.setToolTipText("Set the round total to the minimum legal wager");
+        allIn.setToolTipText("Set the round total to all your chips");
+        low.addActionListener(event -> amount.setText(Integer.toString(table.getMinWager())));
+        allIn.addActionListener(event -> amount.setText(Integer.toString(table.getMaxWager())));
         bet.addActionListener(event -> submitWager(PlayerActionController.BET));
         raise.addActionListener(event -> submitWager(PlayerActionController.RAISE));
         retry.addActionListener(event -> runAction(opponent::execute));
@@ -215,7 +221,10 @@ public class GameTableView extends JPanel {
         call.setText(table.canCall() ? "Call " + table.getCallAmount() : "Call");
         bet.setEnabled(acting && table.canBet());
         raise.setEnabled(acting && table.canRaise());
-        amount.setEnabled(bet.isEnabled() || raise.isEnabled());
+        boolean canWager = bet.isEnabled() || raise.isEnabled();
+        amount.setEnabled(canWager);
+        low.setEnabled(canWager);
+        allIn.setEnabled(canWager);
         String range = table.getMinWager() + "–" + table.getMaxWager();
         wagerLabel.setText(amount.isEnabled() ? "Round total (" + range + ")" : "Round total");
         retry.setVisible(!busy && table.isOpponentToAct() && !feedback.getText().isBlank());
