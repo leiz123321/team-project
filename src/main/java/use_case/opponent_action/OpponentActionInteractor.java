@@ -123,6 +123,11 @@ public class OpponentActionInteractor implements OpponentActionInputBoundary {
     }
 
     @Override
+    public boolean isConfigured() {
+        return this.decisionDataAccess.isConfigured();
+    }
+
+    @Override
     public void execute() {
         Match match = this.gameDataAccess.getMatch();
         Game game = handInProgress(match);

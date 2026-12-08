@@ -85,6 +85,41 @@ public final class LlmOpponentProviders implements ProviderSettingsDataAccessInt
         find(name).forgetApiKey();
     }
 
+    @Override
+    public boolean isConfigured() {
+        return selected.isConfigured();
+    }
+
+    @Override
+    public List<String> savedKeyNames(String provider) {
+        return find(provider).savedKeyNames();
+    }
+
+    @Override
+    public String selectedKeyName(String provider) {
+        return find(provider).selectedKeyName();
+    }
+
+    @Override
+    public void rememberApiKey(String provider, String keyName, char[] key) {
+        find(provider).rememberApiKey(keyName, key);
+    }
+
+    @Override
+    public void selectSavedKey(String provider, String keyName) {
+        find(provider).selectSavedKey(keyName);
+    }
+
+    @Override
+    public void forgetApiKey(String provider, String keyName) {
+        find(provider).forgetApiKey(keyName);
+    }
+
+    @Override
+    public void testApi(String provider) throws OpponentUnavailableException {
+        find(provider).testApi();
+    }
+
     private LlmOpponentDataAccessObject find(String name) {
         LlmOpponentDataAccessObject opponent = opponents.get(name);
         if (opponent == null) {

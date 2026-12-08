@@ -1,28 +1,24 @@
 package data_access.llm;
 
 import java.io.IOException;
+import java.math.BigInteger;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import java.nio.file.attribute.BasicFileAttributes;
-import java.util.Locale;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.List;
 
-import com.github.javakeyring.Keyring;
-import com.github.javakeyring.KeyringStorageType;
-import com.github.javakeyring.PasswordAccessException;
-
-/**
- * Stores the key in the current OS user's credential manager.
- * Only an empty opt-in marker goes on disk.
- */
+/** Stores keys in the user's native keyring. The marker contains only profile names. */
 final class SystemApiKeyStore implements SavedApiKeyStore {
-    private static final String SERVICE = "io.github.leiz123321.team-project.poker";
     private static final Object LOCK = new Object();
-    private final String account;
+    private final String baseAccount;
     private final Path marker;
+    private final Vault vault;
 
     SystemApiKeyStore() {
         this(LlmProviders.anthropic());
@@ -33,46 +29,90 @@ final class SystemApiKeyStore implements SavedApiKeyStore {
     }
 
     SystemApiKeyStore(LlmProvider provider, Path directory) {
-        this.account = provider.id() + "-api-key";
-        this.marker = directory.resolve(provider.keyMarkerName()).toAbsolutePath();
+        this(provider, directory.resolve(provider.keyMarkerName()), new NativeApiKeyVault());
     }
 
     SystemApiKeyStore(Path marker) {
-        this.account = LlmProviders.anthropic().id() + "-api-key";
+        this(LlmProviders.anthropic(), marker, new NativeApiKeyVault());
+    }
+
+    SystemApiKeyStore(LlmProvider provider, Path marker, Vault vault) {
+        this.baseAccount = provider.id() + "-api-key";
         this.marker = marker.toAbsolutePath();
+        this.vault = vault;
+    }
+
+    @Override
+    public List<String> names() {
+        return metadata().names;
+    }
+
+    @Override
+    public String selectedName() {
+        return metadata().selected;
+    }
+
+    private KeyProfileIndex metadata() {
+        try {
+            return KeyProfileIndex.read(marker);
+        } catch (IOException | RuntimeException failure) {
+            throw storeFailure();
+        }
     }
 
     @Override
     public char[] load() {
-        return access(false, new char[0], (ring, remembered) -> {
-            try {
-                return ring.getPassword(SERVICE, account).toCharArray();
-            } catch (PasswordAccessException failure) {
-                if (!missingItem(failure)) {
-                    throw failure;
+        return access(false, index -> {
+            while (!index.names.isEmpty()) {
+                char[] result = vault.read(account(index.selected));
+                if (result.length != 0) {
+                    return result;
                 }
-                Files.deleteIfExists(marker);
-                return new char[0];
+                // The user can also remove an item directly from their OS credential manager.
+                index = index.remove(index.selected);
+                index.write(marker);
             }
+            return new char[0];
         });
     }
 
     @Override
+    public char[] load(String name) {
+        String requested = SavedApiKeyStore.profileName(name);
+        return access(false, index -> index.names.contains(requested)
+                ? vault.read(account(requested)) : new char[0]);
+    }
+
+    @Override
     public void save(char[] key) {
+        saveKey(null, key);
+    }
+
+    @Override
+    public void save(String name, char[] key) {
+        saveKey(SavedApiKeyStore.profileName(name), key);
+    }
+
+    private void saveKey(String requestedName, char[] key) {
         if (key == null || key.length == 0) {
             throw new IllegalStateException("An empty API key cannot be stored.");
         }
-        access(true, null, (ring, remembered) -> {
-            if (!remembered) {
-                // Establish opt-in first so a process exit cannot leave a saved key
-                // without its marker.
-                Files.createFile(marker);
+        access(true, index -> {
+            String name = requestedName;
+            if (name == null) {
+                name = index.selected.isEmpty() ? DEFAULT_NAME : index.selected;
+            }
+            String account = account(name);
+            // Record the account before writing its secret so a crash cannot strand a native key.
+            boolean changeSelection = !name.equals(index.selected);
+            if (changeSelection) {
+                index.activate(name).write(marker);
             }
             try {
-                ring.setPassword(SERVICE, account, new String(key));
+                vault.write(account, key);
             } catch (Exception | LinkageError failure) {
-                if (!remembered) {
-                    Files.deleteIfExists(marker);
+                if (changeSelection) {
+                    index.write(marker);
                 }
                 throw failure;
             }
@@ -81,84 +121,92 @@ final class SystemApiKeyStore implements SavedApiKeyStore {
     }
 
     @Override
-    public void delete() {
-        access(false, null, (ring, remembered) -> {
-            try {
-                ring.deletePassword(SERVICE, account);
-            } catch (PasswordAccessException failure) {
-                if (!missingItem(failure)) {
-                    throw failure;
-                }
+    public void select(String name) {
+        String selected = SavedApiKeyStore.profileName(name);
+        boolean found = access(false, index -> {
+            if (!index.names.contains(selected)) {
+                return false;
             }
-            Files.deleteIfExists(marker);
+            if (!selected.equals(index.selected)) {
+                index.activate(selected).write(marker);
+            }
+            return true;
+        });
+        if (!found) {
+            throw new IllegalArgumentException("Choose an existing saved key.");
+        }
+    }
+
+    @Override
+    public void delete() {
+        deleteKey(null);
+    }
+
+    @Override
+    public void delete(String name) {
+        deleteKey(SavedApiKeyStore.profileName(name));
+    }
+
+    private void deleteKey(String requestedName) {
+        access(false, index -> {
+            String name = requestedName == null ? index.selected : requestedName;
+            if (index.names.contains(name)) {
+                vault.remove(account(name));
+                index.remove(name).write(marker);
+            }
             return null;
         });
     }
 
-    // java-keyring 1.0.4 propagates missing-item status as text. In particular, a denied macOS
-    // read during deletion has a similar prefix and must not clear the opt-in marker.
-    private boolean missingItem(PasswordAccessException failure) {
-        String missing = "No stored credentials match " + SERVICE + " account: " + account;
-        return missing.equals(failure.getMessage())
-                || ("No password to delete. " + missing).equals(failure.getMessage())
-                || "Error code 1168".equals(failure.getMessage());
-    }
-
-    private boolean remembersKey() throws IOException {
-        try {
-            if (!Files.readAttributes(marker, BasicFileAttributes.class).isRegularFile()) {
-                throw new IOException("Invalid credential marker.");
-            }
-            return true;
-        } catch (NoSuchFileException absent) {
-            return false;
+    private String account(String name) throws NoSuchAlgorithmException {
+        if (DEFAULT_NAME.equals(name)) {
+            return baseAccount;
         }
+        // ASCII, case-insensitive-safe account IDs also work with the Windows ANSI backend.
+        byte[] digest = MessageDigest.getInstance("SHA-256").digest(name.getBytes(StandardCharsets.UTF_8));
+        return baseAccount + "-" + new BigInteger(1, digest).toString(16);
     }
 
-    private <T> T access(boolean saving, T absent, KeyringAction<T> action) {
+    private <T> T access(boolean saving, IndexAction<T> action) {
         synchronized (LOCK) {
             try {
-                if (!saving && !remembersKey()) {
-                    return absent;
+                KeyProfileIndex index = KeyProfileIndex.read(marker);
+                if (!saving && index.names.isEmpty()) {
+                    return action.run(index);
                 }
-                // Serialize the native change and the marker update across game instances.
-                Files.createDirectories(marker.getParent());
+                Path directory = Files.createDirectories(marker.getParent());
+                if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
+                    throw new IOException("Invalid credential directory.");
+                }
                 Path lockFile = marker.resolveSibling(marker.getFileName() + ".lock");
-                try (FileChannel file = FileChannel.open(lockFile, StandardOpenOption.CREATE,
-                        StandardOpenOption.WRITE);
-                     FileLock lock = file.lock()) {
-                    boolean remembered = remembersKey();
-                    if (!saving && !remembered) {
-                        return absent;
-                    }
-                    try (Keyring ring = openKeyring()) {
-                        return action.run(ring, remembered);
-                    }
+                if (Files.exists(lockFile, LinkOption.NOFOLLOW_LINKS)
+                        && !Files.isRegularFile(lockFile, LinkOption.NOFOLLOW_LINKS)) {
+                    throw new IOException("Invalid credential lock.");
+                }
+                try (FileChannel channel = FileChannel.open(lockFile, StandardOpenOption.CREATE,
+                        StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS);
+                     FileLock ignored = channel.lock()) {
+                    return action.run(KeyProfileIndex.read(marker));
                 }
             } catch (Exception | LinkageError failure) {
-                // Native error messages and causes can quote values supplied to the store.
-                throw new IllegalStateException("The system credential store could not "
-                        + "complete the operation.");
+                throw storeFailure();
             }
         }
     }
 
-    private static Keyring openKeyring() throws Exception {
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        if (os.startsWith("mac")) {
-            return Keyring.create(KeyringStorageType.OSX_KEYCHAIN);
-        }
-        if (os.startsWith("windows")) {
-            return Keyring.create(KeyringStorageType.WINDOWS_CREDENTIAL_STORE);
-        }
-        if (os.startsWith("linux")) {
-            return Keyring.create(KeyringStorageType.GNOME_KEYRING);
-        }
-        throw new IllegalStateException("Unsupported operating system.");
+    private static IllegalStateException storeFailure() {
+        // Native exceptions and causes can contain the value supplied to the store.
+        return new IllegalStateException("The system credential store could not complete the operation.");
     }
 
     @FunctionalInterface
-    private interface KeyringAction<T> {
-        T run(Keyring ring, boolean remembered) throws Exception;
+    private interface IndexAction<T> {
+        T run(KeyProfileIndex index) throws Exception;
+    }
+
+    interface Vault {
+        char[] read(String account) throws Exception;
+        void write(String account, char[] key) throws Exception;
+        void remove(String account) throws Exception;
     }
 }

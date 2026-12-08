@@ -43,8 +43,8 @@ class MainMenuIntegrationTest {
 
     @Test
     void providerSelectedDuringAHandPlaysTheNextTurnAndIsLoadedOnRestart() throws Exception {
-        RecordingOpponent anthropic = new RecordingOpponent(LlmProviders.anthropic());
-        RecordingOpponent gemini = new RecordingOpponent(LlmProviders.gemini());
+        RecordingOpponent anthropic = new RecordingOpponent(LlmProviders.anthropic(), false);
+        RecordingOpponent gemini = new RecordingOpponent(LlmProviders.gemini(), true);
         Path preference = data.resolve("llm-provider");
         List<LlmOpponentDataAccessObject> available = List.of(anthropic, gemini);
         LlmOpponentProviders opponents = new LlmOpponentProviders(preference, available);
@@ -55,17 +55,22 @@ class MainMenuIntegrationTest {
             click(application, "New Hand");
             return application;
         });
-        await(() -> enabled(app, "Call 5"), "human turn after the deal");
+        await(() -> enabled(app, "Call 5") && shows(app, "Configured: Local"),
+                "local mode before a provider has credentials");
         onEdt(() -> {
             click(app, "Back to Menu");
             click(app, "Opponent Settings");
-            providerSelector(app).setSelectedItem(LlmProviders.gemini().displayName());
             return null;
         });
+        selectProvider(app, LlmProviders.gemini().displayName());
         await(() -> providerSelector(app).isEnabled() && shows(app, "Provider selected."), "stored provider choice");
         onEdt(() -> {
             click(app, "Back to Menu");
             click(app, "Play");
+            return null;
+        });
+        await(() -> shows(app, "Configured: LLM"), "reopening Play refreshes the selected provider");
+        onEdt(() -> {
             click(app, "Call 5");
             return null;
         });
@@ -92,9 +97,9 @@ class MainMenuIntegrationTest {
         ViewManager app = onEdt(() -> {
             ViewManager application = AppBuilder.createApplication(data, opponents);
             click(application, "Opponent Settings");
-            providerSelector(application).setSelectedItem(LlmProviders.gemini().displayName());
             return application;
         });
+        selectProvider(app, LlmProviders.gemini().displayName());
         await(() -> providerSelector(app).isEnabled() && shows(app, "Provider selected for this session only."),
                 "selection failure reported without losing the active provider");
         assertEquals(LlmProviders.gemini().displayName(), opponents.selectedProvider());
@@ -104,10 +109,17 @@ class MainMenuIntegrationTest {
 
     private final class RecordingOpponent extends LlmOpponentDataAccessObject {
         private final AtomicInteger turns = new AtomicInteger();
+        private final boolean configured;
         private int forgotten;
 
-        private RecordingOpponent(LlmProvider provider) {
+        private RecordingOpponent(LlmProvider provider, boolean configured) {
             super(provider, data.resolve("llm.properties"));
+            this.configured = configured;
+        }
+
+        @Override
+        public boolean isConfigured() {
+            return configured;
         }
 
         @Override
@@ -214,6 +226,14 @@ class MainMenuIntegrationTest {
 
     private static JComboBox<?> visibleStyle(ViewManager app) {
         return visible(app, JComboBox.class).findFirst().orElseThrow();
+    }
+
+    private static void selectProvider(ViewManager app, String name) throws Exception {
+        await(() -> enabled(app, "Use for this session"), "provider settings loaded");
+        onEdt(() -> {
+            providerSelector(app).setSelectedItem(name);
+            return null;
+        });
     }
 
     private static JComboBox<?> providerSelector(ViewManager app) {

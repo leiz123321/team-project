@@ -4,6 +4,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Random;
 
+import javax.swing.SwingUtilities;
+
 import data_access.llm.LlmOpponentDataAccessObject;
 import data_access.llm.LlmOpponentProviders;
 import entity.strategy.BotStrategyFactory;
@@ -41,8 +43,9 @@ public class AppBuilder {
         PokerSession session = new PokerSession(dataDirectory.resolve(HISTORY_FILE),
                 dataDirectory.resolve(PROFILE_FILE), decisions);
         ViewManager screens = new ViewManager();
-        screens.addScreen("Play", createTable(session));
-        screens.addScreen("Opponent Settings", createSettingsView(session, decisions),
+        GameTableView table = createTable(session);
+        screens.addScreen("Play", table, table::refreshOpponentMode);
+        screens.addScreen("Opponent Settings", createSettingsView(session, decisions, table),
                 session.configureBot::load);
         screens.addScreen("Chance of Winning", createEquityView());
         HistoryView history = new HistoryView(session.historyModel, session.viewHistory);
@@ -51,7 +54,7 @@ public class AppBuilder {
     }
 
     private static BotSettingsView createSettingsView(
-            PokerSession session, OpponentActionDecisionDataAccessInterface decisions) {
+            PokerSession session, OpponentActionDecisionDataAccessInterface decisions, GameTableView table) {
         List<String> styles = BotStrategyFactory.styleNames();
         ProviderSettingsDataAccessInterface settings;
         if (decisions instanceof ProviderSettingsDataAccessInterface) {
@@ -65,8 +68,15 @@ public class AppBuilder {
         ProviderSettingsViewModel providerModel = new ProviderSettingsViewModel();
         ProviderSettingsInteractor configureProvider = new ProviderSettingsInteractor(settings,
                 new ProviderSettingsPresenter(providerModel));
-        return new BotSettingsView(session.configureBot, session.settingsModel, styles,
+        BotSettingsView settingsView = new BotSettingsView(session.configureBot, session.settingsModel, styles,
                 new ProviderSettingsController(configureProvider), providerModel);
+        // A background credential update can finish after the player returns to the table.
+        providerModel.addPropertyChangeListener(event -> SwingUtilities.invokeLater(() -> {
+            if (table.isShowing()) {
+                table.refreshOpponentMode();
+            }
+        }));
+        return settingsView;
     }
 
     public static GameTableView createTable() {
@@ -83,8 +93,10 @@ public class AppBuilder {
      */
     public static GameTableView createTable(Path historyFile,
                                             OpponentActionDecisionDataAccessInterface decisions) {
-        return createTable(new PokerSession(historyFile,
+        GameTableView table = createTable(new PokerSession(historyFile,
                 historyFile.resolveSibling(PROFILE_FILE), decisions));
+        table.refreshOpponentMode();
+        return table;
     }
 
     private static GameTableView createTable(PokerSession session) {

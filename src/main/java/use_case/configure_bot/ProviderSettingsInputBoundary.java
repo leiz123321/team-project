@@ -13,7 +13,15 @@ public interface ProviderSettingsInputBoundary {
      */
     void useKey(String name, char[] key, boolean remember);
 
+    void useKey(String provider, String keyName, char[] key, boolean remember);
+
+    void selectSavedKey(String provider, String keyName);
+
+    void testApi(String provider);
+
     void clearSessionKey(String name);
 
     void forgetSavedKey(String name);
+
+    void forgetSavedKey(String provider, String keyName);
 }

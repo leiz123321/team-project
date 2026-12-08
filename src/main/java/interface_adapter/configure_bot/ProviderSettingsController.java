@@ -24,8 +24,24 @@ public final class ProviderSettingsController {
         settings.useKey(provider, key, remember);
     }
 
+    public void useKey(String provider, String keyName, char[] key, boolean remember) {
+        settings.useKey(provider, keyName, key, remember);
+    }
+
+    public void selectSavedKey(String provider, String keyName) {
+        settings.selectSavedKey(provider, keyName);
+    }
+
+    public void testApi(String provider) {
+        settings.testApi(provider);
+    }
+
     public void clearSessionKey(String provider) {
         settings.clearSessionKey(provider);
+    }
+
+    public void forgetSavedKey(String provider, String keyName) {
+        settings.forgetSavedKey(provider, keyName);
     }
 
     public void forgetSavedKey(String provider) {

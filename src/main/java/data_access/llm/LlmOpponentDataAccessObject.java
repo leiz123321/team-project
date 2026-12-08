@@ -6,10 +6,12 @@ import java.nio.CharBuffer;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
 
 import entity.Action;
+import entity.ActionType;
 import entity.BotProfile;
 import entity.DecisionContext;
 import use_case.opponent_action.OpponentActionDecisionDataAccessInterface;
@@ -57,12 +59,16 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
     private static final String PAUSED = "The LLM service did not answer in time and is left "
             + "alone for a minute.";
 
+    private static final DecisionContext TEST_TURN = new DecisionContext(List.of(), List.of(),
+            0, 0, List.of(ActionType.CHECK), 0, 0, 0);
+
     private final LlmSettings settings;
     private final LlmApi api;
     private final LlmTransport transport;
     private final LongSupplier nanoClock;
     private final SavedApiKeyStore savedKeys;
     private char[] sessionApiKey;
+    private String sessionKeyName = "";
     // Under savedKeyLock, null means that no lookup has been attempted yet.
     private final Object savedKeyLock = new Object();
     private char[] rememberedKey;
@@ -153,6 +159,7 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
      *
      * @return true if the LLM service can be asked
      */
+    @Override
     public boolean isConfigured() {
         synchronized (this) {
             if (this.sessionApiKey != null || this.settings.isConfigured()) {
@@ -189,6 +196,7 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
      * Erases the session override. Subsequent requests can use the remembered or startup key.
      */
     public synchronized void clearSessionApiKey() {
+        sessionKeyName = "";
         if (this.sessionApiKey != null) {
             Arrays.fill(this.sessionApiKey, '\0');
             this.sessionApiKey = null;
@@ -199,6 +207,10 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
      * Stores a validated key for future launches. The caller retains ownership of the input array.
      */
     public void rememberApiKey(char[] candidate) {
+        rememberApiKey(null, candidate);
+    }
+
+    void rememberApiKey(String name, char[] candidate) {
         if (candidate == null) {
             throw new IllegalArgumentException("Enter a valid API key.");
         }
@@ -210,8 +222,17 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
         value.get(key);
         try {
             synchronized (savedKeyLock) {
-                credentialStore().save(key);
+                if (name == null) {
+                    credentialStore().save(key);
+                } else {
+                    credentialStore().save(name, key);
+                }
                 replaceRememberedKey(key.clone());
+                synchronized (this) {
+                    if (name != null && Arrays.equals(key, sessionApiKey)) {
+                        sessionKeyName = name.strip();
+                    }
+                }
             }
         } finally {
             Arrays.fill(key, '\0');
@@ -222,9 +243,52 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
      * Removes the durable copy. An explicitly entered session key continues to work.
      */
     public void forgetApiKey() {
+        forgetApiKey(null);
+    }
+
+    void forgetApiKey(String name) {
         synchronized (savedKeyLock) {
-            credentialStore().delete();
-            replaceRememberedKey(new char[0]);
+            if (name == null) {
+                credentialStore().delete();
+            } else {
+                credentialStore().delete(name);
+            }
+            replaceRememberedKey(null);
+            synchronized (this) {
+                if (name == null || sessionKeyName.equals(name)) {
+                    sessionKeyName = "";
+                }
+            }
+        }
+    }
+
+    List<String> savedKeyNames() {
+        return savedKeys == null ? List.of() : savedKeys.names();
+    }
+
+    String selectedKeyName() {
+        synchronized (this) {
+            if (sessionApiKey != null) {
+                return sessionKeyName;
+            }
+        }
+        return savedKeys == null ? "" : savedKeys.selectedName();
+    }
+
+    void selectSavedKey(String name) {
+        synchronized (savedKeyLock) {
+            SavedApiKeyStore store = credentialStore();
+            char[] key = store.load(name);
+            try {
+                if (key.length == 0) {
+                    throw new IllegalStateException("The saved key is unavailable.");
+                }
+                store.select(name);
+                replaceRememberedKey(key.clone());
+                clearSessionApiKey();
+            } finally {
+                Arrays.fill(key, '\0');
+            }
         }
     }
 
@@ -291,19 +355,59 @@ public class LlmOpponentDataAccessObject implements OpponentActionDecisionDataAc
         if (context == null || profile == null) {
             throw new IllegalArgumentException("context and profile must not be null");
         }
-        String apiKey = keyForRequest();
-        if (apiKey.isEmpty()) {
-            throw new OpponentUnavailableException("No API key is set for the LLM opponent.");
-        }
+        String apiKey = requireKey();
         if (isPaused()) {
             throw new OpponentUnavailableException(PAUSED);
         }
         if (context.getLegalActionTypes().isEmpty()) {
             throw new OpponentUnavailableException("There is no legal action to choose from.");
         }
+        return requestDecision(apiKey, context, LlmPrompt.systemPrompt(profile), LlmPrompt.userMessage(context));
+    }
+
+    /** An explicit probe uses the active model and credential, even during a gameplay cooldown. */
+    void testApi() throws OpponentUnavailableException {
+        requestDecision(keyForTest(), TEST_TURN, "This is a poker API connection test.",
+                "Reply with action CHECK, amount 0, and reason OK.");
+        timedOut = false;
+    }
+
+    /** A named key must pass on its own, even when a usable startup key is also available. */
+    private String keyForTest() throws OpponentUnavailableException {
+        synchronized (this) {
+            if (sessionApiKey != null) {
+                return new String(sessionApiKey);
+            }
+        }
+        synchronized (savedKeyLock) {
+            String name = savedKeys == null ? "" : savedKeys.selectedName();
+            if (!name.isEmpty()) {
+                char[] key = savedKeys.load(name);
+                try {
+                    if (key.length == 0) {
+                        throw new OpponentUnavailableException("No API key is available for this profile.");
+                    }
+                    return new String(key);
+                } finally {
+                    Arrays.fill(key, '\0');
+                }
+            }
+            return requireKey();
+        }
+    }
+
+    private String requireKey() throws OpponentUnavailableException {
+        String apiKey = keyForRequest();
+        if (apiKey.isEmpty()) {
+            throw new OpponentUnavailableException("No API key is set for the LLM opponent.");
+        }
+        return apiKey;
+    }
+
+    private Action requestDecision(String apiKey, DecisionContext context, String systemPrompt,
+                                   String userMessage) throws OpponentUnavailableException {
         try {
-            String body = api.requestBody(this.settings.getModel(), LlmPrompt.systemPrompt(profile),
-                    LlmPrompt.userMessage(context), context.getLegalActionTypes());
+            String body = api.requestBody(settings.getModel(), systemPrompt, userMessage, context.getLegalActionTypes());
             String answer = api.answerText(send(body, apiKey));
             return LlmDecisionParser.parse(answer, context);
         } catch (RuntimeException exception) {

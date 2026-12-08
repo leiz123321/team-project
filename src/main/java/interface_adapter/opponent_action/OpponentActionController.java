@@ -22,6 +22,11 @@ public class OpponentActionController {
         this.interactor = interactor;
     }
 
+    /** Checks for LLM configuration. Call on a worker thread to allow a credential store lookup. */
+    public boolean isConfigured() {
+        return this.interactor.isConfigured();
+    }
+
     /**
      * Asks for the computer opponent to take its turn. The result arrives
      * through the table view model. The opponent may take noticeable time to

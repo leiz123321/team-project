@@ -10,7 +10,7 @@ import java.util.List;
  */
 public final class ProviderSettingsViewModel {
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
-    private volatile State state = new State(List.of(), "", "");
+    private volatile State state = new State(List.of(), "", List.of(), "", "");
 
     public State getState() {
         return state;
@@ -21,12 +21,19 @@ public final class ProviderSettingsViewModel {
     }
 
     synchronized void showProviders(List<String> names, String selected, String message) {
-        publish(new State(List.copyOf(names), selected, message));
+        publish(new State(List.copyOf(names), selected, List.of(), "", message));
+    }
+
+    synchronized void showSavedKeys(String provider, List<String> names, String selected) {
+        if (state.selectedProvider().equals(provider)) {
+            publish(new State(state.providerNames(), provider, List.copyOf(names), selected, state.message()));
+        }
     }
 
     synchronized void showMessage(String provider, String message) {
         if (provider == null || provider.isEmpty() || provider.equals(state.selectedProvider())) {
-            publish(new State(state.providerNames(), state.selectedProvider(), message));
+            publish(new State(state.providerNames(), state.selectedProvider(),
+                    state.savedKeyNames(), state.selectedKeyName(), message));
         }
     }
 
@@ -42,11 +49,16 @@ public final class ProviderSettingsViewModel {
     public static final class State {
         private final List<String> names;
         private final String selected;
+        private final List<String> savedKeys;
+        private final String selectedKey;
         private final String message;
 
-        private State(List<String> names, String selected, String message) {
+        private State(List<String> names, String selected, List<String> savedKeys, String selectedKey,
+                      String message) {
             this.names = names;
             this.selected = selected;
+            this.savedKeys = savedKeys;
+            this.selectedKey = selectedKey;
             this.message = message;
         }
 
@@ -56,6 +68,14 @@ public final class ProviderSettingsViewModel {
 
         public String selectedProvider() {
             return selected;
+        }
+
+        public List<String> savedKeyNames() {
+            return savedKeys;
+        }
+
+        public String selectedKeyName() {
+            return selectedKey;
         }
 
         public String message() {

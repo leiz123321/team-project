@@ -530,6 +530,46 @@ class LlmOpponentDataAccessObjectTest {
         }
     }
 
+    @Test
+    void apiTestRequiresAValidDecisionFromTheConfiguredModel() throws OpponentUnavailableException {
+        ScriptedTransport transport = ScriptedTransport.answering(answer("CALL", 0));
+        LlmOpponentDataAccessObject opponent = opponent(transport);
+        assertThrows(OpponentUnavailableException.class, opponent::testApi);
+        transport.answersFromNowOn(answer("CHECK", 0));
+        opponent.testApi();
+        assertEquals(2, transport.calls());
+        assertEquals(KEY, transport.lastHeaders().get("x-api-key"));
+        assertEquals(List.of("CHECK"), new JSONObject(transport.lastBody())
+                .getJSONObject("output_config").getJSONObject("format").getJSONObject("schema")
+                .getJSONObject("properties").getJSONObject("action").getJSONArray("enum").toList());
+    }
+
+    @Test
+    void aManualApiCheckCanRecoverFromAGameTimeout() throws OpponentUnavailableException {
+        ScriptedTransport transport = ScriptedTransport.failing(new HttpTimeoutException("fixture timeout"));
+        LlmOpponentDataAccessObject opponent = opponent(transport);
+        assertThrows(OpponentUnavailableException.class, () -> opponent.decide(facingBet(), PROFILE));
+        transport.answersFromNowOn(answer("CHECK", 0));
+        opponent.testApi();
+        assertEquals(Action.check(), opponent.decide(nobodyHasBet(), PROFILE));
+        assertEquals(3, transport.calls());
+    }
+
+    @Test
+    void testingAnUnavailableNamedKeyDoesNotTestTheStartupKeyInstead() {
+        SavedApiKeyStore missing = new SavedApiKeyStore() {
+            @Override public String selectedName() { return "Work"; }
+            @Override public char[] load() { return new char[0]; }
+            @Override public void save(char[] key) { throw new AssertionError(); }
+            @Override public void delete() { throw new AssertionError(); }
+        };
+        ScriptedTransport transport = ScriptedTransport.answering(answer("CHECK", 0));
+        LlmOpponentDataAccessObject opponent = new LlmOpponentDataAccessObject(
+                new LlmSettings(KEY, null, null, 0), transport, System::nanoTime, missing);
+        assertThrows(OpponentUnavailableException.class, opponent::testApi);
+        assertEquals(0, transport.calls());
+    }
+
     // ---- arguments -------------------------------------------------------
 
     @Test

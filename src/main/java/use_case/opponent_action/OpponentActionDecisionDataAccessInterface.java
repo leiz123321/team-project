@@ -13,6 +13,15 @@ import entity.DecisionContext;
 public interface OpponentActionDecisionDataAccessInterface {
 
     /**
+     * Whether the selected outside source has the configuration it needs for a turn.
+     * Checking for credentials may read a system store. An injected decision function
+     * is ready by default.
+     */
+    default boolean isConfigured() {
+        return true;
+    }
+
+    /**
      * Asks for the computer opponent's next action.
      *
      * @param context what the computer player can see, and nothing else

@@ -2,12 +2,20 @@ package use_case.configure_bot;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+
+import interface_adapter.configure_bot.ProviderSettingsPresenter;
+import interface_adapter.configure_bot.ProviderSettingsViewModel;
+import use_case.opponent_action.OpponentUnavailableException;
 
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ProviderSettingsInteractorTest {
     private final Store store = new Store();
@@ -91,11 +99,96 @@ class ProviderSettingsInteractorTest {
         assertEquals(List.of("use Gemini", "forget Gemini", "clear Gemini"), store.calls);
     }
 
-    private static final class Store implements ProviderSettingsDataAccessInterface {
+    @Test
+    void savingWithAnInvalidLabelPreservesTheExistingSessionKey() {
+        settings.useKey("Gemini", null, key, false);
+        char[] replacement = "replacement".toCharArray();
+        for (String label : new String[] {"   ", null, "two\nlines", "x".repeat(65)}) {
+            settings.useKey("Gemini", label, replacement, true);
+            assertEquals(ProviderSettingsOutcome.INVALID_KEY_NAME, output.outcome);
+        }
+        assertArrayEquals(key, store.sessionKey);
+        assertEquals(List.of("use Gemini"), store.calls);
+    }
+
+    @Test
+    void namedOperationsRefreshTheSelectorAndPreservePartialSaveSuccess() {
+        ProviderSettingsViewModel model = new ProviderSettingsViewModel();
+        ProviderSettingsInteractor named = new ProviderSettingsInteractor(store, new ProviderSettingsPresenter(model));
+        named.load();
+        named.useKey("Anthropic", " Travel ", key, true);
+        named.useKey("Anthropic", "Work", key, true);
+        assertEquals(List.of("Travel", "Work"), model.getState().savedKeyNames());
+        assertEquals("Work", model.getState().selectedKeyName());
+
+        named.selectSavedKey("Anthropic", "Travel");
+        assertEquals("Travel", model.getState().selectedKeyName());
+        named.forgetSavedKey("Anthropic", "Travel");
+        assertEquals(List.of("Work"), model.getState().savedKeyNames());
+
+        store.failSave = true;
+        named.useKey("Anthropic", "Other", "replacement".toCharArray(), true);
+        assertEquals(List.of("Work"), model.getState().savedKeyNames());
+        assertEquals("", model.getState().selectedKeyName());
+        assertEquals("Session key set. Could not save it on this device.", model.getState().message());
+        assertArrayEquals("replacement".toCharArray(), store.sessionKey);
+    }
+
+    @Test
+    void apiFailuresKeepTheStatusCodeAndDiscardProviderText() {
+        ProviderSettingsViewModel model = new ProviderSettingsViewModel();
+        ProviderSettingsInteractor tested = new ProviderSettingsInteractor(store, new ProviderSettingsPresenter(model));
+        tested.load();
+        tested.testApi("Anthropic");
+        assertEquals("API test succeeded.", model.getState().message());
+        store.testFailure = "The LLM service answered with HTTP 429: secret response text";
+        tested.testApi("Anthropic");
+        assertEquals("API test failed (HTTP 429). Check the rate limit or quota and try again later.",
+                model.getState().message());
+        store.testFailure = "secret exception message";
+        tested.testApi("Anthropic");
+        assertEquals("API test failed.", model.getState().message());
+    }
+
+    @Test
+    void aLateTestResultCannotReplaceFeedbackAboutANewerKey() throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch finish = new CountDownLatch(1);
+        Store delayed = new Store() {
+            @Override
+            public void testApi(String provider) {
+                started.countDown();
+                try {
+                    assertTrue(finish.await(5, TimeUnit.SECONDS));
+                } catch (InterruptedException exception) {
+                    throw new AssertionError(exception);
+                }
+            }
+        };
+        ProviderSettingsInteractor tested = new ProviderSettingsInteractor(delayed, output);
+        FutureTask<Void> probe = new FutureTask<>(() -> {
+            tested.testApi("Gemini");
+            return null;
+        });
+        new Thread(probe).start();
+        try {
+            assertTrue(started.await(5, TimeUnit.SECONDS));
+            tested.useKey("Gemini", null, key, false);
+        } finally {
+            finish.countDown();
+        }
+        probe.get(5, TimeUnit.SECONDS);
+        assertEquals(ProviderSettingsOutcome.SESSION_KEY_SET, output.outcome);
+    }
+
+    private static class Store implements ProviderSettingsDataAccessInterface {
         private final List<String> calls = new ArrayList<>();
         private String selected = "Anthropic";
         private char[] sessionKey;
         private boolean failSave;
+        private final List<String> labels = new ArrayList<>();
+        private String choice = "";
+        private String testFailure;
 
         @Override
         public List<String> providerNames() {
@@ -130,6 +223,7 @@ class ProviderSettingsInteractorTest {
             if (input.length < 8) {
                 return false;
             }
+            choice = "";
             sessionKey = input.clone();
             return true;
         }
@@ -146,6 +240,43 @@ class ProviderSettingsInteractorTest {
             if (failSave) {
                 // Native diagnostics may contain a supplied credential.
                 throw new IllegalStateException(String.valueOf(input));
+            }
+        }
+
+        @Override
+        public void rememberApiKey(String name, String label, char[] input) {
+            rememberApiKey(name, input);
+            labels.add(label);
+            choice = label;
+        }
+
+        @Override
+        public List<String> savedKeyNames(String provider) {
+            return labels;
+        }
+
+        @Override
+        public String selectedKeyName(String provider) {
+            return choice;
+        }
+
+        @Override
+        public void selectSavedKey(String provider, String label) {
+            choice = label;
+        }
+
+        @Override
+        public void forgetApiKey(String provider, String label) {
+            labels.remove(label);
+            if (label.equals(choice)) {
+                choice = "";
+            }
+        }
+
+        @Override
+        public void testApi(String provider) throws OpponentUnavailableException {
+            if (testFailure != null) {
+                throw new OpponentUnavailableException(testFailure);
             }
         }
 

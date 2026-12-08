@@ -5,6 +5,7 @@ import java.awt.Container;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -16,7 +17,9 @@ import java.util.stream.Stream;
 
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JTextField;
 import javax.swing.JPasswordField;
 import javax.swing.SwingUtilities;
 
@@ -35,7 +38,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SessionKeyIntegrationTest {
     private static final String TEST_KEY = "offline-session-fixture";
 
-    private final MemoryKeyStore keys = new MemoryKeyStore();
+    private final MemoryVault vault = new MemoryVault();
+
+    private SystemApiKeyStore keys() {
+        return new SystemApiKeyStore(LlmProviders.anthropic(), data.resolve("api-key.saved"), vault);
+    }
 
     @TempDir
     Path data;
@@ -54,6 +61,10 @@ class SessionKeyIntegrationTest {
         onEdt(() -> {
             click(app, "Back to Menu");
             click(app, "Opponent Settings");
+            return null;
+        });
+        awaitEnabled(app, "Use for this session");
+        onEdt(() -> {
             JPasswordField field = passwordField(app);
             assertTrue(field.echoCharIsSet());
             assertFalse(opponent.isConfigured());
@@ -61,6 +72,10 @@ class SessionKeyIntegrationTest {
             field.setText(TEST_KEY);
             click(app, "Use for this session");
             assertEquals(0, field.getPassword().length);
+            return null;
+        });
+        awaitStatus(app, "Session key set.");
+        onEdt(() -> {
             assertTrue(opponent.isConfigured());
             click(app, "Save");
             click(app, "Back to Menu");
@@ -94,10 +109,15 @@ class SessionKeyIntegrationTest {
             click(app, "Back to Menu");
             click(app, "Opponent Settings");
             assertEquals(0, passwordField(app).getPassword().length);
-            click(app, "Clear session key");
-            assertFalse(opponent.isConfigured());
             return null;
         });
+        awaitEnabled(app, "Clear session key");
+        onEdt(() -> {
+            click(app, "Clear session key");
+            return null;
+        });
+        awaitStatus(app, "Session key cleared.");
+        assertFalse(opponent.isConfigured());
         assertEquals(1, transport.calls());
     }
 
@@ -106,7 +126,7 @@ class SessionKeyIntegrationTest {
         ScriptedTransport transport = ScriptedTransport.answering("{\"action\":\"FOLD\",\"amount\":0}");
         ViewManager first = submitRememberedKey(transport);
         awaitStatus(first, "Key saved on this device.");
-        assertArrayEquals(TEST_KEY.toCharArray(), keys.load());
+        assertArrayEquals(TEST_KEY.toCharArray(), keys().load());
 
         ViewManager restarted = onEdt(() -> AppBuilder.createApplication(data, newOpponent(transport)));
         playFirstHand(restarted);
@@ -117,18 +137,22 @@ class SessionKeyIntegrationTest {
             click(restarted, "Back to Menu");
             click(restarted, "Opponent Settings");
             assertEquals(0, passwordField(restarted).getPassword().length);
+            return null;
+        });
+        awaitEnabled(restarted, "Forget saved key");
+        onEdt(() -> {
             click(restarted, "Forget saved key");
             return null;
         });
         awaitStatus(restarted, "Saved key removed. Any key entered for this session stays active.");
-        assertEquals(0, keys.load().length);
+        assertEquals(0, keys().load().length);
         assertFalse(newOpponent(transport).isConfigured());
 
         String startupKey = "offline-startup-fixture";
         LlmSettings settings = LlmSettings.load(Map.of(LlmSettings.API_KEY_VARIABLE, startupKey),
                 data.resolve("llm.properties"));
         ViewManager afterForget = onEdt(() -> AppBuilder.createApplication(data,
-                new LlmOpponentDataAccessObject(settings, transport, System::nanoTime, keys)));
+                new LlmOpponentDataAccessObject(settings, transport, System::nanoTime, keys())));
         playFirstHand(afterForget);
         assertEquals(2, transport.calls());
         assertEquals(startupKey, transport.lastHeaders().get("x-api-key"));
@@ -136,7 +160,7 @@ class SessionKeyIntegrationTest {
 
     @Test
     void failedRememberReportsTheFailureAndTheKeyStillWorksForThisSession() throws Exception {
-        keys.refuseSave = true;
+        vault.refuseSave = true;
         ScriptedTransport transport = ScriptedTransport.answering("{\"action\":\"FOLD\",\"amount\":0}");
         ViewManager app = submitRememberedKey(transport);
         awaitStatus(app, "Session key set. Could not save it on this device.");
@@ -151,17 +175,94 @@ class SessionKeyIntegrationTest {
         assertFalse(newOpponent(transport).isConfigured());
     }
 
-    private ViewManager submitRememberedKey(LlmTransport transport) throws Exception {
-        return onEdt(() -> {
-            ViewManager app = AppBuilder.createApplication(data, newOpponent(transport));
-            click(app, "Opponent Settings");
-            JCheckBox remember = rememberBox(app);
-            assertFalse(remember.isSelected());
-            remember.doClick(0);
-            passwordField(app).setText(TEST_KEY);
-            click(app, "Save and use key");
-            return app;
+    @Test
+    void switchingNamedKeysAfterRestartChangesTheCredentialUsedByTestApi() throws Exception {
+        String secondKey = "offline-second-account-fixture";
+        ScriptedTransport transport = ScriptedTransport.answering("{\"action\":\"CHECK\",\"amount\":0}");
+        ViewManager app = submitRememberedKey(transport);
+        awaitStatus(app, "Key saved on this device.");
+        submitNamedKey(app, "Second", secondKey);
+        awaitStatus(app, "Key saved on this device.");
+
+        ViewManager restarted = openSettings(transport);
+        onEdt(() -> {
+            JComboBox<?> saved = labeled(restarted, "Saved key", JComboBox.class);
+            assertEquals(2, saved.getItemCount());
+            assertEquals("Second", saved.getSelectedItem());
+            assertEquals(0, passwordField(restarted).getPassword().length);
+            return null;
         });
+        assertEquals(0, transport.calls());
+        for (String name : List.of("First", "Second")) {
+            onEdt(() -> {
+                labeled(restarted, "Saved key", JComboBox.class).setSelectedItem(name);
+                return null;
+            });
+            awaitStatus(restarted, "Saved key selected.");
+            awaitEnabled(restarted, "Test API");
+            onEdt(() -> {
+                click(restarted, "Test API");
+                return null;
+            });
+            awaitStatus(restarted, "API test succeeded.");
+            awaitEnabled(restarted, "Test API");
+            assertEquals(name.equals("First") ? TEST_KEY : secondKey, transport.lastHeaders().get("x-api-key"));
+            assertFalse(transport.lastBody().contains(TEST_KEY));
+            assertFalse(transport.lastBody().contains(secondKey));
+            onEdt(() -> {
+                assertTrue(visible(restarted).filter(JLabel.class::isInstance).map(JLabel.class::cast)
+                        .map(JLabel::getText).noneMatch(text -> text.contains(TEST_KEY) || text.contains(secondKey)));
+                assertEquals(0, passwordField(restarted).getPassword().length);
+                return null;
+            });
+        }
+        assertEquals(2, transport.calls());
+        try (Stream<Path> paths = Files.walk(data)) {
+            for (Path file : paths.filter(Files::isRegularFile).collect(Collectors.toList())) {
+                String contents = Files.readString(file);
+                assertFalse(contents.contains(TEST_KEY) || contents.contains(secondKey));
+            }
+        }
+    }
+
+    private ViewManager openSettings(LlmTransport transport) throws Exception {
+        ViewManager app = onEdt(() -> {
+            ViewManager created = AppBuilder.createApplication(data, newOpponent(transport));
+            click(created, "Opponent Settings");
+            return created;
+        });
+        awaitEnabled(app, "Use for this session");
+        return app;
+    }
+
+    private ViewManager submitRememberedKey(LlmTransport transport) throws Exception {
+        ViewManager app = openSettings(transport);
+        onEdt(() -> {
+            assertFalse(rememberBox(app).isSelected());
+            return null;
+        });
+        submitNamedKey(app, "First", TEST_KEY);
+        return app;
+    }
+
+    private static void submitNamedKey(ViewManager app, String name, String key) throws Exception {
+        awaitEnabled(app, "Test API");
+        onEdt(() -> {
+            JCheckBox remember = rememberBox(app);
+            if (!remember.isSelected()) {
+                remember.doClick(0);
+            }
+            labeled(app, "Key name", JTextField.class).setText(name);
+            passwordField(app).setText(key);
+            click(app, "Save and use key");
+            return null;
+        });
+    }
+
+    private static <T extends Component> T labeled(ViewManager app, String text, Class<T> type) {
+        return visible(app).filter(JLabel.class::isInstance).map(JLabel.class::cast)
+                .filter(label -> text.equals(label.getText())).map(JLabel::getLabelFor).filter(type::isInstance)
+                .map(type::cast).findFirst().orElseThrow();
     }
 
     private static void playFirstHand(ViewManager app) throws Exception {
@@ -180,7 +281,7 @@ class SessionKeyIntegrationTest {
 
     private LlmOpponentDataAccessObject newOpponent(LlmTransport transport) {
         LlmSettings settings = LlmSettings.load(Map.of(), data.resolve("llm.properties"));
-        return new LlmOpponentDataAccessObject(settings, transport, System::nanoTime, keys);
+        return new LlmOpponentDataAccessObject(settings, transport, System::nanoTime, keys());
     }
 
     private static JPasswordField passwordField(ViewManager app) {
@@ -239,27 +340,27 @@ class SessionKeyIntegrationTest {
         return result.get();
     }
 
-    /** Shared by application instances within a test, in place of the operating system's credential store. */
-    private static final class MemoryKeyStore implements SavedApiKeyStore {
-        private char[] saved = new char[0];
+    /** Shares only the simulated operating-system keyring across application instances. */
+    private static final class MemoryVault implements SystemApiKeyStore.Vault {
+        private final Map<String, char[]> keys = new HashMap<>();
         private boolean refuseSave;
 
         @Override
-        public synchronized char[] load() {
-            return saved.clone();
+        public synchronized char[] read(String account) {
+            return keys.getOrDefault(account, new char[0]).clone();
         }
 
         @Override
-        public synchronized void save(char[] key) {
+        public synchronized void write(String account, char[] key) {
             if (refuseSave) {
                 throw new IllegalStateException("Test credential store is locked");
             }
-            saved = key.clone();
+            keys.put(account, key.clone());
         }
 
         @Override
-        public synchronized void delete() {
-            saved = new char[0];
+        public synchronized void remove(String account) {
+            keys.remove(account);
         }
     }
 }

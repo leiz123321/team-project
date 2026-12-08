@@ -5,8 +5,10 @@ import java.awt.Container;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
@@ -22,7 +24,10 @@ import org.junit.jupiter.api.io.TempDir;
 import data_access.FileHandHistoryDataAccessObject;
 import entity.Action;
 import entity.ActionType;
+import entity.BotProfile;
+import entity.DecisionContext;
 import entity.HandRecord;
+import use_case.opponent_action.OpponentActionDecisionDataAccessInterface;
 import view.CardGraphic;
 import view.GameTableView;
 
@@ -68,11 +73,13 @@ class GameTableIntegrationTest {
         await(() -> hasLabel(table, "FLOP") && button(table, "Check").isEnabled(), "human turn on the flop");
         assertWagerPresets(table, "10", "990");
         assertEquals(2, computerActions.get());
+        assertTrue(onEdt(() -> hasLabel(table, "Last move: LLM")));
         assertEquals(3, (int) onEdt(() -> faceUpCards(table, "board-card", 5)), "the flop is drawn");
         assertTrue(onEdt(() -> hasLabel(table, "Pot:   20")));
         click(table, "Fold");
         await(() -> button(table, "New Hand").isEnabled() && hasLabel(table, "Hand complete"), "hand settlement");
 
+        assertTrue(onEdt(() -> hasLabel(table, "Last move: LLM")));
         assertFalse(onEdt(() -> button(table, "Low").isEnabled()));
         assertFalse(onEdt(() -> button(table, "All In").isEnabled()));
         List<HandRecord> records = new FileHandHistoryDataAccessObject(historyFile).loadAll();
@@ -82,6 +89,59 @@ class GameTableIntegrationTest {
         click(table, "New Hand");
         await(() -> hasLabel(table, "Hand 2") && button(table, "Check").isEnabled(), "second-hand blind rotation");
         assertEquals(3, computerActions.get());
+    }
+
+    @Test
+    void sourceLabelTracksConfigurationAndReportsOnlyAppliedMovesInThisHand() throws Exception {
+        AtomicBoolean configured = new AtomicBoolean(false);
+        AtomicBoolean invalidAnswer = new AtomicBoolean(false);
+        CountDownLatch releaseSecondHand = new CountDownLatch(1);
+        OpponentActionDecisionDataAccessInterface opponent = new OpponentActionDecisionDataAccessInterface() {
+            @Override
+            public boolean isConfigured() {
+                assertFalse(SwingUtilities.isEventDispatchThread());
+                return configured.get();
+            }
+
+            @Override
+            public Action decide(DecisionContext context, BotProfile profile) {
+                if (!invalidAnswer.get()) {
+                    return Action.fold();
+                }
+                try {
+                    assertTrue(releaseSecondHand.await(30, TimeUnit.SECONDS));
+                } catch (InterruptedException interrupted) {
+                    throw new AssertionError(interrupted);
+                }
+                return Action.raise(999999);
+            }
+        };
+        GameTableView table = onEdt(() -> AppBuilder.createTable(temp.resolve("hands.json"), opponent));
+        await(() -> hasLabel(table, "Configured: Local"), "offline mode before the deal");
+        configured.set(true);
+        onEdt(() -> {
+            table.refreshOpponentMode();
+            return null;
+        });
+        await(() -> hasLabel(table, "Configured: LLM"), "newly configured mode");
+        assertFalse(onEdt(() -> hasLabel(table, "Last move:")));
+        click(table, "New Hand");
+        await(() -> button(table, "Raise").isEnabled(), "first human turn");
+        click(table, "Call 5");
+        await(() -> button(table, "New Hand").isEnabled() && hasLabel(table, "Last move: LLM"),
+                "legal external decision");
+
+        invalidAnswer.set(true);
+        click(table, "New Hand");
+        try {
+            await(() -> hasLabel(table, "Hand 2") && hasLabel(table, "Computer is deciding"),
+                    "new hand waiting for opponent");
+            assertFalse(onEdt(() -> hasLabel(table, "Last move:")));
+        } finally {
+            releaseSecondHand.countDown();
+        }
+        await(() -> hasLabel(table, "Configured: LLM") && hasLabel(table, "Last move: Local"),
+                "built-in decision after an illegal external answer");
     }
 
     private static void click(GameTableView table, String label) throws Exception {

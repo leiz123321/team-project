@@ -56,6 +56,10 @@ public class GameTableView extends JPanel {
     private final JLabel turn = new JLabel();
     private final JLabel yourSeat = new JLabel();
     private final JLabel otherSeat = new JLabel();
+    private final JLabel opponentMode = new JLabel();
+    private String configuredMode = "—";
+    private String lastMoveSource = "";
+    private long modeRequest;
     private final List<CardGraphic> yourCards = cardGraphics("your-card", HOLE_CARDS);
     private final List<CardGraphic> computerCards = cardGraphics("computer-card", HOLE_CARDS);
     private final List<CardGraphic> boardCards = cardGraphics("board-card", BOARD_CARDS);
@@ -81,7 +85,11 @@ public class GameTableView extends JPanel {
         add(top, BorderLayout.NORTH);
 
         JPanel cards = new JPanel(new GridBagLayout());
-        addTableRow(cards, 0, "Computer:", computerCards, otherSeat);
+        JPanel computerDetails = new JPanel();
+        computerDetails.setLayout(new BoxLayout(computerDetails, BoxLayout.Y_AXIS));
+        computerDetails.add(otherSeat);
+        computerDetails.add(opponentMode);
+        addTableRow(cards, 0, "Computer:", computerCards, computerDetails);
         addTableRow(cards, 1, "Community cards:", boardCards);
         GridBagConstraints potPlace = new GridBagConstraints();
         potPlace.gridy = 2;
@@ -187,6 +195,12 @@ public class GameTableView extends JPanel {
         List<TableEventView> events = next.getEvents();
         if (!events.isEmpty() && TableEventView.BLIND.equals(events.get(0).getType())) {
             history.setText("");
+            lastMoveSource = "";
+        }
+        if (TableState.DECIDED_BY_LLM.equals(next.getDecidedBy())) {
+            lastMoveSource = "LLM";
+        } else if (TableState.DECIDED_BY_BUILT_IN.equals(next.getDecidedBy())) {
+            lastMoveSource = "Local";
         }
         for (TableEventView event : events) {
             history.append(event.getText() + "\n");
@@ -199,7 +213,42 @@ public class GameTableView extends JPanel {
         refresh();
     }
 
+    /** Refreshes the selected provider's availability without blocking Play on a credential lookup. */
+    public void refreshOpponentMode() {
+        long request = ++modeRequest;
+        configuredMode = "Checking…";
+        showOpponentMode();
+        new SwingWorker<Boolean, Void>() {
+            @Override
+            protected Boolean doInBackground() {
+                return opponent.isConfigured();
+            }
+
+            @Override
+            protected void done() {
+                if (request != modeRequest) {
+                    return;
+                }
+                try {
+                    configuredMode = get() ? "LLM" : "Local";
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    configuredMode = "Unknown";
+                } catch (ExecutionException exception) {
+                    configuredMode = "Unknown";
+                }
+                showOpponentMode();
+            }
+        }.execute();
+    }
+
+    private void showOpponentMode() {
+        String lastMove = lastMoveSource.isEmpty() ? "" : "   ·   Last move: " + lastMoveSource;
+        opponentMode.setText("Configured: " + configuredMode + lastMove);
+    }
+
     private void refresh() {
+        showOpponentMode();
         boolean dealt = table.getHandNumber() > 0;
         heading.setText(dealt ? "Hand " + table.getHandNumber() + "  ·  "
                         + table.getStreet() : "Heads-up poker");
@@ -242,7 +291,7 @@ public class GameTableView extends JPanel {
             return "Your turn";
         }
         if (table.isOpponentToAct()) {
-            return "Computer’s turn";
+            return busy ? "Computer is deciding…" : "Computer’s turn";
         }
         return "Choose New Hand to deal.";
     }
